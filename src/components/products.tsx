@@ -5,8 +5,8 @@ import { SlidersHorizontal, ChevronDown, Check } from 'lucide-react';
 import ProductCard from './ProductCard';
 import useProducts from '@/hooks/useProducts';
 
-// Same side padding as the card's `px-2` info inset on mobile, so everything lines up
-const PAD = 'px-2 md:px-8';
+// Mobile matches the card's `px-2` info inset so everything lines up; desktop uses the page gutter
+const PAD = 'px-2 md:px-gutter';
 
 const sortOptions = [
   { value: 'featured', label: 'Featured' },
@@ -20,13 +20,13 @@ const tagLabel = (t: string) => {
 };
 
 const chip = (active: boolean) =>
-  `px-3 py-1.5 rounded-full border text-[13px] transition ${active
-    ? 'bg-black text-white border-black'
-    : 'bg-white text-gray-800 border-gray-300 hover:border-black'
+  `px-3 py-1.5 rounded-full text-small transition ${active
+    ? 'bg-foreground text-inverse border-foreground'
+    : 'bg-surface text-foreground border-border hover:border-foreground'
   }`;
 
 const pill = (open: boolean) =>
-  `flex items-center gap-1.5 rounded-full border px-3 md:px-4 py-1.5 md:py-2 text-[13px] md:text-[14px] text-black transition ${open ? 'border-black' : 'border-gray-300 hover:border-black'
+  `flex items-center gap-1.5 rounded-full px-3 md:px-4 py-1.5 md:py-2 text-small text-foreground transition ${open ? 'border-foreground' : 'border-border hover:border-foreground'
   }`;
 
 export default function ProductsSection() {
@@ -113,20 +113,18 @@ export default function ProductsSection() {
   if (loading) {
     return (
       <section className="min-h-screen flex items-center justify-center">
-        <p className="text-lg font-medium text-gray-600">Loading products...</p>
+        <p className="text-lead font-medium text-muted">Loading products...</p>
       </section>
     );
   }
 
   return (
-    <section className="min-h-screen pb-12">
+    <section className="min-h-screen">
       {/* Toolbar: title left, filters + sort right.
           Not sticky on purpose, so it can never show through or peek out from the header. */}
       <div ref={barRef} className={`relative z-20 ${PAD}`}>
         <div className="flex items-center justify-between gap-3 py-4">
-          <h1 className="text-[20px] md:text-[28px] font-medium text-black">
-            All Products
-          </h1>
+          <h1 className="text-h4">All Products</h1>
 
           <div className="flex items-center gap-2">
             {/* Filters button */}
@@ -138,7 +136,7 @@ export default function ProductsSection() {
               <SlidersHorizontal className="w-4 h-4" />
               Filters
               {activeCount > 0 && (
-                <span className="bg-black text-white text-[11px] rounded-full min-w-[18px] h-[18px] px-1 flex items-center justify-center">
+                <span className="bg-brand text-inverse text-caption rounded-full min-w-[18px] h-[18px] px-1 flex items-center justify-center">
                   {activeCount}
                 </span>
               )}
@@ -159,7 +157,7 @@ export default function ProductsSection() {
               </button>
 
               {openMenu === 'sort' && (
-                <div className="absolute right-0 top-full mt-2 w-56 bg-white border border-gray-200 rounded-lg shadow-lg py-1 z-30">
+                <div className="absolute right-0 top-full mt-2 w-56 bg-surface border border-border rounded-lg shadow-lg py-1 z-30">
                   {sortOptions.map((o) => (
                     <button
                       key={o.value}
@@ -167,7 +165,7 @@ export default function ProductsSection() {
                         setSortBy(o.value);
                         setOpenMenu(null);
                       }}
-                      className="w-full flex items-center justify-between px-4 py-2.5 text-[14px] text-left hover:bg-gray-50"
+                      className="w-full flex items-center justify-between px-4 py-2.5 text-small text-left hover:bg-background"
                     >
                       <span className={sortBy === o.value ? 'font-medium' : ''}>
                         {o.label}
@@ -183,11 +181,11 @@ export default function ProductsSection() {
 
         {/* Filters dropdown: full width on mobile, small card under the button on desktop */}
         {openMenu === 'filters' && (
-          <div className="absolute top-full inset-x-0 md:inset-x-auto md:right-8 md:w-[380px] bg-white border-y md:border md:rounded-lg border-gray-200 shadow-lg flex flex-col max-h-[70vh]">
+          <div className="absolute top-full inset-x-0 md:inset-x-auto md:right-gutter md:w-[380px] bg-surface border-y md:border md:rounded-lg border-border shadow-lg flex flex-col max-h-[70vh]">
             <div className="overflow-y-auto p-4 space-y-5">
               {allTags.length > 0 && (
                 <div>
-                  <p className="text-[14px] font-medium mb-2">Offers</p>
+                  <p className="text-small font-medium mb-2">Offers</p>
                   <div className="flex flex-wrap gap-2">
                     {allTags.map((tag) => (
                       <button
@@ -204,7 +202,7 @@ export default function ProductsSection() {
 
               {allSubs.length > 0 && (
                 <div>
-                  <p className="text-[14px] font-medium mb-2">Type</p>
+                  <p className="text-small font-medium mb-2">Type</p>
                   <div className="flex flex-wrap gap-2">
                     {allSubs.map((s) => (
                       <button
@@ -220,7 +218,7 @@ export default function ProductsSection() {
               )}
 
               <div>
-                <p className="text-[14px] font-medium mb-2">Price (Rs.)</p>
+                <p className="text-small font-medium mb-2">Price (Rs.)</p>
                 <div className="flex items-center gap-2">
                   <input
                     type="number"
@@ -228,32 +226,32 @@ export default function ProductsSection() {
                     placeholder="Min"
                     value={minPrice}
                     onChange={(e) => setMinPrice(e.target.value)}
-                    className="w-full border border-gray-300 rounded-lg px-3 py-2 text-[14px] outline-none focus:border-black"
+                    className="w-full border border-border bg-surface rounded-lg px-3 py-2 text-body outline-none focus:border-foreground"
                   />
-                  <span className="text-gray-400">–</span>
+                  <span className="text-muted">–</span>
                   <input
                     type="number"
                     inputMode="numeric"
                     placeholder="Max"
                     value={maxPrice}
                     onChange={(e) => setMaxPrice(e.target.value)}
-                    className="w-full border border-gray-300 rounded-lg px-3 py-2 text-[14px] outline-none focus:border-black"
+                    className="w-full border border-border bg-surface rounded-lg px-3 py-2 text-body outline-none focus:border-foreground"
                   />
                 </div>
               </div>
             </div>
 
-            <div className="flex items-center justify-between gap-3 border-t border-gray-100 p-4">
+            <div className="flex items-center justify-between gap-3 border-t border-border p-4">
               <button
                 onClick={clearAll}
                 disabled={activeCount === 0}
-                className="text-[14px] underline text-black disabled:opacity-30 disabled:no-underline"
+                className="text-small underline text-foreground disabled:opacity-30 disabled:no-underline"
               >
                 Clear all
               </button>
               <button
                 onClick={() => setOpenMenu(null)}
-                className="bg-black text-white rounded-full px-6 py-2.5 text-[14px]"
+                className="bg-brand text-inverse rounded-full px-6 py-2.5 text-small hover:bg-brand-hover transition-colors"
               >
                 Show {filtered.length} results
               </button>
@@ -264,11 +262,11 @@ export default function ProductsSection() {
 
       {/* Product grid: no side padding on mobile so images touch the edges.
           relative z-0 keeps card overlays (like the add to cart button) below the header. */}
-      <div className="relative z-0 md:px-8">
+      <div className="relative z-0 md:px-gutter">
         {filtered.length === 0 ? (
-          <div className="py-20 text-center text-gray-600">
+          <div className="py-20 text-center text-muted">
             <p>No products match your filters.</p>
-            <button onClick={clearAll} className="mt-3 underline text-black text-sm">
+            <button onClick={clearAll} className="mt-3 underline text-foreground text-small">
               Clear all
             </button>
           </div>

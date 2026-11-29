@@ -15,13 +15,13 @@ export default function CheckoutPage() {
   const router = useRouter();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [form, setForm] = useState({
-  name: "",
-  phone: "",
-  address: "",
-  city: "",
-  postcode: "",
-  notes: ""  // 👈 add this
-});
+    name: "",
+    phone: "",
+    address: "",
+    city: "",
+    postcode: "",
+    notes: ""  // 👈 add this
+  });
 
 
   const totalPrice = cartItems.reduce((acc, item) => acc + item.price * item.quantity, 0);
@@ -70,7 +70,7 @@ export default function CheckoutPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-gray-50 py-8 px-4 sm:px-6 lg:px-8 mt-24 md:mt-30">
       <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8">
         {/* Left: Form (scrollable on tall screens) */}
         <section
@@ -183,46 +183,46 @@ export default function CheckoutPage() {
             </div>
 
             <div className="divide-y divide-gray-100">
-  <div className="space-y-4 pb-4">
-    {cartItems.length === 0 ? (
-      <div className="text-xs text-gray-500">No items in cart</div>
-    ) : (
-      cartItems.map((it: any) => (
-        <div
-          key={`${it.id}-${it.selectedColor || "noColor"}-${it.selectedSize || "noSize"}`}
-          className="flex flex-col sm:flex-row  text-sm"
-        >
-          {/* Left: Image + Info */}
-          <div className="flex items-start gap-3 flex-1 min-w-0">
-            <div className="w-14 h-14 bg-gray-100 rounded overflow-hidden flex-shrink-0">
-              <img
-                src={it.media?.[0]?.url || "/placeholder.png"}
-                alt={it.title}
-                className="w-full h-full object-cover"
-              />
-            </div>
-            <div className="flex flex-col">
-  <p className="text-sm font-medium text-gray-900 break-words">
-    {it.title}
-  </p>
-  <p className="text-xs text-gray-500">
-    Color: {it.selectedColor} | Size: {it.selectedSize}
-  </p>
-   <div className="flex sm:flex-col   justify-between gap-1 sm:gap-0 text-sm text-gray-800">
-            <span className="font-medium">
-              PKR {(it.price * it.quantity).toLocaleString()}
-            </span>
-            <span className="text-xs text-gray-500">x{it.quantity}</span>
-          </div>
-</div>
+              <div className="space-y-4 pb-4">
+                {cartItems.length === 0 ? (
+                  <div className="text-xs text-gray-500">No items in cart</div>
+                ) : (
+                  cartItems.map((it: any) => (
+                    <div
+                      key={`${it.id}-${it.selectedColor || "noColor"}-${it.selectedSize || "noSize"}`}
+                      className="flex flex-col sm:flex-row  text-sm"
+                    >
+                      {/* Left: Image + Info */}
+                      <div className="flex items-start gap-3 flex-1 min-w-0">
+                        <div className="w-14 h-14 bg-gray-100 rounded overflow-hidden flex-shrink-0">
+                          <img
+                            src={it.media?.[0]?.url || "/placeholder.png"}
+                            alt={it.title}
+                            className="w-full h-full object-cover"
+                          />
+                        </div>
+                        <div className="flex flex-col">
+                          <p className="text-sm font-medium text-gray-900 break-words">
+                            {it.title}
+                          </p>
+                          <p className="text-xs text-gray-500">
+                            Color: {it.selectedColor} | Size: {it.selectedSize}
+                          </p>
+                          <div className="flex sm:flex-col   justify-between gap-1 sm:gap-0 text-sm text-gray-800">
+                            <span className="font-medium">
+                              PKR {(it.price * it.quantity).toLocaleString()}
+                            </span>
+                            <span className="text-xs text-gray-500">x{it.quantity}</span>
+                          </div>
+                        </div>
 
 
 
-          </div>
+                      </div>
 
-          {/* Right: Price + Qty */}
-         
-        </div>
+                      {/* Right: Price + Qty */}
+
+                    </div>
 
                   ))
                 )}
@@ -254,9 +254,8 @@ export default function CheckoutPage() {
               whileTap={{ scale: 0.995 }}
               onClick={handlePlaceOrder}
               disabled={isSubmitting}
-              className={`mt-5 w-full rounded-xs py-3 text-sm font-medium text-white transition ${
-                isSubmitting ? "bg-gray-400" : "bg-black"
-              }`}
+              className={`mt-5 w-full rounded-xs py-3 text-sm font-medium text-white transition ${isSubmitting ? "bg-gray-400" : "bg-black"
+                }`}
             >
               {isSubmitting ? "Placing order..." : "Place Order (COD)"}
             </motion.button>

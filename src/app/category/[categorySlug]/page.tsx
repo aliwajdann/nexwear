@@ -6,8 +6,8 @@ import { collection, getDocs, query, where } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import ProductCard from '@/components/ProductCard';
 
-// Same side padding as the All Products page and the card's mobile info inset
-const PAD = 'px-2 md:px-8';
+// Mobile matches the card's `px-2` info inset; desktop uses the page gutter
+const PAD = 'px-2 md:px-gutter';
 
 interface Product {
   id: string;
@@ -58,24 +58,24 @@ export default function SubCategoryProductsPage() {
   if (loading) {
     return (
       <section className="min-h-screen flex items-center justify-center">
-        <p className="text-lg font-medium text-gray-600">Loading products...</p>
+        <p className="text-lead font-medium text-muted">Loading products...</p>
       </section>
     );
   }
 
   return (
-    <section className="min-h-screen pb-12">
+    <section className="min-h-screen mt-24 md:mt-30">
       {/* Title */}
       <div className={`${PAD} py-4`}>
-        <h1 className="text-[20px] md:text-[28px] font-medium capitalize text-black">
+        <h1 className="text-h4 capitalize">
           {category.replace(/-/g, ' ')} Collection
         </h1>
       </div>
 
       {/* Grid: no side padding on mobile so images touch the edges */}
-      <div className="relative z-0 md:px-8">
+      <div className="relative z-0 md:px-gutter">
         {products.length === 0 ? (
-          <p className={`${PAD} py-10 text-gray-500`}>
+          <p className={`${PAD} py-10 text-small text-muted`}>
             No products found in this category.
           </p>
         ) : (

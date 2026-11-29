@@ -1,5 +1,4 @@
 // import HeroSection from "@/components/HeroSectionn";
-// import HeroSection from "@/components/HeroSection/HeroSection";
 import HeroSection from "@/components/HeroSection/HeroSection";
 import OnSaleSection from "@/components/OnSaleSection";
 import ImageAndProducts from "@/components/ImageAndProducts";
@@ -50,7 +49,7 @@ export default function Home() {
         // subcategory="bras"
         image="https://sfra.production.calzedonia.coremedia.cloud/resource/image/5934182/portrait_ratio1x1/900/900/e5e057f83d0ccbe58a8db6afe0107cfc/8DCAE655F003897EDFBA7528A57535AE/int-hp-cw2525-homepageupdate-shopthelook-all-02.jpg" />
       <TextWithCategories />
-      <PromoGrid />
+      {/* <PromoGrid /> */}
       <ServicesSection />
       <CollectionSectionTexts />
     </>

@@ -4,7 +4,6 @@ import { collection, getDocs, query, where } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import ProductCard from './ProductCard';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import CustomProductCard from './CustomProductCard';
 
 interface Product {
   id: string;
@@ -119,30 +118,22 @@ export default function ProductsWithoutPrices({
   if (loading || products.length === 0) return null;
 
   return (
-    <section className="w-full pt-6 pb-10 flex flex-col items-start pl-[16px] md:pl-[32px]">
-      <div className="md:block hidden">
-        {/* <div className="inline-flex items-center justify-center mb-6">
-        <div className="h-px bg-gradient-to-r from-transparent via-gray-400 to-transparent w-20"></div>
-        <div className="mx-6 p-3 bg-white rounded-full shadow-lg border border-gray-200">
-          <div className="w-2 h-2 bg-gradient-to-r from-pink-500 to-purple-500 rounded-full animate-pulse"></div>
+    <section className="w-full pt-heading md:pt-0 flex flex-col items-start pl-gutter">
+      {/* Heading (desktop only, only when there is something to show) */}
+      {(title || tagline || linktext) && (
+        <div className="hidden md:flex flex-col items-start gap-4 mb-heading">
+          {title && <h2 className="capitalize">{title}</h2>}
+          {tagline && <p className="text-body">{tagline}</p>}
+          {linktext && (
+            <a href={buttonlink} className="text-small text-foreground underline font-medium">
+              {linktext}
+            </a>
+          )}
         </div>
-        <div className="h-px bg-gradient-to-r from-transparent via-gray-400 to-transparent w-20"></div>
-      </div> */}
-
-        <div className="flex items-start justify-center flex-col gap-4 mb-4">
-          <h2 className="md:text-[38px] text-[32px]  capitalize text-gray-800">
-            {title}
-          </h2>
-          {tagline && <p className='text-center text-[13px] md:text-[16px] mb-6'>{tagline}</p>}
-          <a href={buttonlink} className="text-sm text-[black] underline font-medium">
-            {linktext}
-          </a>
-        </div>
-      </div>
+      )}
 
       <div
-        className="w-full relative "
-        // className="w-full relative"
+        className="w-full relative"
         onMouseEnter={() => setShowArrows(true)}
         onMouseLeave={() => setShowArrows(false)}
       >
@@ -151,34 +142,32 @@ export default function ProductsWithoutPrices({
           <button
             onClick={scrollLeft}
             disabled={!canScrollLeft}
-            className={`absolute left-2 top-1/2 -translate-y-1/2 z-50 bg-white shadow-lg rounded-full px-4 py-0.5 border-gray-200 hover:bg-gray-50 transition-all duration-200 ${!canScrollLeft ? 'opacity-50 cursor-not-allowed' : 'hover:shadow-xl'
+            className={`absolute left-2 top-1/2 -translate-y-1/2 z-50 bg-surface shadow-lg rounded-full px-4 py-0.5 border border-border hover:bg-background transition-all duration-200 ${!canScrollLeft ? 'opacity-50 cursor-not-allowed' : 'hover:shadow-xl'
               }`}
           >
-            <ChevronLeft className="w-5 h-5 text-gray-300" />
+            <ChevronLeft className="w-5 h-5 text-muted" />
           </button>
 
           <button
             onClick={scrollRight}
             disabled={!canScrollRight}
-            className={`absolute right-2 top-1/2 -translate-y-1/2 z-50 bg-white shadow-lg rounded-full px-4 py-0.5 border border-gray-200 hover:bg-gray-50 transition-all duration-200 ${!canScrollRight ? 'opacity-50 cursor-not-allowed' : 'hover:shadow-xl'
+            className={`absolute right-2 top-1/2 -translate-y-1/2 z-50 bg-surface shadow-lg rounded-full px-4 py-0.5 border border-border hover:bg-background transition-all duration-200 ${!canScrollRight ? 'opacity-50 cursor-not-allowed' : 'hover:shadow-xl'
               }`}
           >
-            <ChevronRight className="w-5 h-5 text-gray-300" />
+            <ChevronRight className="w-5 h-5 text-muted" />
           </button>
         </div>
 
         {/* Products Container */}
         <div
           ref={scrollContainerRef}
-          className="flex overflow-x-auto gap-2 md:gap-3 pt-2 pb-4 scroll-smooth custom-scrollbar "
+          className="flex overflow-x-auto gap-2 md:gap-3 pt-2 pb-4 scroll-smooth custom-scrollbar"
         >
-
           {products.map((product) => (
             <div
               key={product.id}
               className="flex-none w-1/2 md:w-[calc(33.333%-8px)] lg:w-[calc(25%-9px)]"
             >
-
               <ProductCard
                 product={{
                   id: product.id,
@@ -192,31 +181,7 @@ export default function ProductsWithoutPrices({
             </div>
           ))}
         </div>
-
       </div>
-
-      <style jsx>{`
-
-.custom-scrollbar::-webkit-scrollbar {
-  width: 2px !important;
-  height: 0.1rem !important;
-}
-
-.custom-scrollbar::-webkit-scrollbar-track {
-  background: #BFBFBF;
-}
-
-.custom-scrollbar::-webkit-scrollbar-thumb {
-  background: #000;
-}
-
-.custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: #555;
-}
-
-        // 
-      `}</style>
     </section>
   );
 }
-

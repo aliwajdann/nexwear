@@ -111,18 +111,16 @@ export default function OnSaleSection({
   if (loading || products.length === 0) return null;
 
   return (
-    <section className="w-full flex flex-col items-center pt-[32px] md:pt-[40px]">
-      <div className="flex items-center flex-col md:gap-4 gap-2 md:mb-6 mb-4">
-        <h2 className="text-[24px] md:text-[32px] font-medium capitalize text-[#3C3738]">
-          {title}
-        </h2>
-        <Link href={'products'} className="text-sm custom-gray underline text-[#3c3738]">
+    <section className="w-full flex flex-col items-center pt-section">
+      <div className="flex items-center flex-col gap-2 md:gap-4 mb-heading">
+        <h2 className="text-h3 capitalize">{title}</h2>
+        <Link href="/products" className="text-small text-foreground underline">
           Shop Now
         </Link>
       </div>
 
       <div
-        className="w-full relative pl-[16px] md:pl-[32px]"
+        className="w-full relative pl-gutter"
         onMouseEnter={() => setShowArrows(true)}
         onMouseLeave={() => setShowArrows(false)}
       >
@@ -131,19 +129,19 @@ export default function OnSaleSection({
           <button
             onClick={scrollLeft}
             disabled={!canScrollLeft}
-            className={`absolute left-2 top-1/2 -translate-y-1/2 z-50 bg-white shadow-lg rounded-full px-4 py-0.5 border-gray-200 hover:bg-gray-50 transition-all duration-200 ${!canScrollLeft ? 'opacity-50 cursor-not-allowed' : 'hover:shadow-xl'
+            className={`absolute left-2 top-1/2 -translate-y-1/2 z-50 bg-surface shadow-lg rounded-full px-4 py-0.5 border border-border hover:bg-background transition-all duration-200 ${!canScrollLeft ? 'opacity-50 cursor-not-allowed' : 'hover:shadow-xl'
               }`}
           >
-            <ChevronLeft className="w-5 h-5 text-gray-300" />
+            <ChevronLeft className="w-5 h-5 text-muted" />
           </button>
 
           <button
             onClick={scrollRight}
             disabled={!canScrollRight}
-            className={`absolute right-2 top-1/2 -translate-y-1/2 z-50 bg-white shadow-lg rounded-full px-4 py-0.5 border border-gray-200 hover:bg-gray-50 transition-all duration-200 ${!canScrollRight ? 'opacity-50 cursor-not-allowed' : 'hover:shadow-xl'
+            className={`absolute right-2 top-1/2 -translate-y-1/2 z-50 bg-surface shadow-lg rounded-full px-4 py-0.5 border border-border hover:bg-background transition-all duration-200 ${!canScrollRight ? 'opacity-50 cursor-not-allowed' : 'hover:shadow-xl'
               }`}
           >
-            <ChevronRight className="w-5 h-5 text-gray-300" />
+            <ChevronRight className="w-5 h-5 text-muted" />
           </button>
         </div>
 

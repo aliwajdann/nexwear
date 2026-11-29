@@ -2,16 +2,26 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { Providers } from "@/app/providers";
 import { ClerkProvider } from "@clerk/nextjs";
-import { Montserrat } from "next/font/google";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { LoadingOverlayProvider } from "@/components/LoadingOverlay";
 import Footer from "./Footer";
 import ConditionalHeader from "./ConditionalHeader";
+import { DM_Sans, Ruda } from 'next/font/google';
 
-const montserrat = Montserrat({
-  variable: "--font-montserrat",
-  subsets: ["latin"],
+const dmSans = DM_Sans({
+  subsets: ['latin'],
+  variable: '--font-dm-sans',
+  display: 'swap',
 });
+
+const ruda = Ruda({
+  subsets: ['latin'],
+  variable: '--font-ruda',
+  display: 'swap',
+});
+
+
+
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.velanoshop.store"),
@@ -54,23 +64,14 @@ export default function RootLayout({
 }) {
   return (
     <ClerkProvider>
-      {/* ✅ Next handles <html> and <body> */}
-      <html lang="en">
+      <html lang="en" className={`${dmSans.variable} ${ruda.variable}`}>
         <head>
-          {/* ✅ put <link> and <meta> inside <head> */}
-          <link
-            href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,100..900;1,100..900&family=Jost:ital,wght@0,100..900;1,100..900&family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap"
-            precedence="default"
-            rel="stylesheet"
-          />
           <meta
             name="google-site-verification"
             content="hxnZjoFR8b1M5i1TXWUEILUTuGQbSOhj4oId4vusrWs"
           />
         </head>
-        <body
-          className={`${montserrat.variable} antialiased min-h-screen transition-colors duration-500 bg-white`}
-        >
+        <body>
           <Providers>
             <ConditionalHeader />
 

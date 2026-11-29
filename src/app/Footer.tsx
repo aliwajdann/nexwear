@@ -75,39 +75,37 @@ const Footer = () => {
   };
 
   return (
-    <footer id="footer" className="bg-white border-t border-gray-200 pt-8 md:pt-12 lg:pt-16 pb-6">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
+    <footer id="footer" className="mt-section pt-section pb-6 bg-surface border-t border-border">
+      <div className="px-gutter">
+
         {/* Mobile: Newsletter First, Desktop: Original Layout */}
         <div className="block md:hidden">
           {/* Mobile Newsletter Section */}
-          <div className="mb-8 pb-8 border-b border-gray-200">
+          <div className="mb-8 pb-8 border-b border-border">
             <div className="max-w-md mx-auto text-center space-y-6">
-              <p className="text-xs text-gray-700 leading-relaxed px-4">
-                With its beautiful details, soft fabrics and unique styles, the Velano lingerie is perfect for 
+              <p className="text-small text-muted px-4">
+                With its beautiful details, soft fabrics and unique styles, the Velano lingerie is perfect for
                 embracing the underwear-as-outerwear trend...
               </p>
-              
+
               <div className="space-y-4">
-                <h3 className="text-base font-semibold text-gray-900 tracking-wide">
-                  CONNECT WITH US
-                </h3>
-                <p className="text-xs text-gray-600 leading-relaxed">
+                <h3 className="text-h6 tracking-wide">CONNECT WITH US</h3>
+                <p className="text-small text-muted">
                   And receive an exclusive 10% off your order, exclusively on www.velanoshop.store
                 </p>
-                
+
                 <form onSubmit={handleEmailSubmit} className="space-y-3">
                   <input
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="Email address"
-                    className="w-full px-4 py-3 text-xs border border-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:border-transparent"
+                    className="w-full px-4 py-3 text-body border border-border focus:outline-none focus:ring-2 focus:ring-champagne focus:border-transparent"
                     required
                   />
                   <button
                     type="submit"
-                    className="w-full bg-black text-white py-3 text-xs font-medium hover:bg-gray-800 transition-colors duration-200"
+                    className="w-full bg-brand text-inverse py-3 text-small font-medium hover:bg-brand-hover transition-colors duration-200"
                   >
                     JOIN
                   </button>
@@ -119,27 +117,28 @@ const Footer = () => {
           {/* Mobile Collapsible Sections */}
           <div className="space-y-1">
             {footerSections.map((section, index) => (
-              <div key={index} className="border-b border-gray-200">
-                <button
-                  onClick={() => toggleSection(index)}
-                  className="w-full py-4 px-2 text-left flex items-center justify-between"
-                >
-                  <h3 className="text-xs font-semibold text-gray-900 tracking-wide">
+              <div key={index} className="border-b border-border">
+                <h3 className="text-h6 tracking-wide">
+                  <button
+                    onClick={() => toggleSection(index)}
+                    aria-expanded={!!openSections[index]}
+                    className="w-full py-4 px-2 text-left flex items-center justify-between"
+                  >
                     {section.title}
-                  </h3>
-                  <span className="text-gray-600 text-lg">
-                    {openSections[index] ? '−' : '+'}
-                  </span>
-                </button>
-                
+                    <span aria-hidden="true" className="text-h5 font-normal text-muted">
+                      {openSections[index] ? '−' : '+'}
+                    </span>
+                  </button>
+                </h3>
+
                 {openSections[index] && (
                   <div className="pb-4 px-2">
                     <ul className="space-y-3">
                       {section.links.map((link, linkIndex) => (
                         <li key={linkIndex}>
-                          <Link 
+                          <Link
                             href={link.href}
-                            className="text-xs text-gray-600 hover:text-gray-900 transition-colors duration-200"
+                            className="text-small text-muted hover:text-foreground transition-colors duration-200"
                           >
                             {link.name}
                           </Link>
@@ -154,29 +153,18 @@ const Footer = () => {
 
           {/* Mobile Bottom Section */}
           <div className="pt-6 space-y-6 text-center">
-            {/* Currency Selector */}
-            {/* <div className="flex items-center justify-center space-x-2">
-              <div className="w-5 h-5 rounded-full bg-blue-600 flex items-center justify-center">
-                <span className="text-white text-xs">🇪🇺</span>
-              </div>
-              <span className="text-xs text-gray-700">Europe (EUR)</span>
-              <button className="text-xs text-gray-600 hover:text-gray-900 underline">
-                Change
-              </button>
-            </div> */}
-
             {/* Social Media Links */}
             <div className="flex justify-center space-x-4">
               {socialLinks.map((social, index) => (
                 <Link
                   key={index}
                   href={social.href}
-                  className="w-10 h-10 bg-black text-white flex items-center justify-center rounded-full hover:bg-gray-800 transition-colors duration-200"
+                  className="w-10 h-10 bg-foreground text-inverse flex items-center justify-center rounded-full hover:bg-brand transition-colors duration-200"
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={social.name}
                 >
-                  <span className="text-xs">{social.icon}</span>
+                  <span className="text-caption">{social.icon}</span>
                 </Link>
               ))}
             </div>
@@ -186,7 +174,7 @@ const Footer = () => {
               {paymentMethods.map((method, index) => (
                 <div
                   key={index}
-                  className="w-10 h-6 bg-gray-100 rounded flex items-center justify-center text-xs"
+                  className="w-10 h-6 bg-surface-secondary rounded-sm flex items-center justify-center text-caption"
                   title={method.name}
                 >
                   {method.logo}
@@ -195,17 +183,12 @@ const Footer = () => {
             </div>
 
             {/* Copyright */}
-            <div className="space-y-2 text-xs text-gray-500">
-              <p>
-                © 2025 Velano. E-commerce by{' '}
-                <Link href="#" className="hover:text-gray-700">
-                  Me
-                </Link>
-              </p>
-              <p>
-                {/* Velano® is a registered trademark of Velano Ltd. Registered company 05566892. */}
-              </p>
-            </div>
+            <p className="text-caption text-muted">
+              © 2025 Velano. E-commerce by{' '}
+              <Link href="#" className="hover:text-foreground">
+                Me
+              </Link>
+            </p>
           </div>
         </div>
 
@@ -214,15 +197,13 @@ const Footer = () => {
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-12 mb-8 lg:mb-12">
             {footerSections.map((section, index) => (
               <div key={index} className="space-y-3 md:space-y-4">
-                <h3 className="text-xs md:text-base font-semibold text-gray-900 tracking-wide">
-                  {section.title}
-                </h3>
+                <h3 className="text-h6 tracking-wide">{section.title}</h3>
                 <ul className="space-y-2 md:space-y-3">
                   {section.links.map((link, linkIndex) => (
                     <li key={linkIndex}>
-                      <Link 
+                      <Link
                         href={link.href}
-                        className="text-xs md:text-xs text-gray-600 hover:text-gray-900 transition-colors duration-200"
+                        className="text-small text-muted hover:text-foreground transition-colors duration-200"
                       >
                         {link.name}
                       </Link>
@@ -234,25 +215,23 @@ const Footer = () => {
 
             {/* Newsletter Signup */}
             <div className="space-y-4 md:space-y-6">
-              <h3 className="text-xs md:text-base font-semibold text-gray-900 tracking-wide">
-                CONNECT WITH US
-              </h3>
-              <p className="text-xs md:text-xs text-gray-600 leading-relaxed">
+              <h3 className="text-h6 tracking-wide">CONNECT WITH US</h3>
+              <p className="text-small text-muted">
                 And receive an exclusive 10% off your order, exclusively on www.velanoshop.store
               </p>
-              
+
               <form onSubmit={handleEmailSubmit} className="flex flex-col sm:flex-row gap-2">
                 <input
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="Email address"
-                  className="flex-1 px-3 py-2 text-xs border border-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:border-transparent"
+                  className="flex-1 px-3 py-2 text-body border border-border focus:outline-none focus:ring-2 focus:ring-champagne focus:border-transparent"
                   required
                 />
                 <button
                   type="submit"
-                  className="bg-black text-white px-4 py-2 text-xs font-medium hover:bg-gray-800 transition-colors duration-200 min-w-[80px]"
+                  className="bg-brand text-inverse px-4 py-2 text-small font-medium hover:bg-brand-hover transition-colors duration-200 min-w-[80px]"
                 >
                   JOIN
                 </button>
@@ -264,12 +243,12 @@ const Footer = () => {
                   <Link
                     key={index}
                     href={social.href}
-                    className="w-8 h-8 md:w-9 md:h-9 bg-black text-white flex items-center justify-center rounded hover:bg-gray-800 transition-colors duration-200"
+                    className="w-8 h-8 md:w-9 md:h-9 bg-foreground text-inverse flex items-center justify-center rounded-sm hover:bg-brand transition-colors duration-200"
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={social.name}
                   >
-                    <span className="text-xs">{social.icon}</span>
+                    <span className="text-caption">{social.icon}</span>
                   </Link>
                 ))}
               </div>
@@ -277,25 +256,14 @@ const Footer = () => {
           </div>
 
           {/* Desktop Bottom Section */}
-          <div className="border-t border-gray-200 pt-6 md:pt-8">
+          <div className="border-t border-border pt-6 md:pt-8">
             <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-4 md:mb-6 gap-4">
-              {/* Currency Selector */}
-              {/* <div className="flex items-center space-x-2">
-                <div className="w-5 h-5 rounded-full bg-blue-600 flex items-center justify-center">
-                  <span className="text-white text-xs">🇪🇺</span>
-                </div>
-                <span className="text-xs text-gray-700">Europe (EUR)</span>
-                <button className="text-xs text-gray-600 hover:text-gray-900 underline">
-                  Change
-                </button>
-              </div> */}
-
               {/* Payment Methods */}
               <div className="flex items-center space-x-2 md:space-x-3">
                 {paymentMethods.map((method, index) => (
                   <div
                     key={index}
-                    className="w-8 h-5 md:w-10 md:h-6 bg-gray-100 rounded flex items-center justify-center text-xs"
+                    className="w-8 h-5 md:w-10 md:h-6 bg-surface-secondary rounded-sm flex items-center justify-center text-caption"
                     title={method.name}
                   >
                     {method.logo}
@@ -305,17 +273,12 @@ const Footer = () => {
             </div>
 
             {/* Copyright */}
-            <div className="space-y-2 text-xs md:text-xs text-gray-500">
-              <p>
-                © 2025 Velano. E-commerce by{' '}
-                <Link href="#" className="hover:text-gray-700">
-                  Me
-                </Link>
-              </p>
-              <p>
-                {/* Velano® is a registered trademark of  Ltd. Registered company 05566892. */}
-              </p>
-            </div>
+            <p className="text-caption text-muted">
+              © 2025 Velano. E-commerce by{' '}
+              <Link href="#" className="hover:text-foreground">
+                Me
+              </Link>
+            </p>
           </div>
         </div>
       </div>

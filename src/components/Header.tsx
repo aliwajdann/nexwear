@@ -24,9 +24,9 @@ export default function FixedHeader() {
   const { user } = useUser();
   const pathname = usePathname();
 
-  // sliding effect only on the home page, white bg is always on for other pages
+  // sliding effect only on the home page, background is always on for other pages
   const isHome = pathname === "/";
-  const showWhiteBg = !isHome || isScrolled;
+  const showBg = !isHome || isScrolled;
 
   useEffect(() => setHasMounted(true), []);
 
@@ -50,8 +50,8 @@ export default function FixedHeader() {
   const toggleMenu = () => setIsMenuOpen((s) => !s);
   const closeMenu = () => setIsMenuOpen(false);
 
-  // hero is white, so everything stays dark
-  const iconColor = "text-gray-900";
+  // hero background is light, so everything stays dark
+  const iconColor = "text-foreground";
 
   const menuItems = [
     { name: "New In", href: "/categories/new-in" },
@@ -71,27 +71,27 @@ export default function FixedHeader() {
   return (
     <>
       <div className="fixed top-0 left-0 w-full z-50">
-        <div className="relative z-50 bg-[#CC0D14]">
+        <div className="relative z-50 bg-brand">
           <HeaderBar />
         </div>
 
         {/* Header container */}
-        <header className="relative md:px-3 md:py-1 overflow-hidden">
-          {/* White background: slides down on scroll (home only), always visible on other pages */}
+        <header className="relative md:py-1 overflow-hidden">
+          {/* Background: slides down on scroll (home only), always visible on other pages */}
           <div
             aria-hidden
             className={`absolute inset-x-0 top-0 h-full pointer-events-none ${isHome
                 ? "transition-transform duration-[600ms] ease-[cubic-bezier(.2,.9,.2,1)]"
                 : ""
-              } ${showWhiteBg ? "translate-y-0" : "-translate-y-full"}`}
+              } ${showBg ? "translate-y-0" : "-translate-y-full"}`}
             style={{ willChange: isHome ? "transform" : "auto" }}
           >
-            <div className="w-full h-full bg-white" />
+            <div className="w-full h-full bg-background" />
           </div>
 
           {/* Header content */}
           <div
-            className={`relative flex items-center justify-between h-14 px-4 md:px-6 ${iconColor}`}
+            className={`relative flex items-center justify-between h-14 px-gutter ${iconColor}`}
             role="navigation"
             aria-label="Main"
           >
@@ -123,7 +123,7 @@ export default function FixedHeader() {
             <div className="flex items-center md:gap-2 gap-1">
               <Show when="signed-in">
                 <div className="flex items-center gap-2">
-                  <span className="text-xs text-gray-700">
+                  <span className="text-caption text-foreground">
                     Hi, {user?.firstName || "User"}!
                   </span>
                   <UserButton appearance={{ elements: { avatarBox: "w-7 h-7" } }} />
@@ -143,7 +143,7 @@ export default function FixedHeader() {
               >
                 <ShoppingBag className={`w-5 h-5 ${iconColor}`} />
                 {hasMounted && cartCount > 0 && (
-                  <span className="absolute -top-1 -right-2 bg-black text-white text-[10px] font-semibold rounded-full w-5 h-5 flex items-center justify-center">
+                  <span className="absolute -top-1 -right-2 bg-brand text-inverse text-caption font-semibold rounded-full w-5 h-5 flex items-center justify-center">
                     {cartCount}
                   </span>
                 )}
@@ -155,25 +155,25 @@ export default function FixedHeader() {
 
       {/* Slide menu */}
       <div
-        className={`fixed top-0 left-0 h-full z-[9999] bg-white transform transition-transform duration-400 ${isMenuOpen ? "translate-x-0" : "-translate-x-full"
+        className={`fixed top-0 left-0 h-full z-[9999] bg-surface transform transition-transform duration-400 ${isMenuOpen ? "translate-x-0" : "-translate-x-full"
           } w-full md:w-[30%] shadow-lg`}
       >
         <div className="flex flex-col h-full">
-          <div className="flex items-center justify-between px-6 py-4 border-b">
-            <span className="text-md tracking-[0.18em]">Menu</span>
-            <button onClick={closeMenu} className="p-2 rounded-full">
+          <div className="flex items-center justify-between px-gutter py-4 border-b border-border">
+            <span className="font-heading text-h6 uppercase tracking-widest">Menu</span>
+            <button onClick={closeMenu} aria-label="Close menu" className="p-2 rounded-full">
               <X className="w-4 h-4" />
             </button>
           </div>
 
-          <nav className="flex-1 overflow-y-auto py-6 text-sm">
-            <ul className="px-6 space-y-1">
+          <nav className="flex-1 overflow-y-auto py-6">
+            <ul className="px-gutter space-y-1">
               {menuItems.map((m, i) => (
                 <li key={i}>
                   <a
                     onClick={closeMenu}
                     href={m.href}
-                    className="block w-full text-sm py-3 border-b border-gray-100 hover:bg-gray-50"
+                    className="block w-full text-small py-3 border-b border-border hover:bg-background"
                   >
                     {m.name}
                   </a>
@@ -181,11 +181,11 @@ export default function FixedHeader() {
               ))}
             </ul>
 
-            <div className="mt-6 px-6 border-t pt-4 space-y-2">
-              <a onClick={closeMenu} href="/about" className="block text-sm py-3 border-b">About Us</a>
-              <a onClick={closeMenu} href="/contact" className="block text-sm py-3 border-b">Help</a>
-              <a onClick={closeMenu} href="/shipping" className="block text-sm py-3 border-b">Shipping</a>
-              <a onClick={closeMenu} href="/returns" className="block text-sm py-3 border-b">Returns</a>
+            <div className="mt-6 px-gutter border-t border-border pt-4 space-y-2">
+              <a onClick={closeMenu} href="/about" className="block text-small py-3 border-b border-border">About Us</a>
+              <a onClick={closeMenu} href="/contact" className="block text-small py-3 border-b border-border">Help</a>
+              <a onClick={closeMenu} href="/shipping" className="block text-small py-3 border-b border-border">Shipping</a>
+              <a onClick={closeMenu} href="/returns" className="block text-small py-3 border-b border-border">Returns</a>
             </div>
           </nav>
         </div>
@@ -199,7 +199,7 @@ export default function FixedHeader() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25 }}
-            className="fixed inset-0 bg-black/50 z-[888]"
+            className="fixed inset-0 bg-foreground/50 z-[888]"
             onClick={closeMenu}
           />
         )}

@@ -69,23 +69,18 @@ export default function CustomCategorySlider({ title, linktext }: CategorySlider
   };
 
   return (
-    <section className="w-full pt-4 pb-10 flex flex-col items-start pl-[16px] md:pl-[32px]">
-      {/* Heading */}
-      <div className="md:block hidden">
-        <div className="flex items-start flex-col gap-4 mb-4">
-          <h2
-            style={{ lineHeight: '47.5px' }}
-            className="text-[38px] font-semibold capitalize text-gray-800"
-          >
-            {title}
-          </h2>
+    <section className="w-full pt-4 flex flex-col items-start pl-gutter">
+      {/* Heading (desktop only, only when a title or link is passed) */}
+      {(title || linktext) && (
+        <div className="hidden md:flex flex-col items-start gap-4 mb-heading">
+          {title && <h2 className="text-h3 capitalize">{title}</h2>}
           {linktext && (
-            <button className="text-sm text-black underline font-medium">
+            <button className="text-small text-foreground underline font-medium">
               {linktext}
             </button>
           )}
         </div>
-      </div>
+      )}
 
       {/* Scroll Container */}
       <div
@@ -95,27 +90,24 @@ export default function CustomCategorySlider({ title, linktext }: CategorySlider
       >
         {/* Arrows */}
         <div
-          className={`hidden md:block transition-opacity duration-300 ${
-            showArrows ? 'opacity-100' : 'opacity-0'
-          }`}
+          className={`hidden md:block transition-opacity duration-300 ${showArrows ? 'opacity-100' : 'opacity-0'
+            }`}
         >
           <button
             onClick={scrollLeft}
             disabled={!canScrollLeft}
-            className={`absolute left-2 top-1/2 -translate-y-1/2 z-50 bg-white shadow-lg rounded-full px-4 py-0.5 border-gray-200 hover:bg-gray-50 transition-all duration-200 ${
-              !canScrollLeft ? 'opacity-50 cursor-not-allowed' : 'hover:shadow-xl'
-            }`}
+            className={`absolute left-2 top-1/2 -translate-y-1/2 z-50 bg-surface shadow-lg rounded-full px-4 py-0.5 border border-border hover:bg-background transition-all duration-200 ${!canScrollLeft ? 'opacity-50 cursor-not-allowed' : 'hover:shadow-xl'
+              }`}
           >
-            <ChevronLeft className="w-5 h-5 text-gray-300" />
+            <ChevronLeft className="w-5 h-5 text-muted" />
           </button>
           <button
             onClick={scrollRight}
             disabled={!canScrollRight}
-            className={`absolute right-2 top-1/2 -translate-y-1/2 z-50 bg-white shadow-lg rounded-full px-4 py-0.5 border border-gray-200 hover:bg-gray-50 transition-all duration-200 ${
-              !canScrollRight ? 'opacity-50 cursor-not-allowed' : 'hover:shadow-xl'
-            }`}
+            className={`absolute right-2 top-1/2 -translate-y-1/2 z-50 bg-surface shadow-lg rounded-full px-4 py-0.5 border border-border hover:bg-background transition-all duration-200 ${!canScrollRight ? 'opacity-50 cursor-not-allowed' : 'hover:shadow-xl'
+              }`}
           >
-            <ChevronRight className="w-5 h-5 text-gray-300" />
+            <ChevronRight className="w-5 h-5 text-muted" />
           </button>
         </div>
 
@@ -133,10 +125,10 @@ export default function CustomCategorySlider({ title, linktext }: CategorySlider
               <img
                 src={cat.image}
                 alt={cat.name}
-                className="w-full  object-cover transition-transform duration-500 group-hover:scale-105"
+                className="w-full object-cover transition-transform duration-500 group-hover:scale-105"
               />
-              <div  className="absolute  w-full h-full inset-0 custom-gradient ">
-                <span className="text-white text-xl font-semibold capitalize absolute bottom-2 left-2">
+              <div className="absolute inset-0 bg-linear-to-t from-foreground/40 to-transparent">
+                <span className="absolute bottom-2 left-2 text-h4 font-heading font-semibold capitalize text-inverse">
                   {cat.name}
                 </span>
               </div>
@@ -144,24 +136,6 @@ export default function CustomCategorySlider({ title, linktext }: CategorySlider
           ))}
         </div>
       </div>
-      <style jsx>{`
-        .custom-scrollbar::-webkit-scrollbar {
-          width: 2px !important;
-          height: 0.1rem !important;
-        }
-        .custom-scrollbar::-webkit-scrollbar-track {
-          background: #bfbfbf;
-        }
-        .custom-scrollbar::-webkit-scrollbar-thumb {
-          background: #000;
-        }
-        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-          background: #555;
-        }
-         .custom-gradient {
-  background: linear-gradient(to top, rgba(0, 0, 0, 0.381) 0%, rgba(255, 255, 255, 0) 100%);
-}
-      `}</style>
     </section>
   );
 }

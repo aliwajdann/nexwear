@@ -1,12 +1,11 @@
 /* ------------------------------------------------------------------
    HeroSection
    - Set --header-height in globals.css to your fixed header's height.
-   - Optional theme vars: --hero-bg, --hero-fg, --font-hero
 ------------------------------------------------------------------- */
 
 .hero {
   --gutter: clamp(1rem, 3.5vw, 3rem);
-  --ink: var(--hero-fg, #000);
+  --ink: var(--color-foreground);
   --ink-soft: color-mix(in srgb, var(--ink) 72%, transparent);
 
   box-sizing: border-box;
@@ -16,7 +15,7 @@
   min-height: 100svh;
   padding-top: var(--header-height, 100px);
   /* space for the fixed header */
-  background: var(--hero-bg, #f6f6f6);
+  background: var(--color-background);
   color: var(--ink);
   overflow: hidden;
 }
@@ -33,6 +32,8 @@
 }
 
 /* ---------- Big brand title (sits behind the model) ---------- */
+/* Font family comes from the global h1 rule (Ruda). Size, line height and
+   letter spacing are custom on purpose: the wordmark scales to fill the width. */
 
 .title {
   position: relative;
@@ -40,7 +41,6 @@
   margin: 0;
   padding: clamp(0.75rem, 3cqw, 1.5rem) var(--gutter) 0;
   text-align: center;
-  font-family: var(--font-hero, "Inter Tight", "Helvetica Neue", Arial, sans-serif);
   font-weight: 800;
   font-size: calc(170vw / var(--chars));
   /* fallback */
@@ -91,9 +91,9 @@
 
 .since {
   margin: 0;
-  font-size: clamp(1.25rem, 5vw, 1.75rem);
-  font-weight: 400;
-  letter-spacing: -0.01em;
+  font-size: var(--text-h4);
+  line-height: var(--text-h4--line-height);
+  letter-spacing: var(--text-h4--letter-spacing);
 }
 
 .copy {
@@ -105,8 +105,8 @@
 .description {
   margin: 0;
   max-width: 23rem;
-  font-size: 0.95rem;
-  line-height: 1.55;
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
   color: var(--ink-soft);
 }
 
@@ -116,8 +116,10 @@
   padding: 0.8rem 1.6rem;
   border-radius: 999px;
   background: var(--ink);
-  color: var(--hero-bg, #f6f6f6);
-  font-size: 0.9rem;
+  color: var(--color-background);
+  font-size: var(--text-small);
+  line-height: var(--text-small--line-height);
+  letter-spacing: var(--text-small--letter-spacing);
   font-weight: 500;
   text-decoration: none;
   transition: opacity 0.2s ease;
@@ -183,9 +185,12 @@
     margin: 0;
     padding: 0 var(--gutter);
   }
+}
 
-  .since {
-    font-size: clamp(1.1rem, 1.8cqw, 1.75rem);
+
+@media (max-width: 767px) {
+  .description {
+    display: none;
   }
 }
 
@@ -224,5 +229,16 @@
 
   .meta {
     animation: fade 1s 0.5s ease both;
+  }
+}
+
+
+@media (max-width: 767px) {
+  .meta {
+    padding-bottom: 0;
+  }
+
+  .description {
+    display: none;
   }
 }

@@ -13,10 +13,8 @@ const ServiceCard = ({ image, title, link }: ServiceCardProps) => {
       href={link}
       className="relative group rounded-sm overflow-hidden shadow-md"
     >
-      
-
       {/* Overlay text */}
-      <div className="absolute bottom-3 left-3 text-white text-sm font-medium drop-shadow-md">
+      <div className="absolute bottom-3 left-3 text-small text-inverse font-medium drop-shadow-md">
         {title}
       </div>
     </Link>
@@ -26,13 +24,11 @@ const ServiceCard = ({ image, title, link }: ServiceCardProps) => {
 export default function ServicesSection() {
   const services = [
     {
-      // image: "https://sfra.production.calzedonia.coremedia.cloud/resource/image/683038/portrait_ratio1x1/600/600/2fcd2f3f363a057a1d505983c8c3ae7e/3D604F9E57492AFCC2F36F4FBC184BB0/all-hp-editorialbannerprimary-cw4123-myintimissimi-int.jpg",
       image: "",
       title: "",
       link: "/loyalty",
     },
     {
-      // image: "https://sfra.production.calzedonia.coremedia.cloud/resource/image/683038/portrait_ratio1x1/600/600/2fcd2f3f363a057a1d505983c8c3ae7e/3D604F9E57492AFCC2F36F4FBC184BB0/all-hp-editorialbannerprimary-cw4123-myintimissimi-int.jpg",
       image: "",
       title: "",
       link: "/find-size",
@@ -40,11 +36,11 @@ export default function ServicesSection() {
   ];
 
   return (
-    <section className=" flex flex-col md:flex-row items-start md:items-center justify-between gap-8 px-4 md:w-[85%] mx-auto md:pl-12 py-12">
+    <section className="flex flex-col md:flex-row items-start md:items-center justify-between gap-8 pt-section px-gutter">
       {/* Left side text */}
       <div className="md:w-1/3 w-full">
-        <h2 style={{lineHeight: "41px"}} className="text-[24px]  md:text-[32px] font-medium text-center  text-gray-900">
-          Discover our <span className="text-emerald-800 inline text-[24px]  md:text-[32px] font-medium">services.</span>
+        <h2 className="text-h3 text-center md:text-left">
+          Discover our <span className="text-brand">services.</span>
         </h2>
       </div>
 

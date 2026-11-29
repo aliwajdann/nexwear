@@ -4,17 +4,12 @@ import { Swiper, SwiperSlide } from 'swiper/react';
 import { Autoplay, Navigation, Pagination } from 'swiper/modules';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FiPause, FiPlay, FiChevronRight, FiChevronLeft } from 'react-icons/fi';
-import Image from 'next/image';
-// import image1 from "@/Internet_20250730_210957_1.jpeg"
-// import image2 from "@/Internet_20250730_210957_2.jpeg"
-// import image3 from "@/Internet_20250730_210957_4.jpeg"
 
-// Import styles
 import 'swiper/css';
 import 'swiper/css/navigation';
 import 'swiper/css/pagination';
 
-const HeroSection = () => {
+const OldHeroSection = () => {
   const [isPlaying, setIsPlaying] = useState(true);
   const [progress, setProgress] = useState(0);
   const [currentSlide, setCurrentSlide] = useState(0);
@@ -285,4 +280,4 @@ const HeroSection = () => {
   );
 };
 
-export default HeroSection;
+export default OldHeroSection;

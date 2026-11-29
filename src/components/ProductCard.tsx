@@ -26,9 +26,9 @@ const PLACEHOLDER =
   'https://cdn.velanoshop.store/Products/product-placeholder.jpg';
 
 const TAG_STYLES: Record<string, { label: string; className: string }> = {
-  onsale: { label: 'On Sale', className: 'text-red-600' },
-  bestseller: { label: 'Best Seller', className: 'text-[#d33a1f]' },
-  new: { label: 'New', className: 'text-emerald-700' },
+  onsale: { label: 'On Sale', className: 'text-brand' },
+  bestseller: { label: 'Best Seller', className: 'text-champagne' },
+  new: { label: 'New', className: 'text-foreground' },
 };
 
 const getTag = (tags?: string[]) => {
@@ -37,7 +37,7 @@ const getTag = (tags?: string[]) => {
   return (
     TAG_STYLES[key] ?? {
       label: key.charAt(0).toUpperCase() + key.slice(1),
-      className: 'text-[#d33a1f]',
+      className: 'text-brand',
     }
   );
 };
@@ -66,7 +66,7 @@ const ProductCard = ({ product, edgeToEdge = false }: ProductCardProps) => {
     <div onClick={() => router.push(product.href)} className="cursor-pointer group">
       {/* ========== MEDIA ========== */}
       <div>
-        <div className="relative overflow-hidden bg-[#f6f6f6] rounded-[0.5px]">
+        <div className="relative overflow-hidden bg-surface-secondary rounded-sm">
           <AtcBtn
             product={{
               id: product.id,
@@ -98,7 +98,7 @@ const ProductCard = ({ product, edgeToEdge = false }: ProductCardProps) => {
                   e.stopPropagation();
                   setActiveIndex(i);
                 }}
-                className={`hidden shrink-0 w-10 h-12 overflow-hidden bg-[#f6f6f6] border-b-2 transition ${activeIndex === i ? 'border-black' : 'border-transparent'
+                className={`hidden shrink-0 w-10 h-12 overflow-hidden bg-surface-secondary border-b-2 transition ${activeIndex === i ? 'border-foreground' : 'border-transparent'
                   }`}
               >
                 <img
@@ -115,28 +115,28 @@ const ProductCard = ({ product, edgeToEdge = false }: ProductCardProps) => {
       {/* ========== INFO ========== */}
       <div className={`mt-2 space-y-0.5 ${inset}`}>
         {tag && (
-          <p className={`text-[13px] font-medium ${tag.className}`}>{tag.label}</p>
+          <p className={`text-caption font-medium ${tag.className}`}>{tag.label}</p>
         )}
 
         {product.subcategory?.name && (
-          <p className="text-[14px] font-medium text-black">
+          <p className="text-small font-medium text-foreground">
             {product.subcategory.name}
           </p>
         )}
 
-        <p className="text-[14px] text-gray-500 line-clamp-2">{product.title}</p>
+        <p className="text-small text-muted line-clamp-2">{product.title}</p>
 
-        <div className="flex items-center gap-2 pt-1 text-[14px]">
-          <span className="font-medium text-black">
+        <div className="flex items-center gap-2 pt-1 text-small">
+          <span className="font-medium text-foreground">
             Rs.{product.price.toFixed(0)}
           </span>
 
           {discount > 0 && (
             <>
-              <span className="text-gray-400 line-through">
+              <span className="text-muted line-through">
                 Rs.{product.originalprice!.toFixed(0)}
               </span>
-              <span className="font-medium text-green-700">{discount}% off</span>
+              <span className="font-medium text-brand">{discount}% off</span>
             </>
           )}
         </div>

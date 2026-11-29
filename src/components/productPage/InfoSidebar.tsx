@@ -53,7 +53,7 @@ export function InfoSidebar({ isOpen, onClose, content }: Props) {
           pointerEvents: isOpen ? "auto" : "none",
         }}
         transition={{ duration: 0.25 }}
-        className="fixed inset-0 bg-black/50 z-40"
+        className="fixed inset-0 bg-foreground/50 z-40"
         onClick={onClose}
       />
 
@@ -65,14 +65,14 @@ export function InfoSidebar({ isOpen, onClose, content }: Props) {
           y: isOpen ? 0 : "100%", // mobile slides up, desktop slides from right
         }}
         transition={{ type: "tween", duration: 0.3 }}
-        className="fixed z-50 bg-white rounded-t-2xl md:rounded-none shadow-xl
+        className="fixed z-50 bg-surface rounded-t-xl md:rounded-none shadow-xl
                    w-full md:w-[400px] h-[60vh] md:h-full
                    bottom-0 md:top-0 md:right-0 flex flex-col"
       >
         <div className="p-4 overflow-y-auto h-full">
           <button
             onClick={onClose}
-            className="text-sm mb-4 underline"
+            className="text-small text-foreground mb-4 underline"
           >
             Close
           </button>

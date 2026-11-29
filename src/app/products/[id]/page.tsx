@@ -66,7 +66,6 @@ export default function ProductPage() {
   const [selectedColor, setSelectedColor] = useState<string | null>(null);
   const [qty, setQty] = useState<number>(1);
 
-
   // fetch product details
   useEffect(() => {
     if (!id) return;
@@ -112,15 +111,15 @@ export default function ProductPage() {
   if (loading || !product) {
     return (
       <div className="flex items-center justify-center h-screen">
-        <div className="w-10 h-10 border-4 border-[#681C1C] border-t-transparent rounded-full animate-spin"></div>
+        <div className="w-10 h-10 border-4 border-brand border-t-transparent rounded-full animate-spin"></div>
       </div>
     );
   }
 
   return (
     <>
-      <div className="w-full bg-white mt-24 md:mt-20">
-        <p className="pl-[16px] text-xs font-light">
+      <div className="w-full pt-[var(--header-height,6rem)]">
+        <p className="px-gutter py-3 text-body font-medium text-foreground">
           Women - {product.category?.name} - {product.subcategory?.name}
         </p>
         <CartActivityToast productTitle={product.title} />
@@ -135,10 +134,10 @@ export default function ProductPage() {
           selectedSize={selectedSize}
         />
 
-        <div className="product-container grid md:mt-4 mt-1 md:w-[100%] mx-auto">
+        <div className="grid grid-cols-1 md:grid-cols-[60%_auto] mt-1 md:mt-4">
           <ProductMedia media={product.media} />
           <ProductInfo
-            reviewsCount={reviewsCount}   // ✅ now passing state
+            reviewsCount={reviewsCount}
             id={product.id}
             title={product.title}
             price={product.price}
@@ -160,19 +159,6 @@ export default function ProductPage() {
       <ReviewSlider productId={product.id} />
       <Reviews productId={product.id} />
       <RelatedProducts category={product.category?.slug} currentProductId={product.id} />
-
-      <style jsx>{`
-        @media (min-width: 768px) {
-          .product-container {
-            grid-template-columns: 60% auto;
-          }
-        }
-        @media (max-width: 767px) {
-          .product-container {
-            grid-template-columns: repeat(1, minmax(0, 1fr));
-          }
-        }
-      `}</style>
     </>
   );
 }

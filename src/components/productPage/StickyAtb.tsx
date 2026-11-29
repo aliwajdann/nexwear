@@ -58,14 +58,9 @@ export default function StickyATB({
   return (
     <div
       className={`
-        fixed left-0 right-0 z-40 bg-white shadow-xs border-t md:border-b px-[16px] md:px-[32px] py-3 
+        fixed bottom-0 left-0 right-0 z-40 bg-surface shadow-xs border-t border-border px-gutter py-3
         flex items-center justify-between transform transition-transform duration-300
-        bottom-0 md:top-0 md:bottom-auto
-        ${
-          showSticky
-            ? "translate-y-0 md:translate-y-0"
-            : "translate-y-full md:-translate-y-full"
-        }
+        ${showSticky ? "translate-y-0" : "translate-y-full"}
       `}
     >
       {/* Product summary */}
@@ -78,8 +73,8 @@ export default function StickyATB({
           />
         )}
         <div className="truncate">
-          <p className="text-sm md:block hidden font-medium truncate">{title}</p>
-          <p className="text-xs text-gray-500">
+          <p className="text-small md:block hidden font-medium truncate">{title}</p>
+          <p className="text-caption text-muted">
             {selectedColor && <span>{selectedColor} • </span>}
             {selectedSize && <span>{selectedSize} • </span>} Qty: {qty}
           </p>

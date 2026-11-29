@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Minus, Plus } from 'lucide-react';
 import Ppatc from './Ppatc';
 
@@ -56,15 +56,11 @@ export default function ProductInfo({
 }: ProductInfoProps) {
   const [showSizeGrid, setShowSizeGrid] = useState(false);
 
-const scrollToSection = (id: string) => {
-    const element = document.getElementById(id); 
-    if (element) 
-      { element.scrollIntoView({ behavior: "smooth", block: "start" });
-   }}; 
-   const handleScrollToReviews = () => { 
-    const reviewsSection = document.getElementById("reviewsSlider");
-     if (reviewsSection) { reviewsSection.scrollIntoView({ behavior: "smooth" });
-     }};
+  const scrollToSection = (sectionId: string) => {
+    document
+      .getElementById(sectionId)
+      ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
 
   // default selections
   useEffect(() => {
@@ -76,34 +72,34 @@ const scrollToSection = (id: string) => {
     }
   }, [variants, selectedColor, selectedSize, setSelectedColor, setSelectedSize]);
 
-  const discount = originalprice
-    ? Math.round(((originalprice - price) / originalprice) * 100)
-    : null;
+  const discount =
+    originalprice > price
+      ? Math.round(((originalprice - price) / originalprice) * 100)
+      : 0;
 
+  const selectedColorData = variants?.colors?.find(
+    (c) => c.colorName === selectedColor
+  );
 
-    const selectedColorData = variants?.colors?.find(
-  (c) => c.colorName === selectedColor
-);
-
-const productImage = selectedColorData?.image || media[0]?.url;
+  const productImage = selectedColorData?.image || media[0]?.url;
 
   return (
-    <div className="max-w-xl space-y-4 md:px-[36px] px-[16px] mt-5">
+    <div className="max-w-xl space-y-4 px-gutter mt-heading">
       {/* Badge */}
-      <div className="inline-block bg-red-700 text-white text-xs font-medium px-3 py-1 rounded">
+      <div className="inline-block bg-brand text-inverse text-caption font-medium px-3 py-1 rounded-sm">
         Buy 5 get 70% off
       </div>
 
       {/* Title and Prices */}
       <div className="flex flex-col gap-2">
-        <h1 className="text-2xl font-serif">{title}</h1>
+        <h1 className="text-h3">{title}</h1>
 
         <div className="flex items-center gap-2">
-          <span className="text-sm font-semibold">Rs.{price.toFixed(2)}</span>
-          {originalprice && (
+          <span className="text-small font-semibold">Rs.{price.toFixed(2)}</span>
+          {discount > 0 && (
             <>
-              <span className="text-sm text-red-500">(-{discount}%)</span>
-              <span className="text-sm text-gray-500 line-through">
+              <span className="text-small text-brand">(-{discount}%)</span>
+              <span className="text-small text-muted line-through">
                 Rs.{originalprice.toFixed(2)}
               </span>
             </>
@@ -114,7 +110,7 @@ const productImage = selectedColorData?.image || media[0]?.url;
       {/* Colors */}
       {variants?.colors?.length > 0 && (
         <div className="space-y-2">
-          <p className="text-sm">
+          <p className="text-small">
             Colour:{' '}
             <span className="font-medium">{selectedColor || ''}</span>
           </p>
@@ -123,12 +119,8 @@ const productImage = selectedColorData?.image || media[0]?.url;
               <button
                 key={i}
                 onClick={() => setSelectedColor(c.colorName)}
-                className={`w-16 h-20 overflow-hidden transition 
-                  ${
-                    selectedColor === c.colorName
-                      ? 'border-gray-800 border-2'
-                      : ''
-                  }
+                className={`w-16 h-20 overflow-hidden transition
+                  ${selectedColor === c.colorName ? 'border-foreground border-2' : ''}
                   ${c.image ? 'rounded-sm' : 'rounded-full'}
                 `}
                 title={c.colorName}
@@ -140,7 +132,7 @@ const productImage = selectedColorData?.image || media[0]?.url;
                     className="w-full h-full object-cover"
                   />
                 ) : (
-                  <p>{c.colorName}</p>
+                  <p className="text-caption">{c.colorName}</p>
                 )}
               </button>
             ))}
@@ -153,14 +145,15 @@ const productImage = selectedColorData?.image || media[0]?.url;
         <div className="relative">
           <button
             onClick={() => setShowSizeGrid(!showSizeGrid)}
-            className="w-full flex justify-between items-center border px-4 py-3 rounded text-sm"
+            aria-expanded={showSizeGrid}
+            className="w-full flex justify-between items-center border border-border px-4 py-3 rounded text-small"
           >
             {selectedSize ? 'Size: ' + selectedSize : 'Select size'}
             <span className="ml-2">▾</span>
           </button>
 
           {showSizeGrid && (
-            <div className="absolute left-0 right-0 mt-2 bg-white border rounded-lg shadow-lg p-4 z-20">
+            <div className="absolute left-0 right-0 mt-2 bg-surface border border-border rounded-lg shadow-lg p-4 z-20">
               <div className="grid grid-cols-4 gap-2">
                 {variants.sizes.map((s) => (
                   <button
@@ -169,11 +162,10 @@ const productImage = selectedColorData?.image || media[0]?.url;
                       setSelectedSize(s);
                       setShowSizeGrid(false);
                     }}
-                    className={`py-2 text-sm rounded border transition 
-                      ${
-                        selectedSize === s
-                          ? 'border-black font-medium'
-                          : 'border-gray-300 hover:border-black'
+                    className={`py-2 text-small rounded border transition
+                      ${selectedSize === s
+                        ? 'border-foreground font-medium'
+                        : 'border-border hover:border-foreground'
                       }`}
                   >
                     {s}
@@ -187,36 +179,52 @@ const productImage = selectedColorData?.image || media[0]?.url;
 
       {/* Quantity + Add to Bag */}
       <div className="flex items-center space-x-3">
-        <div className="flex items-center border rounded h-full px-3 py-2">
+        <div className="flex items-center border border-border rounded h-full px-3 py-2">
           <button
-            className="px-0"
+            aria-label="Decrease quantity"
             onClick={() => setQty(Math.max(1, qty - 1))}
           >
             <Minus size={16} />
           </button>
           <span className="px-4">{qty}</span>
-          <button className="px-0" onClick={() => setQty(qty + 1)}>
+          <button aria-label="Increase quantity" onClick={() => setQty(qty + 1)}>
             <Plus size={16} />
           </button>
         </div>
-<div   id="main-add-to-bag">
-        <Ppatc
-          product={{
-            id,
-            title,
-            price,
-            description,
-            quantity: qty,
-            selectedColor: selectedColor || undefined,
-            selectedSize: selectedSize || undefined,
-            // media: media.map((m) => ({ url: m.url, type: m.type })),
-            media: [{ url: productImage, type: "image" }],
-          }}
-        />
+
+        <div id="main-add-to-bag">
+          <Ppatc
+            product={{
+              id,
+              title,
+              price,
+              description,
+              quantity: qty,
+              selectedColor: selectedColor || undefined,
+              selectedSize: selectedSize || undefined,
+              media: [{ url: productImage, type: 'image' }],
+            }}
+          />
         </div>
       </div>
-        {reviewsCount > 0 && ( <button onClick={handleScrollToReviews} className="text-black underline text-xs block hover:text-black" > {reviewsCount} {reviewsCount === 1 ? "review" : "reviews"} on this product </button> )}
-        <div className="border-t mt-4 pt-4 flex space-x-6 text-sm"> <button onClick={() => scrollToSection("custom-product-details")} className="underline">Product description</button> <button onClick={() => scrollToSection("custom-product-details")} className="underline">Shipping and returns</button> </div>
+
+      {reviewsCount > 0 && (
+        <button
+          onClick={() => scrollToSection('reviewsSlider')}
+          className="text-caption text-foreground underline block"
+        >
+          {reviewsCount} {reviewsCount === 1 ? 'review' : 'reviews'} on this product
+        </button>
+      )}
+
+      <div className="border-t border-border mt-4 pt-4 flex space-x-6 text-small">
+        <button onClick={() => scrollToSection('custom-product-details')} className="underline">
+          Product description
+        </button>
+        <button onClick={() => scrollToSection('custom-product-details')} className="underline">
+          Shipping and returns
+        </button>
+      </div>
     </div>
   );
 }

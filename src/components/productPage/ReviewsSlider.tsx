@@ -13,9 +13,24 @@ interface Review {
   createdAt?: any;
 }
 
+function Stars({ value, size = 16 }: { value: number; size?: number }) {
+  return (
+    <div className="flex gap-0.5" role="img" aria-label={`${value.toFixed(1)} out of 5 stars`}>
+      {[...Array(5)].map((_, i) => (
+        <Star
+          key={i}
+          size={size}
+          className={i < Math.round(value) ? "text-champagne fill-champagne" : "text-muted/40"}
+        />
+      ))}
+    </div>
+  );
+}
+
 export default function ReviewSlider({ productId }: { productId: string }) {
   const [reviews, setReviews] = useState<Review[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
 
   // fetch reviews from Firestore
   useEffect(() => {
@@ -33,100 +48,128 @@ export default function ReviewSlider({ productId }: { productId: string }) {
     return () => unsub();
   }, [productId]);
 
-  const next = () =>
-    setCurrentIndex((i) => (i === reviews.length - 1 ? 0 : i + 1));
-  const prev = () =>
-    setCurrentIndex((i) => (i === 0 ? reviews.length - 1 : i - 1));
+  const count = reviews.length;
+  const safeIndex = Math.min(currentIndex, Math.max(count - 1, 0));
+  const average = count
+    ? reviews.reduce((sum, r) => sum + (r.rating || 0), 0) / count
+    : 0;
 
-  const goTo = (index: number) => setCurrentIndex(index);
+  const next = () => setCurrentIndex((i) => (i + 1) % count);
+  const prev = () => setCurrentIndex((i) => (i - 1 + count) % count);
 
-  // auto-scroll every 4s
+  // auto-advance every 4s (paused on hover/focus, skipped for reduced motion)
   useEffect(() => {
-    if (reviews.length === 0) return;
-    const interval = setInterval(next, 4000);
+    if (count < 2 || paused) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const interval = setInterval(
+      () => setCurrentIndex((i) => (i + 1) % count),
+      4000
+    );
     return () => clearInterval(interval);
-  }, [reviews]);
+  }, [count, paused]);
 
-  if (reviews.length === 0) {
+  if (count === 0) {
     return (
-      <div className="w-full bg-gray-50 py-16 text-center text-gray-500">
-        No reviews yet. Be the first!
+      <div id="reviewsSlider" className="pt-section scroll-mt-(--header-height)">
+        <p className="px-gutter text-center text-small text-muted">
+          No reviews yet. Be the first!
+        </p>
       </div>
     );
   }
 
   return (
-    <div id="reviewsSlider" className="w-full bg-white  py-6 md:py-8 md:px-[32px] px-[16px]">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+    <section
+      id="reviewsSlider"
+      aria-label="Customer reviews"
+      className="pt-section scroll-mt-(--header-height)"
+    >
+      <div className="mx-gutter border-t border-border pt-section">
+        {/* Header: title + average rating */}
+        <div className="flex flex-col items-center gap-2 text-center mb-heading">
+          <p className="text-eyebrow uppercase text-brand">Customer reviews</p>
+          <h2 className="text-h3">What our customers say</h2>
+          <div className="flex items-center gap-2 text-small text-muted">
+            <Stars value={average} />
+            <span>
+              {average.toFixed(1)} · {count} {count === 1 ? "review" : "reviews"}
+            </span>
+          </div>
+        </div>
 
-        {/* nav arrows */}
-        <button
-          onClick={prev}
-          className="absolute left-0 top-1/2 -translate-y-1/2 z-10 p-2 hover:bg-white hover:shadow-md rounded-full"
+        {/* Slides */}
+        <div
+          className="overflow-hidden"
+          onMouseEnter={() => setPaused(true)}
+          onMouseLeave={() => setPaused(false)}
+          onFocus={() => setPaused(true)}
+          onBlur={() => setPaused(false)}
         >
-          <ChevronLeft size={20} className="text-gray-600" />
-        </button>
-        <button
-          onClick={next}
-          className="absolute right-0 top-1/2 -translate-y-1/2 z-10 p-2 hover:bg-white hover:shadow-md rounded-full"
-        >
-          <ChevronRight size={20} className="text-gray-600" />
-        </button>
-
-        {/* slide content */}
-        <div className="overflow-hidden">
           <div
             className="flex transition-transform duration-500 ease-in-out"
-            style={{ transform: `translateX(-${currentIndex * 100}%)` }}
+            style={{ transform: `translateX(-${safeIndex * 100}%)` }}
           >
             {reviews.map((rev) => (
-              <div key={rev.id} className="w-full flex-shrink-0">
-                <div className="text-center max-w-4xl mx-auto px-8 sm:px-12 lg:px-16">
-                  {/* stars */}
-                  <div className="flex justify-center md:mb-6 mb-5">
-                    {[...Array(5)].map((_, i) => (
-                      <Star
-                        key={i}
-                        size={15}
-                        className={`mx-1 ${
-                          i < rev.rating
-                            ? "text-emerald-500 fill-emerald-500"
-                            : "text-gray-300"
-                        }`}
-                      />
-                    ))}
+              <div key={rev.id} className="w-full flex-none">
+                <figure className="max-w-3xl mx-auto text-center">
+                  <div className="flex justify-center mb-5">
+                    <Stars value={rev.rating || 0} size={15} />
                   </div>
 
-                  {/* text */}
-                  <blockquote className="md:text-lg text-sm  lg:text-2xl text-gray-700 font-light leading-relaxed md:mb-6 mb-5">
+                  <blockquote className="text-lead md:text-h4 font-light leading-relaxed mb-6">
                     “{rev.text}”
                   </blockquote>
 
-                  {/* author */}
-                  <p className="text-gray-600 md:text-sm text-xs font-medium">
-                    – {rev.name || "Anonymous"}
-                  </p>
-                </div>
+                  <figcaption className="flex items-center justify-center gap-3">
+                    <span
+                      aria-hidden="true"
+                      className="grid place-items-center w-9 h-9 rounded-full bg-surface-secondary text-small font-medium"
+                    >
+                      {(rev.name || "A").charAt(0).toUpperCase()}
+                    </span>
+                    <span className="text-small font-medium">
+                      {rev.name || "Anonymous"}
+                    </span>
+                  </figcaption>
+                </figure>
               </div>
             ))}
           </div>
         </div>
 
-        {/* dots */}
-        <div className="flex justify-center space-x-3 md:mt-8 mt-6">
-          {reviews.map((_, i) => (
+        {/* Controls */}
+        {count > 1 && (
+          <div className="flex items-center justify-center gap-4 mt-6 md:mt-8">
             <button
-              key={i}
-              onClick={() => goTo(i)}
-              className={`rounded-full transition-all ${
-                i === currentIndex
-                  ? "w-2 h-2 bg-gray-800 scale-125"
-                  : "w-2 h-2 bg-gray-300 hover:bg-gray-500"
-              }`}
-            />
-          ))}
-        </div>
+              onClick={prev}
+              aria-label="Previous review"
+              className="grid place-items-center w-9 h-9 rounded-full border border-border text-muted hover:text-foreground hover:border-foreground transition-colors"
+            >
+              <ChevronLeft size={18} />
+            </button>
+
+            <div className="flex items-center gap-2">
+              {reviews.map((_, i) => (
+                <button
+                  key={i}
+                  onClick={() => setCurrentIndex(i)}
+                  aria-label={`Go to review ${i + 1}`}
+                  className={`h-2 rounded-full transition-all duration-300 ${i === safeIndex ? "w-6 bg-brand" : "w-2 bg-muted/40 hover:bg-muted"
+                    }`}
+                />
+              ))}
+            </div>
+
+            <button
+              onClick={next}
+              aria-label="Next review"
+              className="grid place-items-center w-9 h-9 rounded-full border border-border text-muted hover:text-foreground hover:border-foreground transition-colors"
+            >
+              <ChevronRight size={18} />
+            </button>
+          </div>
+        )}
       </div>
-    </div>
+    </section>
   );
 }

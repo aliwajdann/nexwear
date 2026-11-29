@@ -1,7 +1,5 @@
 'use client';
-import React, { useState, useRef, useEffect } from 'react';
-import type { Swiper as SwiperType } from 'swiper/types';
-import { Pagination } from 'swiper/modules';
+import { useState, useEffect } from 'react';
 
 import 'swiper/css';
 import 'swiper/css/pagination';
@@ -21,8 +19,6 @@ export default function ProductMedia({ media }: { media: MediaType[] }) {
   const [swiperModules, setSwiperModules] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  const mainSwiperRef = useRef<any>(null);
-
   useEffect(() => {
     const initSwiper = async () => {
       try {
@@ -38,14 +34,13 @@ export default function ProductMedia({ media }: { media: MediaType[] }) {
   }, []);
 
   if (!media?.length || isLoading || !swiperModules) {
-    return <div className="w-full aspect-[4/5] bg-gray-100 animate-pulse rounded-lg" />;
+    return <div className="w-full aspect-[4/5] bg-surface-secondary animate-pulse rounded-lg" />;
   }
 
   const { Swiper, SwiperSlide, Pagination } = swiperModules;
 
   return (
-    <>
-    <div className="w-full max-w-6xl mx-auto pl-[16px] md:pl-[0px]">
+    <div className="w-full max-w-6xl mx-auto pl-gutter md:pl-0 [--swiper-theme-color:var(--color-brand)]">
       {/* Desktop Grid */}
       <div className="hidden md:grid grid-cols-2">
         {media.map((item, index) => (
@@ -66,19 +61,18 @@ export default function ProductMedia({ media }: { media: MediaType[] }) {
       {/* Mobile Slider */}
       <div className="md:hidden relative">
         <Swiper
-          ref={mainSwiperRef}
           slidesPerView={1.1} // main slide + peek of next
           spaceBetween={8}
           pagination={{
             clickable: true,
-            el: '.custom-pagination',
+            el: '.product-page-custom-pagination',
           }}
           modules={[Pagination]}
           className="w-full h-full"
         >
           {media.map((item, index) => (
             <SwiperSlide key={index}>
-              <div className="w-full aspect-[4/5] overflow-hidden rounded-xs">
+              <div className="w-full aspect-[4/5] overflow-hidden rounded-sm">
                 {item.type === 'video' ? (
                   <video src={item.url} controls muted className="w-full h-full object-cover" />
                 ) : (
@@ -97,6 +91,5 @@ export default function ProductMedia({ media }: { media: MediaType[] }) {
         <div className="product-page-custom-pagination absolute bottom-2 left-2 !w-auto flex space-x-2 z-10"></div>
       </div>
     </div>
-    </>
   );
 }

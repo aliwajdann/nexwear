@@ -47,22 +47,22 @@ export default function CartDrawer() {
             <img
               src={image}
               alt={colorName || "color"}
-              className="w-5 h-5 rounded object-cover border"
+              className="w-5 h-5 rounded object-cover border border-border"
             />
-            {colorName && <span className="text-xs text-neutral-600">{colorName}</span>}
+            {colorName && <span className="text-caption text-muted">{colorName}</span>}
           </div>
         );
       }
       if (colorCode) {
         return (
           <div className="flex items-center gap-2">
-            <div className="w-5 h-5 rounded border" style={{ background: colorCode }} />
-            {colorName && <span className="text-xs text-neutral-600">{colorName}</span>}
+            <div className="w-5 h-5 rounded border border-border" style={{ background: colorCode }} />
+            {colorName && <span className="text-caption text-muted">{colorName}</span>}
           </div>
         );
       }
       if (colorName) {
-        return <span className="text-xs text-neutral-600">{colorName}</span>;
+        return <span className="text-caption text-muted">{colorName}</span>;
       }
     }
 
@@ -72,13 +72,13 @@ export default function CartDrawer() {
       if (/^#([0-9A-F]{3}){1,2}$/i.test(s)) {
         return (
           <div className="flex items-center gap-2">
-            <div className="w-5 h-5 rounded border" style={{ background: s }} />
-            <span className="text-xs text-neutral-600">{s}</span>
+            <div className="w-5 h-5 rounded border border-border" style={{ background: s }} />
+            <span className="text-caption text-muted">{s}</span>
           </div>
         );
       }
       // fallback: plain name
-      return <span className="text-xs text-neutral-600">{s}</span>;
+      return <span className="text-caption text-muted">{s}</span>;
     }
 
     return null;
@@ -88,38 +88,38 @@ export default function CartDrawer() {
     <>
       {/* Overlay */}
       <div
-        className={`fixed inset-0 bg-black/40 z-50 transition-opacity duration-300
+        className={`fixed inset-0 bg-foreground/40 z-50 transition-opacity duration-300
         ${isOn ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"}`}
         onClick={() => dispatch(toggle())}
       />
 
       {/* Drawer */}
       <aside
-        className={`fixed top-0 right-0 h-full w-full max-w-md bg-white shadow-xl z-50 flex flex-col
+        className={`fixed top-0 right-0 h-full w-full max-w-md bg-surface shadow-xl z-50 flex flex-col
         transform transition-transform duration-500
         ${isOn ? "translate-x-0" : "translate-x-full"}`}
         role="dialog"
         aria-label="Cart drawer"
       >
         {/* Header */}
-        <div className="px-5 py-4 border-b flex justify-between items-center">
-          <h2 className="text-base font-medium text-neutral-900">
+        <div className="px-5 py-4 border-b border-border flex justify-between items-center">
+          <h2 className="text-h6">
             Your bag{" "}
-            <span className="text-xs text-neutral-500">
+            <span className="text-caption font-normal text-muted">
               ({mounted ? items.length : 0})
             </span>
           </h2>
           <button
             aria-label="Close cart"
             onClick={() => dispatch(toggle())}
-            className="p-1 rounded hover:bg-neutral-100"
+            className="p-1 rounded hover:bg-background"
           >
-            <X className="w-5 h-5 text-neutral-800" />
+            <X className="w-5 h-5 text-foreground" />
           </button>
         </div>
 
-        <div className="flex gap-3 p-5 border-b items-center">
-          <p className="p-2 bg-red-600 text-white text-xs">
+        <div className="flex gap-3 p-5 border-b border-border items-center">
+          <p className="p-2 bg-brand text-inverse text-caption">
             Add Rs.3000 to get Free Shipping
           </p>
         </div>
@@ -129,11 +129,11 @@ export default function CartDrawer() {
           {!mounted ? (
             // don't render dynamic cart until client mount to avoid hydration mismatch
             <div className="space-y-4">
-              <div className="h-6 bg-neutral-200 rounded w-24 animate-pulse" />
-              <div className="h-6 bg-neutral-200 rounded w-32 animate-pulse" />
+              <div className="h-6 bg-surface-secondary rounded w-24 animate-pulse" />
+              <div className="h-6 bg-surface-secondary rounded w-32 animate-pulse" />
             </div>
           ) : items.length === 0 ? (
-            <p className="text-center text-neutral-700 mt-16 text-sm">
+            <p className="text-center text-muted mt-16 text-small">
               🛒 Your cart is empty
             </p>
           ) : (
@@ -156,25 +156,25 @@ export default function CartDrawer() {
                 return (
                   <div
                     key={key}
-                    className="flex gap-3 pb-5 border-b border-neutral-200"
+                    className="flex gap-3 pb-5 border-b border-border"
                   >
                     <img
                       src={imageUrl}
                       alt={item.title}
-                      className="w-16 h-16 md:w-20 md:h-20 object-cover rounded border border-neutral-200"
+                      className="w-16 h-16 md:w-20 md:h-20 object-cover rounded border border-border"
                     />
 
                     <div className="flex-1 min-w-0">
                       <div className="flex items-start justify-between gap-2">
-                        <h3 className="text-sm text-neutral-900 font-medium truncate">
+                        <h3 className="text-small truncate">
                           {item.title}
                         </h3>
                         <button
                           onClick={() => dispatch(removeFromCart(item.id))}
-                          className="shrink-0 w-7 h-7 grid place-items-center rounded-full border border-neutral-300 hover:bg-neutral-100"
+                          className="shrink-0 w-7 h-7 grid place-items-center rounded-full border border-border hover:bg-background"
                           aria-label="Remove item"
                         >
-                          <X className="w-3.5 h-3.5 text-neutral-700" />
+                          <X className="w-3.5 h-3.5 text-muted" />
                         </button>
                       </div>
 
@@ -182,7 +182,7 @@ export default function CartDrawer() {
                       <div className="flex items-center gap-3 mt-1">
                         {renderColor(item.selectedColor)}
                         {item.selectedSize && (
-                          <span className="text-xs bg-neutral-100 px-2 py-0.5 rounded-full border border-neutral-300">
+                          <span className="text-caption bg-surface-secondary px-2 py-0.5 rounded-full border border-border">
                             {item.selectedSize}
                           </span>
                         )}
@@ -190,11 +190,11 @@ export default function CartDrawer() {
 
                       {/* Price + quantity controls */}
                       <div className="flex items-center justify-between mt-2">
-                        <p className="text-sm text-neutral-900 font-medium">
+                        <p className="text-small text-foreground font-medium">
                           Rs.{(item.price || 0).toFixed(0)}
                         </p>
 
-                        <div className="inline-flex items-center border border-neutral-300 rounded">
+                        <div className="inline-flex items-center border border-border rounded">
                           <button
                             onClick={() =>
                               dispatch(
@@ -206,11 +206,12 @@ export default function CartDrawer() {
                                 })
                               )
                             }
-                            className="px-2 py-1 text-neutral-700 hover:bg-neutral-100 text-sm"
+                            aria-label="Decrease quantity"
+                            className="px-2 py-1 text-muted hover:bg-background text-small"
                           >
                             −
                           </button>
-                          <span className="px-3 py-1 text-sm text-neutral-900">
+                          <span className="px-3 py-1 text-small text-foreground">
                             {item.quantity}
                           </span>
                           <button
@@ -224,7 +225,8 @@ export default function CartDrawer() {
                                 })
                               )
                             }
-                            className="px-2 py-1 text-neutral-700 hover:bg-neutral-100 text-sm"
+                            aria-label="Increase quantity"
+                            className="px-2 py-1 text-muted hover:bg-background text-small"
                           >
                             +
                           </button>
@@ -239,46 +241,48 @@ export default function CartDrawer() {
         </div>
 
         {/* Footer */}
-        <div className="px-5 pt-2 pb-4 border-t border-neutral-200">
-          <p className="text-xs text-neutral-700 mb-2">
+        <div className="px-5 pt-2 pb-4 border-t border-border">
+          <p className="text-caption text-muted mb-2">
             {!mounted ? (
               // skeleton placeholder on server render
               "Loading shipping info..."
             ) : remainingForFree > 0 ? (
-              `Add Rs.{remainingForFree.toFixed(0)} to get Free Standard Shipping`
+              `Add Rs.${remainingForFree.toFixed(0)} to get Free Standard Shipping`
             ) : (
               "You’ve unlocked Free Shipping 🎉"
             )}
           </p>
 
-          <div className="h-1 w-full bg-neutral-200 rounded overflow-hidden mb-3">
+          <div className="h-1 w-full bg-surface-secondary rounded overflow-hidden mb-3">
             <div
-              className="h-1 bg-neutral-900"
+              className="h-1 bg-brand"
               style={{ width: `${progressPct}%` }}
             />
           </div>
 
           {/* subtotal / delivery / total */}
-          <div className="flex items-center justify-between text-sm mb-3">
-            <span className="text-neutral-600">Subtotal</span>
+          <div className="flex items-center justify-between text-small mb-3">
+            <span className="text-muted">Subtotal</span>
             <span className="font-medium">Rs.{subtotal.toFixed(0)}</span>
           </div>
-          {deliveryFee === 0 ? "" :
-            <div className="flex items-center justify-between text-sm mb-4">
-              <span className="text-neutral-600">Delivery</span>
-              <span className="font-medium">Rs.{deliveryFee.toFixed(0)}
-              </span>
-            </div>}
+          {deliveryFee > 0 && (
+            <div className="flex items-center justify-between text-small mb-4">
+              <span className="text-muted">Delivery</span>
+              <span className="font-medium">Rs.{deliveryFee.toFixed(0)}</span>
+            </div>
+          )}
 
-          <Link href="/checkout" onClick={() => dispatch(toggle())}>
-            <button className="w-full bg-neutral-900 text-white py-3 rounded text-sm">
-              Rs.{total.toFixed(0)} – Checkout
-            </button>
+          <Link
+            href="/checkout"
+            onClick={() => dispatch(toggle())}
+            className="block w-full bg-brand text-inverse text-center py-3 rounded text-small font-medium hover:bg-brand-hover transition-colors"
+          >
+            Rs.{total.toFixed(0)} – Checkout
           </Link>
           <Link
             href="/cart"
             onClick={() => dispatch(toggle())}
-            className="block text-center text-sm text-neutral-800 mt-3 py-2 border border-neutral-200 rounded hover:bg-neutral-50"
+            className="block text-center text-small text-foreground mt-3 py-2 border border-border rounded hover:bg-background"
           >
             Go to bag
           </Link>

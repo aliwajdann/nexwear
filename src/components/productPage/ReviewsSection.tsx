@@ -1,171 +1,169 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import {
-  collection,
-  addDoc,
-  query,
-  orderBy,
-  onSnapshot,
-  serverTimestamp,
-} from "firebase/firestore";
-// import { db, storage } from "@/lib/firebase"; // your firebase setup
-import { db } from "@/lib/firebase"; // your firebase setup
-import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
+import { useState } from "react";
+import { collection, addDoc, serverTimestamp } from "firebase/firestore";
+import { db } from "@/lib/firebase";
 import { Star } from "lucide-react";
 
-interface Review {
-  id: string;
-  name: string;
-  email?: string;
-  text: string;
-  rating: number;
-  imageUrl?: string;
-  createdAt: any;
-}
+const fieldClass =
+  "w-full px-4 py-3 border border-border bg-surface text-body rounded-sm placeholder:text-muted/70 focus:outline-none focus:ring-2 focus:ring-champagne focus:border-transparent";
+
+const labelClass = "block mb-1.5 text-small font-medium";
+
+const ratingLabels = ["", "Poor", "Fair", "Good", "Very good", "Excellent"];
 
 export default function Reviews({ productId }: { productId: string }) {
-  const [reviews, setReviews] = useState<Review[]>([]);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [text, setText] = useState("");
   const [rating, setRating] = useState(0);
-  const [image, setImage] = useState<File | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [hover, setHover] = useState(0);
+  const [status, setStatus] = useState<"idle" | "sending" | "success" | "error">("idle");
+  const [formError, setFormError] = useState("");
 
-  // Fetch reviews
-  useEffect(() => {
-    const q = query(
-      collection(db, "products", productId, "reviews"),
-      orderBy("createdAt", "desc")
-    );
-    const unsub = onSnapshot(q, (snapshot) => {
-      const revs = snapshot.docs.map((doc) => ({
-        id: doc.id,
-        ...doc.data(),
-      })) as Review[];
-      setReviews(revs);
-    });
-    return () => unsub();
-  }, [productId]);
+  const shownRating = hover || rating;
 
-  // Submit review
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!text || rating === 0) return alert("Please add review text & rating");
-    setLoading(true);
+    if (!text.trim() || rating === 0) {
+      setFormError("Please choose a rating and write your review.");
+      return;
+    }
 
-    let imageUrl = "";
-    // if (image) {
-    //   const imgRef = ref(storage, `reviews/${productId}/${Date.now()}-${image.name}`);
-    //   await uploadBytes(imgRef, image);
-    //   imageUrl = await getDownloadURL(imgRef);
-    // }
+    setFormError("");
+    setStatus("sending");
 
-    await addDoc(collection(db, "products", productId, "reviews"), {
-      name,
-      email,
-      text,
-      rating,
-      imageUrl,
-      createdAt: serverTimestamp(),
-    });
+    try {
+      await addDoc(collection(db, "products", productId, "reviews"), {
+        name: name.trim(),
+        email: email.trim(),
+        text: text.trim(),
+        rating,
+        imageUrl: "",
+        createdAt: serverTimestamp(),
+      });
 
-    // reset
-    setName("");
-    setEmail("");
-    setText("");
-    setRating(0);
-    setImage(null);
-    setLoading(false);
+      setName("");
+      setEmail("");
+      setText("");
+      setRating(0);
+      setStatus("success");
+    } catch (err) {
+      console.error("❌ Failed to submit review:", err);
+      setStatus("error");
+    }
   };
 
   return (
-    <div className="mt-10 px-[16px] md:px-[32px]">
-      {/* <h2 className="text-lg  font-semibold mb-4">Customer Reviews</h2> */}
-      <h2 className="text-lg  font-semibold mb-4">Add Your Review</h2>
+    <section aria-label="Write a review" className="pt-section px-gutter">
+      {/* Header */}
+      <div className="flex flex-col items-center gap-2 text-center mb-heading">
+        <p className="text-eyebrow uppercase text-brand">Share your thoughts</p>
+        <h2 className="text-h3">Write a review</h2>
+      </div>
 
-      {/* Review form */}
-      <form onSubmit={handleSubmit} className="space-y-3 mb-8">
-        <input
-          type="text"
-          placeholder="Your name"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          className="w-full p-2 border  text-xs"
-          required
-        />
-        <input
-          type="email"
-          placeholder="Your email (optional)"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          className="w-full p-2 border  text-xs"
-        />
-        <textarea
-          placeholder="Write your review..."
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          className="w-full p-2 border text-xs"
-          required
-        />
-
-        {/* Star rating */}
-        <div className="flex gap-1">
-          {[1, 2, 3, 4, 5].map((star) => (
-            <Star
-              key={star}
-              className={`md:w-5 md:h-5 w-4 h-4 cursor-pointer ${
-                star <= rating ? "text-emerald-500 fill-emerald-500" : "text-gray-400"
-              }`}
-              onClick={() => setRating(star)}
-            />
-          ))}
+      <form onSubmit={handleSubmit} className="max-w-xl mx-auto space-y-4">
+        {/* Rating */}
+        <div className="flex flex-col items-center gap-2">
+          <div
+            role="radiogroup"
+            aria-label="Rating"
+            className="flex gap-1"
+            onMouseLeave={() => setHover(0)}
+          >
+            {[1, 2, 3, 4, 5].map((star) => (
+              <button
+                key={star}
+                type="button"
+                role="radio"
+                aria-checked={rating === star}
+                aria-label={`${star} star${star > 1 ? "s" : ""}`}
+                onClick={() => setRating(star)}
+                onMouseEnter={() => setHover(star)}
+                className="p-0.5 transition-transform hover:scale-110"
+              >
+                <Star
+                  size={28}
+                  className={
+                    star <= shownRating
+                      ? "text-champagne fill-champagne"
+                      : "text-muted/40"
+                  }
+                />
+              </button>
+            ))}
+          </div>
+          <p className="h-5 text-small text-muted">{ratingLabels[shownRating]}</p>
         </div>
 
-        {/* Image upload */}
-        {/* <input
-          type="file"
-          accept="image/*"
-          onChange={(e) => setImage(e.target.files?.[0] || null)}
-        /> */}
+        {/* Name + email */}
+        <div className="grid gap-4 md:grid-cols-2">
+          <div>
+            <label htmlFor="review-name" className={labelClass}>Name</label>
+            <input
+              id="review-name"
+              type="text"
+              autoComplete="name"
+              placeholder="Your name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              className={fieldClass}
+              required
+            />
+          </div>
+          <div>
+            <label htmlFor="review-email" className={labelClass}>
+              Email <span className="font-normal text-muted">(optional)</span>
+            </label>
+            <input
+              id="review-email"
+              type="email"
+              autoComplete="email"
+              placeholder="you@example.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className={fieldClass}
+            />
+          </div>
+        </div>
+
+        {/* Review text */}
+        <div>
+          <label htmlFor="review-text" className={labelClass}>Your review</label>
+          <textarea
+            id="review-text"
+            rows={4}
+            placeholder="What did you like? How was the fit and quality?"
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            className={`${fieldClass} resize-y`}
+            required
+          />
+        </div>
+
+        {/* Messages */}
+        {formError && (
+          <p role="alert" className="text-small text-brand">{formError}</p>
+        )}
+        {status === "error" && (
+          <p role="alert" className="text-small text-brand">
+            Something went wrong. Please try again.
+          </p>
+        )}
+        {status === "success" && (
+          <p role="status" className="text-small text-foreground">
+            Thank you! Your review has been posted.
+          </p>
+        )}
 
         <button
           type="submit"
-          disabled={loading}
-          className="px-4 py-2 bg-black text-white text-xs md:text-sm hover:bg-gray-800"
+          disabled={status === "sending"}
+          className="w-full md:w-auto px-8 py-3 bg-brand text-inverse text-small font-medium rounded-sm hover:bg-brand-hover transition-colors disabled:opacity-50"
         >
-          {loading ? "Submitting..." : "Submit Review"}
+          {status === "sending" ? "Submitting..." : "Submit review"}
         </button>
       </form>
-
-      {/* Review list */}
-      {/* <div className="space-y-4">
-        {reviews.length === 0 && <p>No reviews yet. Be the first!</p>}
-        {reviews.map((rev) => (
-          <div
-            key={rev.id}
-            className="p-4 border rounded-lg shadow-sm bg-white"
-          >
-            <div className="flex items-center gap-2 mb-1">
-              <strong>{rev.name || "Anonymous"}</strong>
-              <div className="flex">
-                {[...Array(rev.rating)].map((_, i) => (
-                  <Star key={i} className="w-4 h-4 text-yellow-400 fill-yellow-400" />
-                ))}
-              </div>
-            </div>
-            <p className="text-gray-700">{rev.text}</p>
-            {rev.imageUrl && (
-              <img
-                src={rev.imageUrl}
-                alt="review"
-                className="mt-2 w-32 h-32 object-cover rounded"
-              />
-            )}
-          </div>
-        ))}
-      </div> */}
-    </div>
+    </section>
   );
 }

@@ -17,7 +17,8 @@ interface Product {
   };
   category: { name: string; slug: string };
   subcategory: { name: string; slug: string };
-  description: string
+  description: string;
+  tags?: string[];
 }
 
 interface SubcategorySliderProps {
@@ -173,9 +174,13 @@ export default function ProductsWithoutPrices({
                   id: product.id,
                   title: product.title,
                   price: product.price,
+                  originalprice: product.originalPrice,
                   images: product.media,
                   href: `/products/${product.id}`,
-                  description: product.description
+                  description: product.description,
+                  category: product.category,
+                  subcategory: product.subcategory,
+                  tags: product.tags,
                 }}
               />
             </div>

@@ -60,7 +60,7 @@ const ProductCard = ({ product, edgeToEdge = false }: ProductCardProps) => {
       : 0;
 
   // side space for text/thumbnails only (mobile), when images go edge to edge
-  const inset = edgeToEdge ? 'px-2 md:px-0' : '';
+  const inset = edgeToEdge ? 'px-2 md:px-2' : '';
 
   return (
     <div onClick={() => router.push(product.href)} className="cursor-pointer group">
@@ -80,7 +80,7 @@ const ProductCard = ({ product, edgeToEdge = false }: ProductCardProps) => {
           <img
             src={images[activeIndex]?.url}
             alt={product.title}
-            className="w-full aspect-[4/5] object-cover transition-opacity duration-300"
+            className="w-full aspect-square md:aspect-[4/5] object-cover transition-opacity duration-300"
           />
         </div>
 
@@ -98,7 +98,7 @@ const ProductCard = ({ product, edgeToEdge = false }: ProductCardProps) => {
                   e.stopPropagation();
                   setActiveIndex(i);
                 }}
-                className={`shrink-0 w-10 h-12 overflow-hidden bg-[#f6f6f6] border-b-2 transition ${activeIndex === i ? 'border-black' : 'border-transparent'
+                className={`hidden shrink-0 w-10 h-12 overflow-hidden bg-[#f6f6f6] border-b-2 transition ${activeIndex === i ? 'border-black' : 'border-transparent'
                   }`}
               >
                 <img

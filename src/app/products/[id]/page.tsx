@@ -31,11 +31,11 @@ interface VariantsType {
   colors: ColorVariant[];
 }
 
-interface categoryType  {
+interface categoryType {
   slug: string,
   name: string,
 }
-interface subcategoryType  {
+interface subcategoryType {
   slug: string,
   name: string,
 }
@@ -62,9 +62,9 @@ export default function ProductPage() {
   const [loading, setLoading] = useState(true);
   const [reviewsCount, setReviewsCount] = useState<number>(0);
 
- const [selectedSize, setSelectedSize] = useState<string | null>(null);
-const [selectedColor, setSelectedColor] = useState<string | null>(null);
-const [qty, setQty] = useState<number>(1);
+  const [selectedSize, setSelectedSize] = useState<string | null>(null);
+  const [selectedColor, setSelectedColor] = useState<string | null>(null);
+  const [qty, setQty] = useState<number>(1);
 
 
   // fetch product details
@@ -119,21 +119,21 @@ const [qty, setQty] = useState<number>(1);
 
   return (
     <>
-      <div className="w-full bg-white mt-2">
+      <div className="w-full bg-white mt-24 md:mt-20">
         <p className="pl-[16px] text-xs font-light">
           Women - {product.category?.name} - {product.subcategory?.name}
         </p>
         <CartActivityToast productTitle={product.title} />
-       <StickyATB
-        id={product.id}
-        title={product.title}
-        price={product.price}
-        description={product.description}
-        media={product.media}
-        qty={qty}
-        selectedColor={selectedColor}
-        selectedSize={selectedSize}
-      />
+        <StickyATB
+          id={product.id}
+          title={product.title}
+          price={product.price}
+          description={product.description}
+          media={product.media}
+          qty={qty}
+          selectedColor={selectedColor}
+          selectedSize={selectedSize}
+        />
 
         <div className="product-container grid md:mt-4 mt-1 md:w-[100%] mx-auto">
           <ProductMedia media={product.media} />
@@ -147,11 +147,11 @@ const [qty, setQty] = useState<number>(1);
             media={product.media}
             variants={product.variants}
             selectedSize={selectedSize}
-  setSelectedSize={setSelectedSize}
-  selectedColor={selectedColor}
-  setSelectedColor={setSelectedColor}
-  qty={qty}
-  setQty={setQty}
+            setSelectedSize={setSelectedSize}
+            selectedColor={selectedColor}
+            setSelectedColor={setSelectedColor}
+            qty={qty}
+            setQty={setQty}
           />
         </div>
       </div>

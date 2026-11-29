@@ -2,6 +2,7 @@
 
 import { ShoppingBag, User, AlignJustify, X } from "lucide-react";
 import { useState, useEffect } from "react";
+import { usePathname } from "next/navigation";
 import { selectCartCount } from "@/redux/cartSelectors";
 import { useSelector, useDispatch } from "react-redux";
 import { toggle } from "@/redux/drawerSlice";
@@ -21,6 +22,11 @@ export default function FixedHeader() {
   const dispatch = useDispatch();
   const cartCount = useSelector(selectCartCount);
   const { user } = useUser();
+  const pathname = usePathname();
+
+  // sliding effect only on the home page, white bg is always on for other pages
+  const isHome = pathname === "/";
+  const showWhiteBg = !isHome || isScrolled;
 
   useEffect(() => setHasMounted(true), []);
 
@@ -71,12 +77,14 @@ export default function FixedHeader() {
 
         {/* Header container */}
         <header className="relative md:px-3 md:py-1 overflow-hidden">
-          {/* Sliding white background (comes down from the top on scroll) */}
+          {/* White background: slides down on scroll (home only), always visible on other pages */}
           <div
             aria-hidden
-            className={`absolute inset-x-0 top-0 h-full pointer-events-none transition-transform duration-[600ms] ease-[cubic-bezier(.2,.9,.2,1)] ${isScrolled ? "translate-y-0" : "-translate-y-full"
-              }`}
-            style={{ willChange: "transform" }}
+            className={`absolute inset-x-0 top-0 h-full pointer-events-none ${isHome
+                ? "transition-transform duration-[600ms] ease-[cubic-bezier(.2,.9,.2,1)]"
+                : ""
+              } ${showWhiteBg ? "translate-y-0" : "-translate-y-full"}`}
+            style={{ willChange: isHome ? "transform" : "auto" }}
           >
             <div className="w-full h-full bg-white" />
           </div>

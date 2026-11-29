@@ -119,12 +119,12 @@ const ProductCard = ({ product, edgeToEdge = false }: ProductCardProps) => {
         )}
 
         {product.subcategory?.name && (
-          <p className="text-small font-medium text-foreground">
+          <p className="text-small font-medium text-muted">
             {product.subcategory.name}
           </p>
         )}
 
-        <p className="text-small text-muted line-clamp-2">{product.title}</p>
+        <p className="text-body text-foreground line-clamp-2">{product.title}</p>
 
         <div className="flex items-center gap-2 pt-1 text-small">
           <span className="font-medium text-foreground">

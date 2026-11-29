@@ -35,8 +35,8 @@ const CustomProductCard = ({ product }: ProductCardProps) => {
   const discount =
     product.originalprice && product.originalprice > product.price
       ? Math.round(
-          ((product.originalprice - product.price) / product.originalprice) * 100
-        )
+        ((product.originalprice - product.price) / product.originalprice) * 100
+      )
       : 0;
 
   const hasSecondImage = product.images?.[1];
@@ -65,9 +65,8 @@ const CustomProductCard = ({ product }: ProductCardProps) => {
         <img
           src={product.images?.[0]?.url || 'https://cdn.velanoshop.store/Products/product-placeholder.jpg'}
           alt={product.name}
-          className={`w-full h-full object-fill transition-opacity duration-500 ${
-            hasSecondImage ? 'group-hover:opacity-0' : ''
-          }`}
+          className={`w-full h-full object-fill transition-opacity duration-500 ${hasSecondImage ? 'group-hover:opacity-0' : ''
+            }`}
         />
 
         {/* Second Image + White Overlay */}

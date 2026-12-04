@@ -124,7 +124,7 @@ const ProductCard = ({ product, edgeToEdge = false }: ProductCardProps) => {
           </p>
         )}
 
-        <p className="text-body text-foreground line-clamp-2">{product.title}</p>
+        <p className="text-small md:text-body text-foreground line-clamp-2">{product.title}</p>
 
         <div className="flex items-center gap-2 pt-1 text-small">
           <span className="font-medium text-foreground">
@@ -136,7 +136,7 @@ const ProductCard = ({ product, edgeToEdge = false }: ProductCardProps) => {
               <span className="text-muted line-through">
                 Rs.{product.originalprice!.toFixed(0)}
               </span>
-              <span className="font-medium text-brand">{discount}% off</span>
+              <span className="font-medium text-brand text-caption md:text-body">{discount}% off</span>
             </>
           )}
         </div>

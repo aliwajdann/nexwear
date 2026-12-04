@@ -95,11 +95,11 @@ export default function ProductInfo({
         <h1 className="text-h3">{title}</h1>
 
         <div className="flex items-center gap-2">
-          <span className="text-small font-semibold">Rs.{price.toFixed(2)}</span>
+          <span className="text-md font-semibold">Rs.{price.toFixed(2)}</span>
           {discount > 0 && (
             <>
-              <span className="text-small text-brand">(-{discount}%)</span>
-              <span className="text-small text-muted line-through">
+              <span className="text-md text-brand">(-{discount}%)</span>
+              <span className="text-md text-muted line-through">
                 Rs.{originalprice.toFixed(2)}
               </span>
             </>

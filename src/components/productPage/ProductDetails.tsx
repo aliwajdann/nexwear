@@ -41,13 +41,13 @@ export default function ProductDetails({ productdetails }: ProductDetailsProps) 
   const [activeContent, setActiveContent] = useState<React.ReactNode>(null);
 
   const infoButtons = [
-    { label: "Composition & Care", content: <p className="text-small">Fabric details...</p> },
-    { label: "Traceability", content: <p className="text-small">Made in Pakistan...</p> },
+    { label: "Composition & Care", content: <p className="text-body">Fabric details...</p> },
+    { label: "Traceability", content: <p className="text-body">Made in Pakistan...</p> },
     {
       label: "Returns",
       content: (
         <div>
-          <h2 className="text-h5 mb-4">Return & Refund Policy</h2>
+          <h2 className="text-h4 mb-4">Return & Refund Policy</h2>
           <ul className="list-disc pl-5 space-y-3 text-small text-muted">
             <li>You can return the product within 7 days of receiving it.</li>
             <li>The item must be unused, with tags, and in original packaging.</li>
@@ -62,7 +62,7 @@ export default function ProductDetails({ productdetails }: ProductDetailsProps) 
       label: "Shipping Information",
       content: (
         <div>
-          <h2 className="text-h5 mb-4">Shipping Information</h2>
+          <h2 className="text-h4 mb-4">Shipping Information</h2>
           <ul className="list-disc pl-5 space-y-2 text-small text-muted">
             <li>We ship all over Pakistan via trusted courier services.</li>
             <li>Orders are processed within 24 hours.</li>
@@ -77,12 +77,12 @@ export default function ProductDetails({ productdetails }: ProductDetailsProps) 
   return (
     <div
       id="custom-product-details"
-      className="pt-section px-gutter grid grid-cols-1 md:grid-cols-3 gap-8 text-small text-foreground"
+      className="pt-section px-gutter grid grid-cols-1 md:grid-cols-3 gap-8 text-body text-foreground"
     >
       {/* Description */}
       <div>
-        <h3 className="text-h6 mb-4 border-b border-border pb-3 md:pb-4">Description</h3>
-        <p className="text-caption text-muted mb-2">Item code: {productdetails.productCode}</p>
+        <h3 className="text-h5 mb-4 border-b border-border pb-3 md:pb-4">Description</h3>
+        <p className="text-small text-muted mb-2">Item code: {productdetails.productCode}</p>
         <p className="mb-4">{productdetails.description}</p>
         <ul className="space-y-1">
           {productdetails.features?.map((f, i) => (
@@ -95,23 +95,23 @@ export default function ProductDetails({ productdetails }: ProductDetailsProps) 
 
       {/* Shipping */}
       <div className="w-full">
-        <h3 className="text-h6 mb-4 border-b border-border pb-3 md:pb-4">Shipping</h3>
+        <h3 className="text-h5 mb-4 border-b border-border pb-3 md:pb-4">Shipping</h3>
         <div className="space-y-5 w-full">
           <div className="w-full space-y-3">
             <p className="font-medium mb-1.5">Courier delivery</p>
             <div className="flex w-[90%] justify-between items-center">
               <div>
-                <p className="text-caption text-muted">Standard</p>
-                <p className="text-caption text-muted">2-4 working days</p>
+                <p className="text-small text-muted">Standard</p>
+                <p className="text-small text-muted">2-4 working days</p>
               </div>
-              <p className="text-caption text-brand underline">Free with My Velano</p>
+              <p className="text-small text-brand underline">Free with My Velano</p>
             </div>
             <div className="flex w-[90%] justify-between items-center">
               <div>
-                <p className="text-caption text-muted mt-1">Express</p>
-                <p className="text-caption text-muted mt-1">1-2 working days</p>
+                <p className="text-small text-muted mt-1">Express</p>
+                <p className="text-small text-muted mt-1">1-2 working days</p>
               </div>
-              <p className="text-caption text-brand underline">PKR 200.00</p>
+              <p className="text-small text-brand underline">PKR 200.00</p>
             </div>
           </div>
         </div>
@@ -126,7 +126,7 @@ export default function ProductDetails({ productdetails }: ProductDetailsProps) 
               setActiveContent(btn.content);
               setIsOpen(true);
             }}
-            className="w-full flex justify-between items-center text-left px-4 py-3 text-small bg-surface hover:bg-surface-secondary rounded transition"
+            className="w-full flex justify-between items-center text-left px-4 py-3 text-body bg-surface hover:bg-surface-secondary rounded transition"
           >
             <span>{btn.label}</span>
             <span>→</span>
@@ -155,7 +155,7 @@ export default function ProductDetails({ productdetails }: ProductDetailsProps) 
         <div className="p-4 overflow-y-auto h-full">
           <button
             onClick={() => setIsOpen(false)}
-            className="text-small text-foreground mb-4 underline"
+            className="text-body text-foreground mb-4 underline"
           >
             Close
           </button>

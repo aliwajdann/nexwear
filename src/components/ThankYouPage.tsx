@@ -46,7 +46,7 @@ export default function ThankYouPage({ order }: { order: Order }) {
     });
 
     return (
-        <main className="mt-24 md:mt-30">
+        <main className="mt-24 px-gutter pb-10 md:mt-30 md:pb-16">
             <div className="mx-auto w-full max-w-lg">
                 {/* Confirmation header */}
                 <div className="text-center">

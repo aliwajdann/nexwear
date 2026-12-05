@@ -25,14 +25,20 @@ const ruda = Ruda({
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.zellm.shop/"),
-  title: "Zellm | Women's Intimates, Jewelry & Essentials",
+  title: {
+    default: "Zellm | Women's Intimates, Jewelry & Essentials", // pages with no title
+    template: "%s | Zellm",                                      // pages with a title
+  },
   description:
     "Discover Zellm – your destination for women's intimates, jewelry, and everyday essentials. Elegant, comfortable, and crafted to match modern lifestyles.",
   icons: {
     icon: "/favicon.ico",
   },
   openGraph: {
-    title: "Zellm | Women's Intimates, Jewelry & Essentials",
+    title: {
+      default: "Zellm | Women's Intimates, Jewelry & Essentials", // pages with no title
+      template: "%s | Zellm",                                      // pages with a title
+    },
     description:
       "Shop Zellm's curated collection of intimates, jewelry, and lifestyle essentials designed for women who value comfort and elegance.",
     url: "https://www.zellm.shop/",
@@ -50,7 +56,10 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Zellm | Women's Intimates, Jewelry & Essentials",
+    title: {
+      default: "Zellm | Women's Intimates, Jewelry & Essentials", // pages with no title
+      template: "%s | Zellm",                                      // pages with a title
+    },
     description:
       "Zellm brings you women's intimates, jewelry, and lifestyle essentials — elegant and modern, crafted for everyday comfort.",
     images: ["https://i.ibb.co/HsGB4VP/IMG-20250725-WA0125.jpg"],

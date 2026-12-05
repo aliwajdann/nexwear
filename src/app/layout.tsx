@@ -24,25 +24,25 @@ const ruda = Ruda({
 
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://www.velanoshop.store"),
-  title: "Velano | Women's Intimates, Jewelry & Essentials",
+  metadataBase: new URL("https://www.zellm.shop/"),
+  title: "Zellm | Women's Intimates, Jewelry & Essentials",
   description:
-    "Discover Velano – your destination for women's intimates, jewelry, and everyday essentials. Elegant, comfortable, and crafted to match modern lifestyles.",
+    "Discover Zellm – your destination for women's intimates, jewelry, and everyday essentials. Elegant, comfortable, and crafted to match modern lifestyles.",
   icons: {
     icon: "/favicon.ico",
   },
   openGraph: {
-    title: "Velano | Women's Intimates, Jewelry & Essentials",
+    title: "Zellm | Women's Intimates, Jewelry & Essentials",
     description:
-      "Shop Velano's curated collection of intimates, jewelry, and lifestyle essentials designed for women who value comfort and elegance.",
-    url: "https://www.velanoshop.store",
-    siteName: "Velano",
+      "Shop Zellm's curated collection of intimates, jewelry, and lifestyle essentials designed for women who value comfort and elegance.",
+    url: "https://www.zellm.shop/",
+    siteName: "Zellm",
     images: [
       {
         url: "https://i.ibb.co/HsGB4VP/IMG-20250725-WA0125.jpg",
         width: 1200,
         height: 630,
-        alt: "Velano - Women's Essentials",
+        alt: "Zellm - Women's Essentials",
       },
     ],
     locale: "en_PK",
@@ -50,9 +50,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Velano | Women's Intimates, Jewelry & Essentials",
+    title: "Zellm | Women's Intimates, Jewelry & Essentials",
     description:
-      "Velano brings you women's intimates, jewelry, and lifestyle essentials — elegant and modern, crafted for everyday comfort.",
+      "Zellm brings you women's intimates, jewelry, and lifestyle essentials — elegant and modern, crafted for everyday comfort.",
     images: ["https://i.ibb.co/HsGB4VP/IMG-20250725-WA0125.jpg"],
   },
 };

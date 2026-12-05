@@ -3,9 +3,9 @@
 // Anything marked REPLACE is a placeholder, so fill in your real details.
 
 export const STORE = {
-    name: "Velano",
-    website: "velanoshop.store",
-    email: "support@velano.pk", // REPLACE
+    name: "Zellm",
+    website: "velanoshop.store", // REPLACE if the domain changed with the new name
+    email: "support@zellm.pk", // REPLACE
     phone: "+92 300 0000000", // REPLACE
     whatsapp: "+92 300 0000000", // REPLACE
     address: "REPLACE: your business address, City, Pakistan",

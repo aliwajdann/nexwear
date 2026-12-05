@@ -14,7 +14,7 @@ type HeroSectionProps = {
 };
 
 export default function HeroSection({
-  title = "Aurelle",
+  title = "Zellm",
   since = "2024",
   description = "Fine jewelry made to be worn every day. Each piece is shaped by hand, built to catch the light and to stay with you for years.",
   imageAlt = "Model wearing pearl earrings, a gold chain necklace and rings",

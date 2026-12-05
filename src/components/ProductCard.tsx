@@ -80,7 +80,7 @@ const ProductCard = ({ product, edgeToEdge = false }: ProductCardProps) => {
 
           {/* Discount badge on the image */}
           {discount > 0 && (
-            <span className="pointer-events-none absolute top-2 right-2 z-10 rounded-sm bg-brand px-2 py-1 text-caption font-medium text-white">
+            <span className="pointer-events-none absolute top-2 right-2 z-10 rounded-sm bg-brand px-2 py-1 text-eyebrow font-medium text-white">
               {discount}% off
             </span>
           )}

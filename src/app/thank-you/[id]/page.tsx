@@ -41,7 +41,7 @@ export default function OrderThankYou() {
 
   if (status === "loading") {
     return (
-      <main className=" mt-24 px-gutter pb-10 md:mt-30 md:pb-16">
+      <main className="mt-24 md:mt-30">
         <div className="mx-auto w-full max-w-lg animate-pulse space-y-4" aria-busy="true">
           <div className="mx-auto h-14 w-14 rounded-full bg-surface-secondary" />
           <div className="mx-auto h-6 w-40 rounded-sm bg-surface-secondary" />
@@ -52,7 +52,7 @@ export default function OrderThankYou() {
   }
 
   return (
-    <main className=" mt-24 px-gutter pb-10 md:mt-30 md:pb-16">
+    <main className="mt-24 md:mt-30">
       <div className="mx-auto w-full max-w-lg text-center">
         <h1 className="text-h4">
           {status === "missing" ? "Order not found" : "Couldn't load your order"}

@@ -59,7 +59,7 @@ export default function SubCategoryProductsPage() {
 
   if (loading) {
     return (
-      <section className="min-h-screen flex items-center justify-center">
+      <section className="mt-24 md:mt-30 min-h-screen flex items-center justify-center">
         <p className="text-lead font-medium text-muted">Loading products...</p>
       </section>
     );

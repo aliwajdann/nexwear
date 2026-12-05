@@ -186,7 +186,7 @@ export default function AdminProducts() {
   if (loading) return <div className="p-4">Loading products...</div>;
 
   return (
-    <div className="p-6">
+    <div className="mt-24 md:mt-30">
       <h1 className="text-2xl font-bold mb-4">All Products</h1>
       <div className="grid gap-4">
         {products.map((product) => (
@@ -213,7 +213,7 @@ export default function AdminProducts() {
         ))}
       </div>
 
-      
+
 
 
 
@@ -298,7 +298,7 @@ export default function AdminProducts() {
               <button type="button" className="text-blue-500 text-sm" onClick={() => addField('variants.colors', { colorCode: '#000000', colorName: '', image: '' })}>+ Add color</button>
             </div>
 
-             <div>
+            <div>
               <p className="text-sm font-medium mb-2">Tags</p>
               <div className="flex flex-wrap gap-2 border p-2 rounded">
                 {form?.tags?.map((tag: string, i: number) => (
@@ -317,7 +317,7 @@ export default function AdminProducts() {
               </div>
             </div>
 
-           
+
             {/* features (array of strings) */}
             <div>
               <p className="text-sm font-medium mb-2">Features (highlight bullets)</p>
@@ -347,9 +347,9 @@ export default function AdminProducts() {
       </Dialog>
     </div>
 
-           
 
-          
-        
+
+
+
   );
 }

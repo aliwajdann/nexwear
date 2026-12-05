@@ -25,7 +25,6 @@ const FOOTER_SECTIONS: FooterSection[] = [
     links: [
       { name: "Contact Us", href: "/contact" },
       { name: "Help & FAQs", href: "/help-faqs" },
-      { name: "Size Guide", href: "/size-guide" },
       { name: "About Us", href: "/about" },
     ],
   },
@@ -36,7 +35,6 @@ const FOOTER_SECTIONS: FooterSection[] = [
       { name: "Returns & Refunds", href: "/policies/return-policy" },
       { name: "Privacy Policy", href: "/policies/privacy-policy" },
       { name: "Terms & Conditions", href: "/policies/terms-and-conditions" },
-      { name: "Cookies", href: "/policies/privacy-policy#cookies" },
     ],
   },
 ];

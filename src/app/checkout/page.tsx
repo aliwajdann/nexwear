@@ -85,7 +85,7 @@ export default function CheckoutPage() {
   };
 
   return (
-    <main className="mt-24 px-gutter pb-10 md:mt-30 md:pb-16">
+    <main className="mt-24 md:mt-30">
       <div className="mx-auto grid max-w-7xl grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-8">
         {/* Left: delivery details */}
         <section className="rounded-sm border border-border bg-surface p-4 sm:p-6 lg:col-span-8">

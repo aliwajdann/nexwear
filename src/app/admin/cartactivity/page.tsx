@@ -30,7 +30,7 @@ export default function CartActivityPage() {
   }, []);
 
   return (
-    <div className="p-6 max-w-4xl mx-auto ">
+    <div className="mt-24 md:mt-30 max-w-4xl mx-auto ">
       <h1 className="text-2xl font-bold mb-4">🛒 Cart Activity</h1>
       <ul className="space-y-3">
         {activity.map((log) => (
@@ -39,9 +39,9 @@ export default function CartActivityPage() {
               <div>
                 <p className="font-medium">🧾 Product ID: <Link href={`/products/${log.productId}`} className="underline">{log.productId}</Link></p>
                 <p className="text-sm text-gray-500">User: {log.userId || "Guest"}</p>
-              </div> 
+              </div>
               <p className="text-sm text-gray-500">
-                {log.timestamp?.toDate().toLocaleString()} 
+                {log.timestamp?.toDate().toLocaleString()}
               </p>
             </div>
           </li>

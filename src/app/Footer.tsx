@@ -145,7 +145,7 @@ const Footer = () => {
                     onClick={() => toggleSection(index)}
                     aria-expanded={isOpen}
                     aria-controls={panelId}
-                    className={`flex w-full items-center justify-between py-4 text-left text-h6 uppercase tracking-wide ${focusRing}`}
+                    className={`flex w-full items-center justify-between py-4 text-left text-small md:text-h6 uppercase tracking-wide ${focusRing}`}
                   >
                     {section.title}
                     <PlusMinus open={isOpen} />

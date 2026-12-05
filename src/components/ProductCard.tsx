@@ -77,6 +77,14 @@ const ProductCard = ({ product, edgeToEdge = false }: ProductCardProps) => {
               quantity: 1,
             }}
           />
+
+          {/* Discount badge on the image */}
+          {discount > 0 && (
+            <span className="pointer-events-none absolute top-2 right-2 z-10 rounded-sm bg-brand px-2 py-1 text-caption font-medium text-white">
+              {discount}% off
+            </span>
+          )}
+
           <img
             src={images[activeIndex]?.url}
             alt={product.title}
@@ -118,11 +126,11 @@ const ProductCard = ({ product, edgeToEdge = false }: ProductCardProps) => {
           <p className={`text-caption font-medium ${tag.className}`}>{tag.label}</p>
         )}
 
-        {product.subcategory?.name && (
+        {/* {product.subcategory?.name && (
           <p className="text-small font-medium text-muted">
             {product.subcategory.name}
           </p>
-        )}
+        )} */}
 
         <p className="text-small md:text-body text-foreground line-clamp-2">{product.title}</p>
 
@@ -132,12 +140,9 @@ const ProductCard = ({ product, edgeToEdge = false }: ProductCardProps) => {
           </span>
 
           {discount > 0 && (
-            <>
-              <span className="text-muted line-through">
-                Rs.{product.originalprice!.toFixed(0)}
-              </span>
-              <span className="font-medium text-brand text-caption md:text-body">{discount}% off</span>
-            </>
+            <span className="text-muted line-through">
+              Rs.{product.originalprice!.toFixed(0)}
+            </span>
           )}
         </div>
       </div>

@@ -18,6 +18,36 @@ export default function CartDrawer() {
     setMounted(true);
   }, []);
 
+  // --- Lock page scroll while the drawer is open ---
+  // position: fixed on body is the only approach that reliably stops
+  // background scrolling on iOS Safari (overflow: hidden alone is not enough).
+  useEffect(() => {
+    if (!isOn) return;
+
+    const body = document.body;
+    const scrollY = window.scrollY;
+    const scrollbarWidth =
+      window.innerWidth - document.documentElement.clientWidth;
+
+    body.style.position = "fixed";
+    body.style.top = `-${scrollY}px`;
+    body.style.left = "0";
+    body.style.right = "0";
+    body.style.overflow = "hidden";
+    // keep layout from shifting on desktop when the scrollbar disappears
+    if (scrollbarWidth > 0) body.style.paddingRight = `${scrollbarWidth}px`;
+
+    return () => {
+      body.style.position = "";
+      body.style.top = "";
+      body.style.left = "";
+      body.style.right = "";
+      body.style.overflow = "";
+      body.style.paddingRight = "";
+      window.scrollTo({ top: scrollY, behavior: "instant" as ScrollBehavior });
+    };
+  }, [isOn]);
+
   // --- Money logic (PKR) ---
   const freeShippingThreshold = 3000;
   const subtotal = useMemo(
@@ -88,14 +118,16 @@ export default function CartDrawer() {
     <>
       {/* Overlay */}
       <div
-        className={`fixed inset-0 bg-foreground/40 z-50 transition-opacity duration-300
+        className={`fixed inset-0 h-dvh bg-foreground/40 z-50 transition-opacity duration-300
         ${isOn ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"}`}
         onClick={() => dispatch(toggle())}
       />
 
-      {/* Drawer */}
+      {/* Drawer: ~88% wide on mobile, capped at max-w-md from sm up.
+          h-dvh follows the visible viewport, so no gap when the mobile
+          browser bar shows/hides. */}
       <aside
-        className={`fixed top-0 right-0 h-full w-full max-w-md bg-surface shadow-xl z-50 flex flex-col
+        className={`fixed top-0 right-0 h-dvh w-[88%] sm:w-full max-w-md bg-surface shadow-xl z-50 flex flex-col
         transform transition-transform duration-500
         ${isOn ? "translate-x-0" : "translate-x-full"}`}
         role="dialog"
@@ -124,8 +156,8 @@ export default function CartDrawer() {
           </p>
         </div>
 
-        {/* Items */}
-        <div className="flex-1 overflow-y-auto px-5 py-4">
+        {/* Items (overscroll-contain stops scroll chaining into the page) */}
+        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-5 py-4">
           {!mounted ? (
             // don't render dynamic cart until client mount to avoid hydration mismatch
             <div className="space-y-4">
@@ -240,8 +272,8 @@ export default function CartDrawer() {
           )}
         </div>
 
-        {/* Footer */}
-        <div className="px-5 pt-2 pb-4 border-t border-border">
+        {/* Footer (bottom padding respects the iPhone home indicator) */}
+        <div className="px-5 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))] border-t border-border">
           <p className="text-caption text-muted mb-2">
             {!mounted ? (
               // skeleton placeholder on server render
@@ -279,13 +311,13 @@ export default function CartDrawer() {
           >
             Rs.{total.toFixed(0)} – Checkout
           </Link>
-          <Link
-            href="/cart"
+          <button
+            type="button"
             onClick={() => dispatch(toggle())}
-            className="block text-center text-small text-foreground mt-3 py-2 border border-border rounded hover:bg-background"
+            className="block w-full text-center text-small text-foreground mt-3 py-2 border border-border rounded hover:bg-background"
           >
-            Go to bag
-          </Link>
+            Continue shopping
+          </button>
         </div>
       </aside>
     </>

@@ -58,12 +58,12 @@
   --color-brand: #8B1A1A;
   --color-brand-hover: #701515;
 
-  --color-background: #F7F5F0;
+  --color-background: #Ffffff;
   --color-surface: #FFFFFF;
   --color-surface-secondary: #E8E3DB;
 
-  --color-foreground: #171717;
-  --color-muted: #77716A;
+  --color-foreground: #000000;
+  --color-muted: #000000;
   --color-inverse: #FFFFFF;
 
   --color-champagne: #B89A68;

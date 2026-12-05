@@ -3,10 +3,7 @@ import HeroSection from "@/components/HeroSection/HeroSection";
 import OnSaleSection from "@/components/OnSaleSection";
 import ImageAndProducts from "@/components/ImageAndProducts";
 import TextAndProducts from "@/components/TextAndProducts";
-import PromoGrid from "@/components/PromoGrid";
 import TextWithCategories from "@/components/TextWithCategories";
-import ServicesSection from "@/components/ServicesSection";
-import CollectionSectionTexts from "@/components/CollectionSectionTexts"
 
 
 export default function Home() {
@@ -53,9 +50,6 @@ export default function Home() {
       // subcategory="bras"
       />
       <TextWithCategories />
-      {/* <PromoGrid /> */}
-      <ServicesSection />
-      <CollectionSectionTexts />
     </>
   );
 }

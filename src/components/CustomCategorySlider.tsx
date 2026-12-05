@@ -17,11 +17,11 @@ interface CategorySliderProps {
 
 // Example categories (replace with your own data or Firestore fetch later if needed)
 const categories: Category[] = [
-  { name: 'Men', slug: 'men', image: 'https://images.unsplash.com/photo-1755181547501-219d61043116?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxmZWF0dXJlZC1waG90b3MtZmVlZHw2fHx8ZW58MHx8fHx8' },
-  { name: 'Women', slug: 'women', image: 'https://images.unsplash.com/photo-1754942668740-8a815525cf2b?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxmZWF0dXJlZC1waG90b3MtZmVlZHw0fHx8ZW58MHx8fHx8' },
-  { name: 'Kids', slug: 'kids', image: 'https://images.unsplash.com/photo-1755126623817-198848b50414?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxmZWF0dXJlZC1waG90b3MtZmVlZHw4fHx8ZW58MHx8fHx8' },
-  { name: 'Accessories', slug: 'accessories', image: 'https://images.unsplash.com/photo-1755095901050-1a4754f1f064?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxmZWF0dXJlZC1waG90b3MtZmVlZHwxMHx8fGVufDB8fHx8fA%3D%3D' },
-  { name: 'Watches', slug: 'watches', image: 'https://images.unsplash.com/photo-1754993313857-d7e6370c24bf?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxmZWF0dXJlZC1waG90b3MtZmVlZHwxNnx8fGVufDB8fHx8fA%3D%3D' },
+  { name: 'Men', slug: 'men', image: 'https://raw.githubusercontent.com/aliwajdann/Velano-Assets/refs/heads/main/banners/category-1.jfif' },
+  { name: 'Women', slug: 'women', image: 'https://raw.githubusercontent.com/aliwajdann/Velano-Assets/refs/heads/main/banners/category-2.jfif' },
+  { name: 'Kids', slug: 'kids', image: 'https://raw.githubusercontent.com/aliwajdann/Velano-Assets/refs/heads/main/banners/category-3.jfif' },
+  { name: 'Accessories', slug: 'accessories', image: 'https://raw.githubusercontent.com/aliwajdann/Velano-Assets/refs/heads/main/banners/category-4.jfif' },
+  { name: 'Watches', slug: 'watches', image: 'https://raw.githubusercontent.com/aliwajdann/Velano-Assets/refs/heads/main/banners/category-5.jfif' },
 ];
 
 export default function CustomCategorySlider({ title, linktext }: CategorySliderProps) {

@@ -9,7 +9,7 @@ import { toggle } from "@/redux/drawerSlice";
 import { UserButton, Show, useUser } from "@clerk/nextjs";
 import HeaderBar from "./HeaderBar";
 import { motion, AnimatePresence } from "framer-motion";
-import logo from "@/logo.png";
+import logo from "@/zellm-logo.png";
 import Image from "next/image";
 import dynamic from "next/dynamic";
 const CartDrawer = dynamic(() => import("./CartDrawer"), { ssr: false });
@@ -58,14 +58,6 @@ export default function FixedHeader() {
     { name: "Lingerie", href: "/categories/lingerie" },
     { name: "Sets", href: "/categories/sets" },
     { name: "Bestsellers", href: "/categories/bestsellers" },
-    { name: "Provocative", href: "/categories/provocative" },
-    { name: "Bras", href: "/categories/bras" },
-    { name: "Swim", href: "/categories/swim" },
-    { name: "Nightwear", href: "/categories/nightwear" },
-    { name: "Hosiery", href: "/categories/hosiery" },
-    { name: "Gifts", href: "/categories/gifts" },
-    { name: "Clothing", href: "/categories/clothing" },
-    { name: "Archive", href: "/categories/archive" },
   ];
 
   return (
@@ -81,8 +73,8 @@ export default function FixedHeader() {
           <div
             aria-hidden
             className={`absolute inset-x-0 top-0 h-full pointer-events-none ${isHome
-                ? "transition-transform duration-[600ms] ease-[cubic-bezier(.2,.9,.2,1)]"
-                : ""
+              ? "transition-transform duration-[600ms] ease-[cubic-bezier(.2,.9,.2,1)]"
+              : ""
               } ${showBg ? "translate-y-0" : "-translate-y-full"}`}
             style={{ willChange: isHome ? "transform" : "auto" }}
           >
@@ -108,13 +100,13 @@ export default function FixedHeader() {
             </div>
 
             {/* Center: Logo */}
-            <div className="absolute left-1/2 transform -translate-x-1/2">
+            <div className="w-[120px] md:w-[140px] absolute left-1/2 transform -translate-x-1/2">
               <a href="/" className="inline-block">
                 <Image
                   src={logo}
                   height={100}
                   className="w-[90%] md:w-[100%] mt-3"
-                  alt="Velano"
+                  alt="Zellm"
                 />
               </a>
             </div>

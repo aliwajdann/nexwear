@@ -1,34 +1,11 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import StickyAtcBtn from "./StickyAtcBtn";
+import Ppatc from "./Ppatc";
+import type { CartItem } from "@/redux/cartSlice";
 
-interface MediaType {
-  type: string;
-  url: string;
-}
-
-interface StickyATBProps {
-  id: string;
-  title: string;
-  price: number;
-  description: string;
-  media: MediaType[];
-  qty: number;
-  selectedColor?: string | null;
-  selectedSize?: string | null;
-}
-
-export default function StickyATB({
-  id,
-  title,
-  price,
-  description,
-  media,
-  qty,
-  selectedColor,
-  selectedSize,
-}: StickyATBProps) {
+export default function StickyATB({ product }: { product: CartItem }) {
+  const { media, title, selectedOptions, quantity } = product;
   const [showSticky, setShowSticky] = useState(false);
 
   useEffect(() => {
@@ -75,25 +52,13 @@ export default function StickyATB({
         <div className="truncate">
           <p className="text-small md:block hidden font-medium truncate">{title}</p>
           <p className="text-caption text-muted">
-            {selectedColor && <span>{selectedColor} • </span>}
-            {selectedSize && <span>{selectedSize} • </span>} Qty: {qty}
+            {selectedOptions?.map(option => option.value).join(' / ')} {selectedOptions?.length ? '/' : ''} Qty: {quantity}
           </p>
         </div>
       </div>
 
       {/* Add to Cart button */}
-      <StickyAtcBtn
-        product={{
-          id,
-          title,
-          price,
-          description,
-          quantity: qty,
-          selectedColor: selectedColor ?? undefined,
-          selectedSize: selectedSize ?? undefined,
-          media,
-        }}
-      />
+      <Ppatc product={product} />
     </div>
   );
 }

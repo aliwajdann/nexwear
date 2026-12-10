@@ -175,6 +175,7 @@ export default function ProdsWithImg({
                   id: product.id,
                   name: "",
                   price: 0,
+                  optionSource: product,
                   images: product.media,
                   href: `/products/${product.id}`,
                   description: product.description
@@ -193,6 +194,7 @@ export default function ProdsWithImg({
                   id: product.id,
                   title: product.title,
                   price: product.price,
+                  optionSource: product,
                   images: product.media,
                   href: `/products/${product.id}`,
                   description: product.description

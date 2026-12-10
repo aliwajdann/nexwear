@@ -70,6 +70,7 @@ export default function ProductsSection() {
                     id: product.id,
                     title: product.title,
                     price: product.price,
+                    optionSource: product,
                     images: product.media,
                     originalprice: product.originalPrice,
                     // rating: 4.5,

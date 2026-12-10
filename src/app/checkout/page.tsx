@@ -2,7 +2,7 @@
 
 import { useSelector, useDispatch } from "react-redux";
 import { RootState } from "@/lib/store";
-import { clearCart } from "@/redux/cartSlice";
+import { clearCart, getCartLineKey, getCartOptionLabels } from "@/redux/cartSlice";
 import { useState } from "react";
 import { createOrder } from "@/lib/firestoreOrders";
 import { useRouter } from "next/navigation";
@@ -68,8 +68,11 @@ export default function CheckoutPage() {
         title: item.title,
         price: item.price,
         quantity: item.quantity,
-        selectedColor: item.selectedColor || null,
+        selectedColor: typeof item.selectedColor === "string"
+          ? item.selectedColor || null
+          : item.selectedColor?.colorName || item.selectedColor?.colorCode || null,
         selectedSize: item.selectedSize || null,
+        ...(item.selectedOptions?.length ? { selectedOptions: item.selectedOptions } : {}),
         media: item.media || [],
       })),
     };
@@ -203,36 +206,37 @@ export default function CheckoutPage() {
                     </Link>
                   </div>
                 ) : (
-                  cartItems.map((it: any, idx: number) => (
-                    <div
-                      key={`${it.id}-${it.selectedColor || "nocolor"}-${it.selectedSize || "nosize"}-${idx}`}
-                      className="flex gap-3"
-                    >
-                      <img
-                        src={it.media?.[0]?.url || "/placeholder.png"}
-                        alt={it.title}
-                        className="h-16 w-16 shrink-0 rounded-sm border border-border object-cover"
-                      />
-                      <div className="min-w-0 flex-1">
-                        <p className="line-clamp-2 text-small text-foreground">
-                          {it.title}
-                        </p>
-                        {(it.selectedColor || it.selectedSize) && (
-                          <p className="mt-0.5 text-caption text-muted">
-                            {[it.selectedColor, it.selectedSize]
-                              .filter(Boolean)
-                              .join(" / ")}
+                  cartItems.map((it, idx) => {
+                    const options = getCartOptionLabels(it);
+                    return (
+                      <div
+                        key={`${getCartLineKey(it)}-${idx}`}
+                        className="flex gap-3"
+                      >
+                        <img
+                          src={it.media?.[0]?.url || "/placeholder.png"}
+                          alt={it.title}
+                          className="h-16 w-16 shrink-0 rounded-sm border border-border object-cover"
+                        />
+                        <div className="min-w-0 flex-1">
+                          <p className="line-clamp-2 text-small text-foreground">
+                            {it.title}
                           </p>
-                        )}
-                        <p className="mt-0.5 text-caption text-muted">
-                          Qty {it.quantity}
+                          {options.length > 0 && (
+                            <p className="mt-0.5 text-caption text-muted">
+                              {options.map(({ name, value }) => `${name}: ${value}`).join(" / ")}
+                            </p>
+                          )}
+                          <p className="mt-0.5 text-caption text-muted">
+                            Qty {it.quantity}
+                          </p>
+                        </div>
+                        <p className="shrink-0 text-small font-medium text-foreground">
+                          {money(it.price * it.quantity)}
                         </p>
                       </div>
-                      <p className="shrink-0 text-small font-medium text-foreground">
-                        {money(it.price * it.quantity)}
-                      </p>
-                    </div>
-                  ))
+                    );
+                  })
                 )}
               </div>
 

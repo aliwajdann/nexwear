@@ -1,3 +1,4 @@
+import { getCartOptionLabels, type CartItem } from "@/redux/cartSlice";
 import Link from "next/link";
 import { Check } from "lucide-react";
 
@@ -10,7 +11,8 @@ export interface OrderItem {
     quantity: number;
     image?: string;
     selectedSize?: string;
-    selectedColor?: string;
+    selectedColor?: CartItem["selectedColor"];
+    selectedOptions?: CartItem["selectedOptions"];
 }
 
 export interface Order {
@@ -87,11 +89,9 @@ export default function ThankYouPage({ order }: { order: Order }) {
                                 />
                                 <div className="min-w-0 flex-1">
                                     <p className="line-clamp-2 text-small text-foreground">{item.title}</p>
-                                    {(item.selectedSize || item.selectedColor) && (
-                                        <p className="mt-0.5 text-caption text-muted">
-                                            {[item.selectedColor, item.selectedSize].filter(Boolean).join(" / ")}
-                                        </p>
-                                    )}
+                                    {getCartOptionLabels(item).map(option => (
+                                        <p key={option.name} className="mt-0.5 text-caption text-muted">{option.name}: {option.value}</p>
+                                    ))}
                                     <p className="mt-0.5 text-caption text-muted">Qty {item.quantity}</p>
                                 </div>
                                 <p className="shrink-0 text-small font-medium text-foreground">

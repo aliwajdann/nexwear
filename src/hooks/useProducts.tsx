@@ -39,7 +39,8 @@ export default function useProducts() {
             description: productData.description,
             media: productData.media || [],
             originalPrice: productData.originalPrice,
-             variants: productData.variants,
+            options: productData.options,
+            variants: productData.variants,
           } as Product;
         });
 

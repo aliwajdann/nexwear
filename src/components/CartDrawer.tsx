@@ -2,7 +2,7 @@
 
 import { useSelector, useDispatch } from "react-redux";
 import { RootState } from "@/lib/store";
-import { removeFromCart, updateQuantity } from "@/redux/cartSlice";
+import { getCartLineKey, removeFromCart, updateQuantity, type CartOption } from "@/redux/cartSlice";
 import { X } from "lucide-react";
 import { useMemo, useState, useEffect } from "react";
 import { toggle } from "@/redux/drawerSlice";
@@ -178,16 +178,11 @@ export default function CartDrawer() {
                     ? item.media[0]
                     : "/placeholder.png");
 
-                const colorKey =
-                  typeof item.selectedColor === "object"
-                    ? item.selectedColor?.colorCode || item.selectedColor?.colorName || JSON.stringify(item.selectedColor)
-                    : item.selectedColor || "nocolor";
-
-                const key = `${item.id}-${item.selectedSize || "nosize"}-${colorKey}-${idx}`;
+                const lineKey = getCartLineKey(item);
 
                 return (
                   <div
-                    key={key}
+                    key={`${lineKey}-${idx}`}
                     className="flex gap-3 pb-5 border-b border-border"
                   >
                     <img
@@ -202,7 +197,7 @@ export default function CartDrawer() {
                           {item.title}
                         </h3>
                         <button
-                          onClick={() => dispatch(removeFromCart(item.id))}
+                          onClick={() => dispatch(removeFromCart({ lineKey }))}
                           className="shrink-0 w-7 h-7 grid place-items-center rounded-full border border-border hover:bg-background"
                           aria-label="Remove item"
                         >
@@ -210,13 +205,22 @@ export default function CartDrawer() {
                         </button>
                       </div>
 
-                      {/* Color & Size under title */}
-                      <div className="flex items-center gap-3 mt-1">
-                        {renderColor(item.selectedColor)}
-                        {item.selectedSize && (
-                          <span className="text-caption bg-surface-secondary px-2 py-0.5 rounded-full border border-border">
-                            {item.selectedSize}
-                          </span>
+                      <div className="mt-1 flex flex-wrap items-center gap-3">
+                        {item.selectedOptions?.length ? (
+                          item.selectedOptions.map((option: CartOption) => (
+                            <span key={option.optionId} className="text-caption text-muted">
+                              {option.name}: {option.value}
+                            </span>
+                          ))
+                        ) : (
+                          <>
+                            {renderColor(item.selectedColor)}
+                            {item.selectedSize && (
+                              <span className="text-caption bg-surface-secondary px-2 py-0.5 rounded-full border border-border">
+                                {item.selectedSize}
+                              </span>
+                            )}
+                          </>
                         )}
                       </div>
 
@@ -231,9 +235,7 @@ export default function CartDrawer() {
                             onClick={() =>
                               dispatch(
                                 updateQuantity({
-                                  id: item.id,
-                                  selectedColor: item.selectedColor,
-                                  selectedSize: item.selectedSize,
+                                  lineKey,
                                   quantity: Math.max(1, (item.quantity || 1) - 1),
                                 })
                               )
@@ -250,9 +252,7 @@ export default function CartDrawer() {
                             onClick={() =>
                               dispatch(
                                 updateQuantity({
-                                  id: item.id,
-                                  selectedColor: item.selectedColor,
-                                  selectedSize: item.selectedSize,
+                                  lineKey,
                                   quantity: (item.quantity || 1) + 1,
                                 })
                               )

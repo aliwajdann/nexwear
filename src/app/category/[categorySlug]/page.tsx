@@ -89,6 +89,7 @@ export default function SubCategoryProductsPage() {
                   title: product.title,
                   price: product.price,
                   originalprice: product.originalPrice,
+                  optionSource: product,
                   images: product.media || [],
                   href: `/products/${product.id}`,
                   description: product.description,

@@ -2,9 +2,11 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { readOptions, type OptionSource } from '@/lib/productOptions';
 import AtcBtn from './AtcBtn';
 
 interface Product {
+  optionSource: OptionSource;
   id: string;
   name: string;
   price: number;
@@ -50,6 +52,7 @@ const CustomProductCard = ({ product }: ProductCardProps) => {
         {/* ATC Button - hidden until hover */}
         <div className="absolute bottom-[0px] right-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-30">
           <AtcBtn
+            chooseOptions={readOptions(product.optionSource).length ? () => router.push(product.href) : undefined}
             product={{
               id: product.id,
               name: product.name,

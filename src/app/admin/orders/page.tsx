@@ -1,6 +1,7 @@
 // app/admin/orders/page.tsx
 import { Banknote, Clock, ShoppingBag, TrendingUp } from "lucide-react";
 import { getOrders } from "@/lib/getOrders";
+import { getCartOptionLabels, type CartItem } from "@/redux/cartSlice";
 import AdminNav from "@/components/admin/AdminNav";
 
 
@@ -29,6 +30,20 @@ const formatDate = (createdAt: any) => {
     timeZone: "Asia/Karachi", // server runs in UTC, so pin the store's timezone
   });
 };
+
+function OrderedItems({ items }: { items?: CartItem[] }) {
+  if (!items?.length) return null;
+  return (
+    <details className="mt-2 text-xs">
+      <summary className="cursor-pointer">Order items</summary>
+      <ul className="mt-1 space-y-1">{items.map((item, index) => (
+        <li key={index}>{item.quantity} &times; {item.title}
+          {getCartOptionLabels(item).map(({ name, value }) => <div key={name}>{name}: {value}</div>)}
+        </li>
+      ))}</ul>
+    </details>
+  );
+}
 
 function StatusBadge({ status }: { status?: string }) {
   const key = (status || "").toLowerCase();
@@ -136,6 +151,7 @@ export default async function AdminOrdersPage() {
                           >
                             #{String(order.id).slice(0, 8).toUpperCase()}
                           </span>
+                          <OrderedItems items={order.items} />
                         </td>
                         <td className="px-5 py-4">
                           <p className="font-medium">{order.customer?.name || "—"}</p>
@@ -183,6 +199,7 @@ export default async function AdminOrdersPage() {
                   <p className="text-sm text-black/55">{order.customer?.phone}</p>
                   <p className="mt-2 text-sm text-black/70">{order.customer?.address}</p>
 
+                  <OrderedItems items={order.items} />
                   <dl className="mt-4 space-y-1.5 border-t border-champagne/25 pt-4 text-sm">
                     <div className="flex justify-between">
                       <dt className="text-black/55">Subtotal</dt>

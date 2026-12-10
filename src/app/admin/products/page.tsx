@@ -7,6 +7,8 @@ import { fetchProducts } from '@/lib/fetchProducts';
 import { updateProduct, deleteProduct } from '@/lib/firestoreProducts';
 import CreateProductForm from '@/components/CreateProductForm';
 import ProductFormFields from '@/components/admin/ProductFormFields';
+import { readOptions, optionError, trimOptions, includeOptionImages } from "@/lib/productOptions";
+import { readProductImages, type ProductImage } from '@/components/admin/ProductMediaFields';
 import AdminNav from "@/components/admin/AdminNav";
 
 import {
@@ -23,6 +25,10 @@ export default function AdminProducts() {
   const [editingProduct, setEditingProduct] = useState<any | null>(null);
   const [form, setForm] = useState<any>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [cleanupPending, setCleanupPending] = useState(false);
+  const [deleteError, setDeleteError] = useState('');
   const [tagInput, setTagInput] = useState('');
   const [query, setQuery] = useState('');
 
@@ -49,37 +55,28 @@ export default function AdminProducts() {
     productCode: '',
     price: '',
     originalPrice: '',
-    media: [''],
+    media: [] as ProductImage[],
     category: { name: '', slug: '' },
     subcategory: { name: '', slug: '' },
-    variants: {
-      sizes: [''],
-      colors: [{ colorCode: '#000000', colorName: '', image: '' }],
-    },
+    options: [],
     features: [''],
     tags: [],
   };
 
   const handleEdit = (product: any) => {
     setEditingProduct(product);
+    setDeleteError('');
+    setCleanupPending(false);
     setForm({
       title: product.title || '',
       description: product.description || '',
       productCode: product.productCode || '',
       price: product.price?.toString() || '',
       originalPrice: product.originalPrice?.toString() || '',
-      media: (product.media || []).map((m: any) => m.url) || [''],
+      media: includeOptionImages(readProductImages(product.media), readOptions(product)),
       category: product.category || { name: '', slug: '' },
       subcategory: product.subcategory || { name: '', slug: '' },
-      variants: {
-        sizes: product.variants?.sizes?.slice() || [''],
-        colors:
-          product.variants?.colors?.map((c: any) => ({
-            colorCode: c.colorCode || '#000000',
-            colorName: c.colorName || '',
-            image: c.image || '',
-          })) || [{ colorCode: '#000000', colorName: '', image: '' }],
-      },
+      options: readOptions(product),
       features: product.features?.slice() || [''],
       tags: product.tags?.slice() || [],
       updatedAt: serverTimestamp(),
@@ -136,7 +133,9 @@ export default function AdminProducts() {
   };
 
   const handleSave = async () => {
-    if (!editingProduct?.id || !form) return;
+    if (!editingProduct?.id || !form || isUploading || isDeleting || isSaving || cleanupPending) return;
+    const error = optionError(form.options);
+    if (error) return alert(error);
     setIsSaving(true);
     try {
       const updatedProduct = {
@@ -146,17 +145,8 @@ export default function AdminProducts() {
         productCode: form.productCode || null,
         price: parseFloat(form.price) || 0,
         originalPrice: form.originalPrice ? parseFloat(form.originalPrice) : null,
-        media: (form.media || []).filter(Boolean).map((url: string) => ({ type: 'image', url })),
-        variants: {
-          sizes: (form.variants?.sizes || [])
-            .filter((s: string) => s && s.trim() !== '')
-            .map((s: string) => s.trim()),
-          colors: (form.variants?.colors || []).map((c: any) => ({
-            colorCode: c.colorCode,
-            colorName: c.colorName,
-            image: c.image || '',
-          })),
-        },
+        media: form.media,
+        options: trimOptions(form.options),
         category: {
           name: form.category?.name || '',
           slug: form.category?.slug || '',
@@ -187,14 +177,40 @@ export default function AdminProducts() {
   };
 
   const handleDelete = async () => {
-    if (!editingProduct?.id) return;
-    await deleteProduct(editingProduct.id);
-    setProducts(products.filter((p) => p.id !== editingProduct.id));
-    setEditingProduct(null);
-    setForm(null);
+    if (!editingProduct?.id || isUploading || isDeleting || isSaving) return;
+    if (!cleanupPending && !window.confirm('Delete this product and its unused uploaded images?')) return;
+
+    const productId = editingProduct.id;
+    setIsDeleting(true);
+    setDeleteError('');
+
+    try {
+      const result = await deleteProduct(productId);
+      setProducts((previous) => previous.filter((product) => product.id !== productId));
+
+      if (result.cleanupPending) {
+        setCleanupPending(true);
+        setDeleteError('Product removed from the store. Retry image cleanup below.');
+        return;
+      }
+
+      setCleanupPending(false);
+      setEditingProduct(null);
+      setForm(null);
+      if (result.preservedImages > 0) {
+        window.alert('Product deleted. Images used in past orders were kept.');
+      }
+    } catch (error) {
+      setDeleteError(error instanceof Error ? error.message : 'Product deletion failed');
+    } finally {
+      setIsDeleting(false);
+    }
   };
 
   const closeDialog = () => {
+    if (isDeleting || isUploading) return;
+    setDeleteError('');
+    setCleanupPending(false);
     setEditingProduct(null);
     setForm(null);
   };
@@ -329,7 +345,8 @@ export default function AdminProducts() {
           </DialogHeader>
 
           <div className="px-6 py-6">
-            {form && (
+            {deleteError && <p role="alert" className="mb-4 text-sm text-red-700">{deleteError}</p>}
+            {form && editingProduct && !cleanupPending && (
               <ProductFormFields
                 form={form}
                 handleChange={handleChange}
@@ -339,21 +356,34 @@ export default function AdminProducts() {
                 setTagInput={setTagInput}
                 onAddTag={handleAddTag}
                 onRemoveTag={removeTag}
+                key={editingProduct.id}
+                mediaProps={{
+                  productId: editingProduct.id, images: form.media,
+                  onChange: update => setForm((previous: any) => previous && ({ ...previous, media: update(previous.media) })),
+                  disabled: isSaving || isDeleting, isUploading, onUploadingChange: setIsUploading,
+                }}
               />
             )}
           </div>
 
           <DialogFooter className="sticky bottom-0 flex-col-reverse gap-3 border-t border-champagne/30 bg-background px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
-            <button onClick={handleDelete} className="admin-btn-danger">
-              Delete product
+            <button
+              type="button"
+              onClick={handleDelete}
+              disabled={isDeleting || isSaving || isUploading}
+              className="admin-btn-danger"
+            >
+              {isDeleting ? 'Working…' : cleanupPending ? 'Retry image cleanup' : 'Delete product'}
             </button>
             <div className="flex gap-2">
-              <button onClick={closeDialog} className="admin-btn-outline flex-1 sm:flex-none">
-                Cancel
+              <button type="button" onClick={closeDialog} disabled={isDeleting || isUploading} className="admin-btn-outline flex-1 sm:flex-none">
+                {cleanupPending ? 'Close' : 'Cancel'}
               </button>
-              <button onClick={handleSave} disabled={isSaving} className="admin-btn-primary flex-1 sm:flex-none">
-                {isSaving ? 'Saving...' : 'Save changes'}
-              </button>
+              {!cleanupPending && (
+                <button type="button" onClick={handleSave} disabled={isSaving || isDeleting || isUploading} className="admin-btn-primary flex-1 sm:flex-none">
+                  {isSaving ? 'Saving...' : 'Save changes'}
+                </button>
+              )}
             </div>
           </DialogFooter>
         </DialogContent>

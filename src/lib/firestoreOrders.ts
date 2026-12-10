@@ -46,6 +46,7 @@ export const getOrder = async (id: string): Promise<Order | null> => {
       image:
         it.media?.find((m: any) => m.type === "image")?.url ??
         it.media?.[0]?.url,
+      selectedOptions: it.selectedOptions,
       selectedSize: it.selectedSize ?? undefined,
       selectedColor: it.selectedColor ?? undefined,
     })),

@@ -3,6 +3,8 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { doc, getDoc, collection, getDocs } from 'firebase/firestore';
+import { readOptions, includeOptionImages, type ProductOption, type OptionValue } from '@/lib/productOptions';
+import type { CartItem, CartOption } from '@/redux/cartSlice';
 import { db } from '@/lib/firebase';
 
 import CartActivityToast from '@/components/CartActivityToast';
@@ -49,6 +51,7 @@ interface Product {
   description: string;
   media: MediaType[];
   variants: VariantsType;
+  options?: ProductOption[];
   subcategory: subcategoryType;
   productCode: string;
   features: string[]
@@ -62,19 +65,17 @@ export default function ProductPage() {
   const [loading, setLoading] = useState(true);
   const [reviewsCount, setReviewsCount] = useState<number>(0);
 
-  const [selectedSize, setSelectedSize] = useState<string | null>(null);
-  const [selectedColor, setSelectedColor] = useState<string | null>(null);
-  const [qty, setQty] = useState<number>(1);
-
   // fetch product details
   useEffect(() => {
     if (!id) return;
 
+    let cancelled = false;
     const fetchProduct = async () => {
       try {
         const docRef = doc(db, 'products', id);
         const docSnap = await getDoc(docRef);
 
+        if (cancelled) return;
         if (docSnap.exists()) {
           const data = docSnap.data();
           setProduct({ ...data, id: docSnap.id } as Product);
@@ -84,11 +85,12 @@ export default function ProductPage() {
       } catch (err) {
         console.error('❌ Error fetching product:', err);
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     };
 
     fetchProduct();
+    return () => { cancelled = true; };
   }, [id]);
 
   // fetch reviews count
@@ -108,13 +110,44 @@ export default function ProductPage() {
     fetchReviewsCount();
   }, [id]);
 
-  if (loading || !product) {
+  if (loading || !product || product.id !== id) {
     return (
       <div className="flex items-center justify-center h-screen">
         <div className="w-10 h-10 border-4 border-brand border-t-transparent rounded-full animate-spin"></div>
       </div>
     );
   }
+
+  return <ProductView key={product.id} product={product} reviewsCount={reviewsCount} />;
+}
+
+type OptionValueChoice = Pick<CartOption, 'optionId' | 'valueId'>;
+
+function ProductView({ product, reviewsCount }: { product: Product; reviewsCount: number }) {
+  const [qty, setQty] = useState(1);
+  const [choices, setChoices] = useState<OptionValueChoice[]>([]);
+  const options = readOptions(product);
+  const selectedOptions: CartOption[] = [];
+  const imagesByOption = new Map<string, string>();
+  for (const option of options) {
+    const choice = choices.find(choice => choice.optionId === option.id);
+    const value = option.values.find(value => value.id === choice?.valueId) ?? option.values[0];
+    if (!value) continue;
+    selectedOptions.push({ optionId: option.id, valueId: value.id, name: option.name, value: value.label });
+    if (value.image) imagesByOption.set(option.id, value.image);
+  }
+  const imageUrl = choices.map(choice => imagesByOption.get(choice.optionId)).find(Boolean)
+    ?? imagesByOption.values().next().value;
+  const media = (product.media ?? []).map(item => typeof item === 'string' ? { type: 'image' as const, url: item } : item);
+  const gallery = includeOptionImages(media, options);
+  const thumbnail = gallery.find(image => image.url === imageUrl) ?? gallery.find(image => image.type === 'image');
+  const cartItem: CartItem = {
+    id: product.id, title: product.title, price: product.price, quantity: qty,
+    media: thumbnail ? [thumbnail] : [], selectedOptions,
+  };
+  const onSelect = (option: ProductOption, value: OptionValue) => {
+    setChoices(previous => [{ optionId: option.id, valueId: value.id }, ...previous.filter(choice => choice.optionId !== option.id)]);
+  };
 
   return (
     <>
@@ -123,33 +156,16 @@ export default function ProductPage() {
           Women - {product.category?.name} - {product.subcategory?.name}
         </p>
         <CartActivityToast productTitle={product.title} />
-        <StickyATB
-          id={product.id}
-          title={product.title}
-          price={product.price}
-          description={product.description}
-          media={product.media}
-          qty={qty}
-          selectedColor={selectedColor}
-          selectedSize={selectedSize}
-        />
+        <StickyATB product={cartItem} />
 
         <div className="grid grid-cols-1 md:grid-cols-[60%_auto] mt-1 md:mt-4">
-          <ProductMedia media={product.media} />
+          <ProductMedia media={gallery} imageUrl={imageUrl} selection={choices} />
           <ProductInfo
+            product={cartItem}
+            options={options}
             reviewsCount={reviewsCount}
-            id={product.id}
-            title={product.title}
-            price={product.price}
             originalprice={product.originalPrice}
-            description={product.description}
-            media={product.media}
-            variants={product.variants}
-            selectedSize={selectedSize}
-            setSelectedSize={setSelectedSize}
-            selectedColor={selectedColor}
-            setSelectedColor={setSelectedColor}
-            qty={qty}
+            onSelect={onSelect}
             setQty={setQty}
           />
         </div>

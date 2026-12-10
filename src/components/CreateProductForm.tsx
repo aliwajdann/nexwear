@@ -1,9 +1,11 @@
 'use client';
 
 import { useState } from 'react';
-import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
+import { collection, doc, serverTimestamp, setDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import ProductFormFields from '@/components/admin/ProductFormFields';
+import { optionError, trimOptions } from '@/lib/productOptions';
+import { type ProductImage } from '@/components/admin/ProductMediaFields';
 
 const emptyForm = {
   title: '',
@@ -11,13 +13,9 @@ const emptyForm = {
   productCode: '',
   price: '',
   originalPrice: '',
-  media: [''],
   category: { name: '', slug: '' },
   subcategory: { name: '', slug: '' },
-  variants: {
-    sizes: [''],
-    colors: [{ colorCode: '#000000', colorName: '', image: '' }],
-  },
+  options: [],
   features: [''],
   tags: [] as string[],
 };
@@ -26,6 +24,9 @@ export default function CreateProductForm() {
   const [formData, setFormData] = useState<any>(emptyForm);
   const [tagInput, setTagInput] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [productRef, setProductRef] = useState(() => doc(collection(db, 'products')));
+  const [media, setMedia] = useState<ProductImage[]>([]);
+  const [isUploading, setIsUploading] = useState(false);
 
   const handleChange = (path: string, value: any) => {
     const parts = path.split('.');
@@ -78,6 +79,10 @@ export default function CreateProductForm() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isUploading || isSubmitting) return;
+
+    const error = optionError(formData.options);
+    if (error) return alert(error);
     setIsSubmitting(true);
 
     const productData = {
@@ -86,7 +91,7 @@ export default function CreateProductForm() {
       description: formData.description,
       price: parseFloat(formData.price) || 0,
       originalPrice: formData.originalPrice ? parseFloat(formData.originalPrice) : null,
-      media: (formData.media || []).filter(Boolean).map((url: string) => ({ type: 'image', url })),
+      media,
       category: {
         name: formData.category.name.trim(),
         slug: formData.category.slug.trim(),
@@ -95,14 +100,7 @@ export default function CreateProductForm() {
         name: formData.subcategory.name.trim(),
         slug: formData.subcategory.slug.trim(),
       },
-      variants: {
-        sizes: (formData.variants?.sizes || []).filter((s: string) => s && s.trim() !== ''),
-        colors: (formData.variants?.colors || []).map((c: any) => ({
-          colorCode: c.colorCode,
-          colorName: c.colorName,
-          image: c.image || '',
-        })),
-      },
+      options: trimOptions(formData.options),
       features: (formData.features || []).filter((f: string) => f && f.trim() !== ''),
       tags: formData.tags || [],
       createdAt: serverTimestamp(),
@@ -110,9 +108,12 @@ export default function CreateProductForm() {
     };
 
     try {
-      await addDoc(collection(db, 'products'), productData);
-      alert('Product added!');
+      await setDoc(productRef, productData);
       setFormData(emptyForm);
+      setTagInput('');
+      setMedia([]);
+      setProductRef(doc(collection(db, 'products')));
+      alert('Product added!');
     } catch (err) {
       console.error(err);
       alert('Failed to add product');
@@ -132,10 +133,19 @@ export default function CreateProductForm() {
         setTagInput={setTagInput}
         onAddTag={handleAddTag}
         onRemoveTag={removeTag}
+        key={productRef.id}
+        mediaProps={{
+          productId: productRef.id, images: media, onChange: setMedia,
+          disabled: isSubmitting, isUploading, onUploadingChange: setIsUploading,
+        }}
       />
 
       <div className="flex justify-end">
-        <button type="submit" disabled={isSubmitting} className="admin-btn-primary px-10">
+        <button
+          type="submit"
+          disabled={isSubmitting || isUploading}
+          className="admin-btn-primary px-10"
+        >
           {isSubmitting ? 'Adding...' : 'Add product'}
         </button>
       </div>

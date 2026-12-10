@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
-import { RootState } from "@/lib/store";
-import { removeFromCart, updateQuantity } from "@/redux/cartSlice";
+import type { RootState } from "@/lib/store";
+import { getCartLineKey, getCartOptionLabels, removeFromCart, updateQuantity } from "@/redux/cartSlice";
 import Link from "next/link";
 import { Minus, Plus, Trash2, Clock } from "lucide-react";
 
@@ -53,25 +53,18 @@ export default function CartPage() {
         <div className="md:col-span-2 space-y-4">
           <section className="text-small">
             <div className="space-y-3">
-              {items.map((item: any, idx: number) => {
+              {items.map((item, idx) => {
                 const imageUrl =
-                  item.media?.find((m: any) => m.type === "image")?.url ||
+                  item.media?.find((image) => image?.type === "image")?.url ||
                   "/placeholder.png";
-
-                const colorKey =
-                  typeof item.selectedColor === "object"
-                    ? item.selectedColor?.colorCode ||
-                    item.selectedColor?.colorName ||
-                    JSON.stringify(item.selectedColor)
-                    : item.selectedColor || "nocolor";
-
-                const key = `${item.id}-${item.selectedSize || "nosize"}-${colorKey}-${idx}`;
+                const lineKey = getCartLineKey(item);
+                const options = getCartOptionLabels(item);
                 const price = item.price || 0;
                 const quantity = item.quantity || 1;
 
                 return (
                   <article
-                    key={key}
+                    key={`${lineKey}-${idx}`}
                     className="flex items-start gap-4 p-3 md:p-4 bg-surface border border-border rounded-sm"
                   >
                     {/* Thumbnail */}
@@ -89,25 +82,12 @@ export default function CartPage() {
                         <div>
                           <h3 className="text-small">{item.title}</h3>
                           <div className="mt-1 flex flex-wrap gap-2 text-caption text-muted">
-                            {item.selectedColor && (
-                              <span>
-                                Color:{" "}
-                                <span className="font-semibold text-foreground">
-                                  {typeof item.selectedColor === "object"
-                                    ? item.selectedColor.colorName ||
-                                    item.selectedColor.colorCode
-                                    : item.selectedColor}
-                                </span>
+                            {options.map(({ name, value }, index) => (
+                              <span key={index}>
+                                {name}:{" "}
+                                <span className="font-semibold text-foreground">{value}</span>
                               </span>
-                            )}
-                            {item.selectedSize && (
-                              <span>
-                                Size:{" "}
-                                <span className="font-semibold text-foreground">
-                                  {item.selectedSize}
-                                </span>
-                              </span>
-                            )}
+                            ))}
                           </div>
                         </div>
 
@@ -125,12 +105,7 @@ export default function CartPage() {
                           <button
                             onClick={() =>
                               dispatch(
-                                updateQuantity({
-                                  id: item.id,
-                                  selectedColor: item.selectedColor,
-                                  selectedSize: item.selectedSize,
-                                  quantity: Math.max(1, quantity - 1),
-                                })
+                                updateQuantity({ lineKey, quantity: Math.max(1, quantity - 1) })
                               )
                             }
                             aria-label="Decrease quantity"
@@ -141,14 +116,7 @@ export default function CartPage() {
                           <div className="w-10 text-center text-small">{quantity}</div>
                           <button
                             onClick={() =>
-                              dispatch(
-                                updateQuantity({
-                                  id: item.id,
-                                  selectedColor: item.selectedColor,
-                                  selectedSize: item.selectedSize,
-                                  quantity: quantity + 1,
-                                })
-                              )
+                              dispatch(updateQuantity({ lineKey, quantity: quantity + 1 }))
                             }
                             aria-label="Increase quantity"
                             className="px-2 py-1 hover:bg-surface-secondary"
@@ -164,7 +132,7 @@ export default function CartPage() {
 
                         {/* Remove */}
                         <button
-                          onClick={() => dispatch(removeFromCart(item.id))}
+                          onClick={() => dispatch(removeFromCart({ lineKey }))}
                           className="flex items-center gap-1 text-muted hover:text-brand"
                           aria-label="Remove item"
                         >
@@ -182,7 +150,7 @@ export default function CartPage() {
 
         {/* Right: order summary */}
         <aside className="md:col-span-1">
-          <div className="bg-surface border border-border p-4 md:p-5 text-small rounded-sm">
+          <div className="bg-surface border border-border rounded-sm p-4 md:p-5 text-small">
             <h2 className="text-h6 mb-3">Order total</h2>
 
             <div className="space-y-3">
@@ -198,7 +166,7 @@ export default function CartPage() {
                 </span>
               </div>
 
-              <div className="pt-2 border-t border-border flex items-center justify-between text-body font-semibold">
+              <div className="flex justify-between pt-2 border-t border-border text-body font-semibold">
                 <span>Total</span>
                 <span>Rs. {total.toLocaleString()}</span>
               </div>

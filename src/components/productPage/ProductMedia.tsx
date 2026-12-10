@@ -1,6 +1,7 @@
 'use client';
 import { useState, useEffect } from 'react';
 
+import type { Swiper as SwiperInstance } from 'swiper';
 import 'swiper/css';
 import 'swiper/css/pagination';
 
@@ -15,7 +16,14 @@ const loadSwiper = async () => {
   return { Swiper, SwiperSlide, Pagination };
 };
 
-export default function ProductMedia({ media }: { media: MediaType[] }) {
+export default function ProductMedia({ media, imageUrl, selection }: { media: MediaType[]; imageUrl?: string; selection: readonly unknown[] }) {
+  const [slider, setSlider] = useState<SwiperInstance | null>(null);
+  const index = media.findIndex(item => item.url === imageUrl);
+  const desktopMedia = index > 0 ? [media[index], ...media.filter((_, i) => i !== index)] : media;
+  useEffect(() => {
+    if (slider && !slider.destroyed) slider.slideTo(Math.max(index, 0), 0);
+  }, [slider, index, selection]);
+
   const [swiperModules, setSwiperModules] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -43,7 +51,7 @@ export default function ProductMedia({ media }: { media: MediaType[] }) {
     <div className="w-full max-w-6xl mx-auto pl-gutter md:pl-0 [--swiper-theme-color:var(--color-brand)]">
       {/* Desktop Grid */}
       <div className="hidden md:grid grid-cols-2">
-        {media.map((item, index) => (
+        {desktopMedia.map((item, index) => (
           <div key={index} className="w-full aspect-[4/5] overflow-hidden">
             {item.type === 'video' ? (
               <video src={item.url} controls muted className="w-full h-full object-cover" />
@@ -61,6 +69,8 @@ export default function ProductMedia({ media }: { media: MediaType[] }) {
       {/* Mobile Slider */}
       <div className="md:hidden relative">
         <Swiper
+          onSwiper={setSlider}
+          initialSlide={Math.max(index, 0)}
           slidesPerView={1.1} // main slide + peek of next
           spaceBetween={8}
           pagination={{

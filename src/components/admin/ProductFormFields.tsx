@@ -1,6 +1,8 @@
 'use client';
 
 import type { KeyboardEvent, ReactNode } from 'react';
+import ProductMediaFields, { type MediaProps } from './ProductMediaFields';
+import type { ProductOption } from '@/lib/productOptions';
 import { Plus, X } from 'lucide-react';
 
 type Props = {
@@ -12,6 +14,7 @@ type Props = {
     setTagInput: (v: string) => void;
     onAddTag: (e: KeyboardEvent<HTMLInputElement>) => void;
     onRemoveTag: (tag: string) => void;
+    mediaProps: MediaProps;
 };
 
 function Section({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
@@ -70,6 +73,7 @@ export default function ProductFormFields({
     setTagInput,
     onAddTag,
     onRemoveTag,
+    mediaProps,
 }: Props) {
     return (
         <div className="@container">
@@ -189,76 +193,48 @@ export default function ProductFormFields({
 
                 {/* RIGHT COLUMN */}
                 <div className="space-y-5">
-                    <Section title="Images" hint="Paste image URLs. The first one is the cover.">
-                        {form.media?.map((url: string, i: number) => (
-                            <div key={i} className="flex items-center gap-2">
-                                <div className="h-11 w-11 shrink-0 overflow-hidden rounded-lg border border-champagne/30 bg-champagne/10">
-                                    {url ? <img src={url} alt="" className="h-full w-full object-cover" /> : null}
-                                </div>
-                                <input
-                                    className="admin-input"
-                                    value={url}
-                                    placeholder={`Image ${i + 1} URL`}
-                                    onChange={(e) => handleChange(`media.${i}`, e.target.value)}
-                                />
-                                <RemoveBtn onClick={() => removeField('media', i)} />
-                            </div>
-                        ))}
-                        <AddBtn onClick={() => addField('media', '')}>Add image</AddBtn>
+                    <Section title="Images" hint="Upload images or paste image URLs. The first image is the cover.">
+                        <ProductMediaFields {...mediaProps} assignedUrls={form.options.flatMap((option: ProductOption) => option.values.map(value => value.image || ''))} />
                     </Section>
 
-                    <Section title="Sizes">
-                        <div className="flex flex-wrap gap-2">
-                            {form.variants?.sizes?.map((size: string, i: number) => (
-                                <div key={i} className="flex items-center gap-1">
-                                    <input
-                                        className="admin-input w-24 text-center"
-                                        value={size}
-                                        placeholder="M"
-                                        onChange={(e) => handleChange(`variants.sizes.${i}`, e.target.value)}
-                                    />
-                                    <RemoveBtn onClick={() => removeField('variants.sizes', i)} />
+                    <Section title="Options">
+                        <fieldset disabled={mediaProps.disabled || mediaProps.isUploading} className="space-y-4">
+                            {form.options.map((option: ProductOption, i: number) => (
+                                <div key={option.id} className="space-y-3 rounded-xl border border-champagne/30 p-3">
+                                    <div className="flex items-center gap-2">
+                                        <input className="admin-input" aria-label="Option name" placeholder="Option name" value={option.name}
+                                            onChange={e => handleChange(`options.${i}.name`, e.target.value)} />
+                                        <RemoveBtn onClick={() => removeField('options', i)} />
+                                    </div>
+                                    {option.values.map((value, j) => {
+                                        const path = `options.${i}.values.${j}`;
+                                        return (
+                                            <div key={value.id} className="space-y-2 border-t border-champagne/30 pt-3">
+                                                <div className="flex items-center gap-2">
+                                                    <input aria-label="Option value" placeholder="Value" className="admin-input" value={value.label}
+                                                        onChange={e => handleChange(path + '.label', e.target.value)} />
+                                                    <RemoveBtn onClick={() => removeField(`options.${i}.values`, j)} />
+                                                </div>
+                                                <select aria-label="Assigned gallery image" className="admin-input" value={value.image || ''}
+                                                    onChange={e => handleChange(path + '.image', e.target.value)}>
+                                                    <option value="">No assigned image</option>
+                                                    {mediaProps.images.map((image, index) => (
+                                                        <option key={index} value={image.url}>Gallery image {index + 1}</option>
+                                                    ))}
+                                                </select>
+                                                {value.image && <img src={value.image} alt={value.label} className="h-16 w-16 rounded object-cover" />}
+                                                <details>
+                                                    <summary className="cursor-pointer text-sm text-brand">Upload or paste an image</summary>
+                                                    <ProductMediaFields {...mediaProps} onAssign={url => handleChange(path + '.image', url)} />
+                                                </details>
+                                            </div>
+                                        );
+                                    })}
+                                    <AddBtn onClick={() => addField(`options.${i}.values`, { id: crypto.randomUUID(), label: '' })}>Add value</AddBtn>
                                 </div>
                             ))}
-                        </div>
-                        <AddBtn onClick={() => addField('variants.sizes', '')}>Add size</AddBtn>
-                    </Section>
-
-                    <Section title="Colors">
-                        {form.variants?.colors?.map((color: any, i: number) => (
-                            <div key={i} className="space-y-2 rounded-xl border border-champagne/30 bg-champagne/5 p-3">
-                                <div className="flex items-center gap-2">
-                                    <div
-                                        className="h-9 w-9 shrink-0 rounded-full border border-black/10"
-                                        style={{ background: color.colorCode || '#000' }}
-                                    />
-                                    <input
-                                        className="admin-input w-28 shrink-0"
-                                        value={color.colorCode || ''}
-                                        placeholder="#000000"
-                                        onChange={(e) => handleChange(`variants.colors.${i}.colorCode`, e.target.value)}
-                                    />
-                                    <input
-                                        className="admin-input"
-                                        value={color.colorName || ''}
-                                        placeholder="Color name"
-                                        onChange={(e) => handleChange(`variants.colors.${i}.colorName`, e.target.value)}
-                                    />
-                                    <RemoveBtn onClick={() => removeField('variants.colors', i)} />
-                                </div>
-                                <input
-                                    className="admin-input"
-                                    value={color.image || ''}
-                                    placeholder="Swatch image URL (optional)"
-                                    onChange={(e) => handleChange(`variants.colors.${i}.image`, e.target.value)}
-                                />
-                            </div>
-                        ))}
-                        <AddBtn
-                            onClick={() => addField('variants.colors', { colorCode: '#000000', colorName: '', image: '' })}
-                        >
-                            Add color
-                        </AddBtn>
+                            <AddBtn onClick={() => addField('options', { id: crypto.randomUUID(), name: '', values: [{ id: crypto.randomUUID(), label: '' }] })}>Add option</AddBtn>
+                        </fieldset>
                     </Section>
 
                     <Section title="Tags" hint="Type a tag and press Enter.">

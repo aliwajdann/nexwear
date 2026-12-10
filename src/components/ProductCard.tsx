@@ -2,9 +2,11 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { readOptions, type OptionSource } from '@/lib/productOptions';
 import AtcBtn from './AtcBtn';
 
 interface Product {
+  optionSource: OptionSource;
   id: string;
   title: string;
   price: number;
@@ -68,6 +70,7 @@ const ProductCard = ({ product, edgeToEdge = false }: ProductCardProps) => {
       <div>
         <div className="relative overflow-hidden bg-surface-secondary rounded-sm">
           <AtcBtn
+            chooseOptions={readOptions(product.optionSource).length ? () => router.push(product.href) : undefined}
             product={{
               id: product.id,
               name: product.title,

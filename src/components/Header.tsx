@@ -11,7 +11,9 @@ import HeaderBar from "./HeaderBar";
 import { motion, AnimatePresence } from "framer-motion";
 import logo from "@/zellm-logo.png";
 import Image from "next/image";
+import Link from "next/link";
 import dynamic from "next/dynamic";
+import { adminEmails } from "@/lib/adminEmails";
 const CartDrawer = dynamic(() => import("./CartDrawer"), { ssr: false });
 
 export default function FixedHeader() {
@@ -30,13 +32,9 @@ export default function FixedHeader() {
 
   useEffect(() => setHasMounted(true), []);
 
-  // admin check preserved
-  const allowedAdminEmails = [
-    "aliwajdan.it@gmail.com",
-    "mominabbbasminhas5@email.com",
-  ];
-  const isAdmin =
-    user && allowedAdminEmails.includes(user?.primaryEmailAddress?.emailAddress || "");
+  // admin check
+  const userEmail = user?.primaryEmailAddress?.emailAddress?.toLowerCase();
+  const isAdmin = !!userEmail && adminEmails.includes(userEmail);
 
   // scroll detection (simple: > 25px)
   useEffect(() => {
@@ -58,6 +56,13 @@ export default function FixedHeader() {
     { name: "Lingerie", href: "/categories/lingerie" },
     { name: "Sets", href: "/categories/sets" },
     { name: "Bestsellers", href: "/categories/bestsellers" },
+  ];
+
+  const adminLinks = [
+    { name: "Dashboard", href: "/admin" },
+    { name: "Products", href: "/admin/products" },
+    { name: "Orders", href: "/admin/orders" },
+    { name: "Cart Activity", href: "/admin/cartactivity" },
   ];
 
   return (
@@ -159,6 +164,28 @@ export default function FixedHeader() {
           </div>
 
           <nav className="flex-1 overflow-y-auto py-6">
+            {/* Admin links (admins only) */}
+            {isAdmin && (
+              <div className="px-gutter mb-6">
+                <p className="mb-1 text-caption font-semibold uppercase tracking-widest text-brand">
+                  Admin
+                </p>
+                <ul>
+                  {adminLinks.map((l) => (
+                    <li key={l.href}>
+                      <Link
+                        href={l.href}
+                        onClick={closeMenu}
+                        className="block w-full text-small py-3 border-b border-border hover:bg-background"
+                      >
+                        {l.name}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
             <ul className="px-gutter space-y-1">
               {menuItems.map((m, i) => (
                 <li key={i}>

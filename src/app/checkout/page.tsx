@@ -6,7 +6,7 @@ import { clearCart, getCartLineKey, getCartOptionLabels } from "@/redux/cartSlic
 import { useEffect, useState } from "react";
 import { cardItems, cartSnapshot } from "@/lib/safepay/cart";
 import { deliveryFeePKR } from "@/lib/delivery";
-import { createOrder } from "@/lib/firestoreOrders";
+
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import Link from "next/link";
@@ -90,6 +90,7 @@ export default function CheckoutPage() {
           return;
         }
         sessionStorage.setItem("safepay.cart." + key, cartSnapshot(cartItems));
+        if (result.receiptToken) sessionStorage.setItem("order.token." + key, result.receiptToken);
         window.location.assign(result.paid ? "/checkout/result/" + key : result.checkoutUrl);
       } catch (err) {
         setError(err instanceof Error ? err.message : "Could not start card checkout. Your bag is saved.");
@@ -98,36 +99,16 @@ export default function CheckoutPage() {
       return;
     }
 
-    const orderData = {
-      customer: form,
-      paymentMethod: "cod",
-      subtotal: totalPrice,
-      deliveryFee,
-      total: finalTotal,
-      status: "pending",
-      createdAt: new Date().toISOString(),
-      items: cartItems.map((item) => ({
-        id: item.id,
-        title: item.title,
-        price: item.price,
-        quantity: item.quantity,
-        selectedColor: typeof item.selectedColor === "string"
-          ? item.selectedColor || null
-          : item.selectedColor?.colorName || item.selectedColor?.colorCode || null,
-        selectedSize: item.selectedSize || null,
-        ...(item.selectedOptions?.length ? { selectedOptions: item.selectedOptions } : {}),
-        media: item.media || [],
-      })),
-    };
-
     try {
-      const orderId = await createOrder(orderData);
-      if (cardEnabled) sessionStorage.removeItem("safepay.draft");
+      const response = await fetch('/api/orders', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ key: crypto.randomUUID(), customer: form, items: cardItems(cartItems) }) });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || 'Could not place your order.');
+      if (cardEnabled) sessionStorage.removeItem('safepay.draft');
       dispatch(clearCart());
-      router.push(`/thank-you/${orderId}`);
+      router.push('/thank-you/' + result.orderId + '?token=' + result.token);
     } catch (err) {
-      console.error(err);
-      alert("Something went wrong while placing your order.");
+      setError(err instanceof Error ? err.message : 'Could not place your order.');
       setIsSubmitting(false);
     }
   };

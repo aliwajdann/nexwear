@@ -51,3 +51,9 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+### Testing a COD order locally
+
+Start the Firestore emulator for `demo-zellm` as described above. In the terminal running Next.js, set both `FIRESTORE_EMULATOR_HOST` and `NEXT_PUBLIC_FIRESTORE_EMULATOR_HOST` to `127.0.0.1:8080`, then start `npm run dev`. For a production build, set both variables before building as well. Create a jewelry product in the emulator (see the Safepay instructions above), add it to the bag, and place a cash-on-delivery order. The confirmation includes the PKR 300 delivery charge and a private order link; save that link and reopen it to check the receipt. Sign in with an authorized admin account, open `/admin/orders`, save a fulfillment status and optional courier, tracking number and HTTPS tracking link, then refresh the private link. Use **Mark COD collected** only after collection is confirmed. The payment label remains independent of delivery status.
+
+The private link is a bearer secret: anyone with it can view the limited order summary. New Safepay Sandbox checkouts keep their receipt link in the same browser session used to start checkout; bookmark the order page after verified payment. Orders created before private receipt tokens were introduced remain available in admin but do not have a guest link.

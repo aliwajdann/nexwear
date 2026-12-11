@@ -13,6 +13,7 @@ import { GET as availability, POST as checkoutRoute } from '../src/app/api/safep
 import { POST as webhookRoute } from '../src/app/api/safepay/webhook/route';
 import { GET as statusRoute } from '../src/app/api/safepay/status/[id]/route';
 import { checkoutInput, quoteCart } from '../src/lib/safepay/quote';
+import { createCodOrder, privateOrder, paymentLabel, updateOrder } from '../src/lib/orderFlow';
 import type { CartItem } from '../src/redux/cartSlice';
 
 // Refuse to touch a remote database, even if the machine has cloud credentials.
@@ -195,12 +196,13 @@ test('repeated and concurrent checkout starts yield one payable tracker', async 
   await assert.rejects(startCheckout(db, gateway, { ...input, customer: { ...input.customer, name: 'Changed' } }), /checkout has changed/);
 });
 
-test('client rules allow COD receipts and prevent client changes to prices, card orders, payments and events', async () => {
+test('client rules prevent access to COD orders and changes to prices, card orders, payments and events', async () => {
   const id = randomUUID();
   const cod = doc(client, 'orders', id);
-  await setDoc(cod, { paymentMethod: 'cod', status: 'pending', items: [] });
-  assert.equal((await getDoc(cod)).data()?.paymentMethod, 'cod');
+  await db.collection('orders').doc(id).set({ paymentMethod: 'cod', status: 'pending', items: [] });
   const denied = (op: Promise<unknown>) => assert.rejects(op, { code: 'permission-denied' });
+  await denied(getDoc(cod));
+  await denied(setDoc(doc(client, 'orders', randomUUID()), { paymentMethod: 'cod', status: 'pending', items: [] }));
   await denied(updateDoc(cod, { paymentStatus: 'paid' }));
   await denied(setDoc(doc(client, 'orders', randomUUID()), { paymentMethod: 'cod', status: 'pending', paymentStatus: 'paid' }));
   await denied(setDoc(doc(client, 'orders', randomUUID()), { paymentMethod: 'safepay_sandbox', status: 'pending' }));
@@ -240,4 +242,35 @@ test('HTTP handlers gate checkout, ignore return hints, and expose only the veri
     for (const key of Object.keys(process.env)) if (!(key in env)) delete process.env[key];
     Object.assign(process.env, env);
   }
+});
+
+
+test('private COD receipt, fulfillment and collection remain independent', async () => {
+  const input = payload();
+  const { orderId, token } = await createCodOrder(db, input);
+  let receipt = (await privateOrder(db, orderId, token))!;
+  assert.equal(receipt.total, 2298.5);
+  assert.equal(paymentLabel(receipt), 'Cash on delivery \u00b7 PKR 2,298.5 due at delivery.');
+  assert.equal(await privateOrder(db, orderId, 'f'.repeat(64)), null);
+  assert.equal(await privateOrder(db, orderId, ''), null);
+  assert.equal(JSON.stringify(receipt).includes('Fixture'), false);
+  await updateOrder(db, orderId, { action: 'fulfillment', status: 'delivered', courier: 'Test courier', trackingNumber: '123', trackingUrl: 'https://example.com/track/123' }, 'admin-test');
+  receipt = (await privateOrder(db, orderId, token))!;
+  assert.equal(receipt.status, 'delivered'); assert.equal(receipt.trackingNumber, '123');
+  assert.match(paymentLabel(receipt), /due at delivery/);
+  await updateOrder(db, orderId, { action: 'collect' }, 'admin-test');
+  assert.equal(paymentLabel((await privateOrder(db, orderId, token))!), 'Paid on delivery');
+  const saved = await orderState(orderId); assert.equal(saved.codCollection.by, 'admin-test'); assert.ok(saved.codCollection.at);
+});
+
+test('Safepay receipt uses only verified payment and retains status on cancellation', async () => {
+  const { input, result, tracker } = await setup();
+  const token = result.receiptToken!;
+  assert.equal(paymentLabel((await privateOrder(db, input.key, token))!), 'Awaiting payment confirmation.');
+  await updateOrder(db, input.key, { action: 'fulfillment', status: 'cancelled', courier: '', trackingNumber: '', trackingUrl: '' }, 'admin-test');
+  await assert.rejects(updateOrder(db, input.key, { action: 'collect' }, 'admin-test'));
+  await deliver(event(tracker));
+  const receipt = (await privateOrder(db, input.key, token))!;
+  assert.equal(receipt.status, 'cancelled');
+  assert.equal(paymentLabel(receipt), 'Paid online \u00b7 PKR 1,998.5 received.');
 });

@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import { Timestamp, type Firestore } from 'firebase-admin/firestore';
 import { checkoutInput, CheckoutError, quoteCart } from './quote';
 
@@ -26,12 +26,13 @@ export async function startCheckout(db: Firestore, gateway: Gateway, raw: unknow
     const createdAt = Timestamp.now();
     tx.create(order, { ...quote, customer, orderNumber: key.slice(-6).toUpperCase(), createdAt,
       paymentMethod: 'safepay_sandbox', paymentStatus: 'pending', status: 'awaiting_payment' });
-    const pending = { orderId: key, amount, currency: 'PKR', status: 'pending', fingerprint, tracker: '', createdAt };
+    const pending = { receiptToken: randomBytes(32).toString('hex'), orderId: key, amount, currency: 'PKR', status: 'pending', fingerprint, tracker: '', createdAt };
     tx.create(payment, pending);
     return pending;
   });
 
-  if (saved.status === 'paid') return { orderId: key, paid: true, total: saved.amount / 100 };
+  if (saved.receiptToken) await order.set({ receiptToken: saved.receiptToken }, { merge: true });
+  if (saved.status === 'paid') return { orderId: key, paid: true, total: saved.amount / 100, receiptToken: saved.receiptToken };
   let tracker: string = saved.tracker;
   if (!tracker) {
     const proposed = await gateway.tracker(key, saved.amount);
@@ -45,5 +46,5 @@ export async function startCheckout(db: Firestore, gateway: Gateway, raw: unknow
     });
   }
   const checkoutUrl = await gateway.checkout(key, tracker);
-  return { orderId: key, checkoutUrl, total: saved.amount / 100 };
+  return { orderId: key, checkoutUrl, total: saved.amount / 100, receiptToken: saved.receiptToken };
 }

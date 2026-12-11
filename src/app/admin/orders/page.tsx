@@ -3,6 +3,10 @@ import { Banknote, Clock, ShoppingBag, TrendingUp } from "lucide-react";
 import { getOrders } from "@/lib/getOrders";
 import { getCartOptionLabels, type CartItem } from "@/redux/cartSlice";
 import AdminNav from "@/components/admin/AdminNav";
+import OrderControls, { OrderEditButton, OrderEditorProvider } from "@/components/admin/OrderControls";
+import { Fragment } from "react";
+import { OrderSearch, OrderSearchRow } from "@/components/admin/OrderSearch";
+import { customerOrderNumber } from "@/lib/orderNumber";
 
 
 const statusStyles: Record<string, string> = {
@@ -47,10 +51,10 @@ function OrderedItems({ items }: { items?: CartItem[] }) {
   );
 }
 
-function paymentLabel(order: { paymentMethod?: string; paymentStatus?: string }) {
+function paymentLabel(order: { paymentMethod?: string; paymentStatus?: string; codCollection?: { at?: unknown; by?: string } }) {
   return order.paymentMethod === 'safepay_sandbox'
     ? 'Safepay Sandbox · ' + (order.paymentStatus || 'pending')
-    : 'Cash on delivery · Payable on delivery';
+    : order.codCollection?.at && order.codCollection?.by ? 'Cash on delivery · Collected' : 'Cash on delivery · Payable on delivery';
 }
 
 function StatusBadge({ status }: { status?: string }) {
@@ -130,7 +134,8 @@ export default async function AdminOrdersPage() {
             No orders yet. They'll show up here as soon as customers check out.
           </div>
         ) : (
-          <>
+          <OrderSearch orders={orders.map(order => ({ id: order.id, orderNumber: order.orderNumber }))}>
+          <OrderEditorProvider>
             {/* Desktop table */}
             <div className="admin-card hidden overflow-hidden md:block">
               <div className="overflow-x-auto">
@@ -149,8 +154,8 @@ export default async function AdminOrdersPage() {
                   </thead>
                   <tbody>
                     {orders.map((order) => (
+                      <OrderSearchRow key={order.id} id={order.id} orderNumber={order.orderNumber}><Fragment>
                       <tr
-                        key={order.id}
                         className="border-t border-champagne/20 transition-colors hover:bg-champagne/5"
                       >
                         <td className="px-5 py-4">
@@ -158,7 +163,7 @@ export default async function AdminOrdersPage() {
                             title={order.id}
                             className="font-mono text-xs font-medium text-brand"
                           >
-                            #{order.orderNumber || String(order.id).slice(0, 8).toUpperCase()}
+                            #{customerOrderNumber(order.id, order.orderNumber)}
                           </span>
                           <OrderedItems items={order.items} />
                         </td>
@@ -181,11 +186,14 @@ export default async function AdminOrdersPage() {
                         <td className="px-5 py-4">
                           <StatusBadge status={order.status} />
                           <p className="mt-1 text-xs">{paymentLabel(order)}</p>
+                          <OrderEditButton id={order.id} layout="desktop" />
                         </td>
                         <td className="whitespace-nowrap px-5 py-4 text-xs text-black/55">
                           {formatDate(order.createdAt)}
                         </td>
                       </tr>
+                      <OrderControls layout="desktop" id={order.id} status={order.status || 'pending'} courier={order.courier || ''} trackingNumber={order.trackingNumber || ''} trackingUrl={order.trackingUrl || ''} cod={!order.paymentMethod || order.paymentMethod === 'cod'} collected={Boolean(order.codCollection?.at && order.codCollection?.by)} />
+                      </Fragment></OrderSearchRow>
                     ))}
                   </tbody>
                 </table>
@@ -195,10 +203,10 @@ export default async function AdminOrdersPage() {
             {/* Mobile cards */}
             <div className="space-y-4 md:hidden">
               {orders.map((order) => (
-                <article key={order.id} className="admin-card p-5">
+                <OrderSearchRow key={order.id} id={order.id} orderNumber={order.orderNumber}><article className="admin-card p-5">
                   <div className="flex items-center justify-between gap-3">
                     <span className="font-mono text-xs font-medium text-brand">
-                      #{order.orderNumber || String(order.id).slice(0, 8).toUpperCase()}
+                      #{customerOrderNumber(order.id, order.orderNumber)}
                     </span>
                     <StatusBadge status={order.status} />
                   </div>
@@ -207,6 +215,7 @@ export default async function AdminOrdersPage() {
                     {order.customer?.name || "—"}
                   </h2>
                   <p className="text-xs">{paymentLabel(order)}</p>
+                  <OrderEditButton id={order.id} layout="mobile" />
                   <p className="text-sm text-black/55">{order.customer?.phone}</p>
                   <p className="mt-2 text-sm text-black/70">{order.customer?.address}</p>
 
@@ -227,10 +236,12 @@ export default async function AdminOrdersPage() {
                   </dl>
 
                   <p className="mt-3 text-xs text-black/45">{formatDate(order.createdAt)}</p>
-                </article>
+                  <OrderControls layout="mobile" id={order.id} status={order.status || 'pending'} courier={order.courier || ''} trackingNumber={order.trackingNumber || ''} trackingUrl={order.trackingUrl || ''} cod={!order.paymentMethod || order.paymentMethod === 'cod'} collected={Boolean(order.codCollection?.at && order.codCollection?.by)} />
+                </article></OrderSearchRow>
               ))}
             </div>
-          </>
+          </OrderEditorProvider>
+          </OrderSearch>
         )}
       </div>
     </div>

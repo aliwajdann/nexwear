@@ -13,9 +13,11 @@ export default function PaymentResult() {
   const cancelled = useSearchParams().get('cancelled') === '1';
   const [status, setStatus] = useState('pending');
   const [total, setTotal] = useState<number>();
+  const [token, setToken] = useState<string | null>(null);
   const dispatch = useDispatch();
 
   useEffect(() => {
+    setToken(sessionStorage.getItem('order.token.' + id));
     let stopped = false;
     let timer: ReturnType<typeof setTimeout>;
     async function check() {
@@ -53,6 +55,7 @@ export default function PaymentResult() {
         : (status === 'failed' || cancelled) ? 'Your bag is saved. Return to checkout to try again.'
         : status === 'missing' ? 'Check your payment return link.'
         : 'Your bag is saved. This page checks for confirmation automatically. You can also revisit this link.'}</p>
+      {paid && token && <Link href={'/order/' + encodeURIComponent(id) + '?token=' + encodeURIComponent(token)} className="my-4 block rounded bg-brand py-3 text-inverse">View order &amp; track delivery</Link>}
       <Link href={paid ? '/' : '/checkout'} className="text-brand underline">
         {paid ? 'Continue shopping' : 'Return to checkout'}
       </Link>

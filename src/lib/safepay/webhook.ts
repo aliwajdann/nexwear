@@ -33,7 +33,7 @@ export async function handleWebhook(db: Firestore, body: Buffer, signature: stri
     if (payment.status !== 'paid') {
       const status = captured ? 'paid' : 'failed';
       tx.update(paymentRef, { status });
-      tx.update(orderRef, { paymentStatus: status, ...(captured && { status: 'pending' }) });
+      tx.update(orderRef, { paymentStatus: status, ...(captured && order.status === 'awaiting_payment' && { status: 'pending' }) });
     }
     return 200;
   });

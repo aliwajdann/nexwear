@@ -1,9 +1,8 @@
-// lib/getOrders.ts
-import { db } from "@/lib/firebase";
-import { collection, getDocs, orderBy, query } from "firebase/firestore";
+import { getAdminFirestore } from './firebaseAdmin';
+import { isAdminRequest } from './requireAdmin';
 
-export const getOrders = async () => {
-  const q = query(collection(db, "orders"), orderBy("createdAt", "desc"));
-  const snapshot = await getDocs(q);
+export async function getOrders() {
+  if (!(await isAdminRequest())) return [];
+  const snapshot = await getAdminFirestore().collection('orders').orderBy('createdAt', 'desc').get();
   return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-};
+}

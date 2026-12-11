@@ -16,7 +16,7 @@ const VALUES = [
   },
   {
     title: "Honest pricing",
-    text: "Clear prices in rupees with no surprises at checkout. Delivery is free on orders of Rs.3,000 or more.",
+    text: "Clear prices in rupees. Cash on delivery shipping costs Rs.300.",
   },
   {
     title: "Easy ordering",

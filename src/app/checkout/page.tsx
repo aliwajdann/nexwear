@@ -3,7 +3,9 @@
 import { useSelector, useDispatch } from "react-redux";
 import { RootState } from "@/lib/store";
 import { clearCart, getCartLineKey, getCartOptionLabels } from "@/redux/cartSlice";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { cardItems, cartSnapshot } from "@/lib/safepay/cart";
+import { deliveryFeePKR } from "@/lib/delivery";
 import { createOrder } from "@/lib/firestoreOrders";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
@@ -14,13 +16,16 @@ const labelClass = "block text-small text-muted";
 const fieldClass =
   "mt-1 w-full rounded-sm border border-border bg-transparent px-3 py-2.5 text-body text-foreground placeholder:text-muted/60 focus:outline-none focus:ring-2 focus:ring-champagne";
 
-const money = (n: number) => `Rs.${Math.round(n).toLocaleString("en-PK")}`;
+const money = (n: number) => `Rs.${n.toLocaleString("en-PK", { maximumFractionDigits: 2 })}`;
 
 export default function CheckoutPage() {
   const cartItems = useSelector((state: RootState) => state.cart.items);
   const dispatch = useDispatch();
   const router = useRouter();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [cardEnabled, setCardEnabled] = useState(false);
+  const [method, setMethod] = useState("cod");
+  const [error, setError] = useState("");
   const [form, setForm] = useState({
     name: "",
     phone: "",
@@ -34,7 +39,18 @@ export default function CheckoutPage() {
     (acc, item) => acc + item.price * item.quantity,
     0
   );
-  const deliveryFee = totalPrice > 0 && totalPrice < 3000 ? 200 : 0;
+  useEffect(() => {
+    let active = true;
+    fetch("/api/safepay/checkout", { cache: "no-store" })
+      .then(r => r.json()).then(({ enabled }) => {
+        if (!active || !enabled) return;
+        setCardEnabled(true);
+        const draft = JSON.parse(sessionStorage.getItem("safepay.draft") || "null");
+        if (draft?.customer) { setForm(draft.customer); setMethod("card"); }
+      }).catch(() => {});
+    return () => { active = false; };
+  }, []);
+  const deliveryFee = deliveryFeePKR(totalPrice, method === "card" ? "prepaid" : "cod");
   const finalTotal = totalPrice + deliveryFee;
   const isEmpty = cartItems.length === 0;
 
@@ -54,6 +70,33 @@ export default function CheckoutPage() {
     }
 
     setIsSubmitting(true);
+    setError("");
+    if (method === "card") {
+      try {
+        const items = cardItems(cartItems);
+        const fingerprint = JSON.stringify({ customer: form, items });
+        const draft = JSON.parse(sessionStorage.getItem("safepay.draft") || "null");
+        const key = draft?.fingerprint === fingerprint ? draft.key : crypto.randomUUID();
+        sessionStorage.setItem("safepay.draft", JSON.stringify({ key, fingerprint, customer: form }));
+        const response = await fetch("/api/safepay/checkout", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ key, customer: form, items }),
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || "Card checkout is unavailable.");
+        if (!result.paid && Math.round(finalTotal * 100) !== Math.round(result.total * 100) &&
+            !window.confirm("The current total is PKR " + result.total.toLocaleString("en-PK") + ". Continue to Safepay?")) {
+          setIsSubmitting(false);
+          return;
+        }
+        sessionStorage.setItem("safepay.cart." + key, cartSnapshot(cartItems));
+        window.location.assign(result.paid ? "/checkout/result/" + key : result.checkoutUrl);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Could not start card checkout. Your bag is saved.");
+        setIsSubmitting(false);
+      }
+      return;
+    }
 
     const orderData = {
       customer: form,
@@ -79,6 +122,7 @@ export default function CheckoutPage() {
 
     try {
       const orderId = await createOrder(orderData);
+      if (cardEnabled) sessionStorage.removeItem("safepay.draft");
       dispatch(clearCart());
       router.push(`/thank-you/${orderId}`);
     } catch (err) {
@@ -179,14 +223,26 @@ export default function CheckoutPage() {
             {/* Payment */}
             <div>
               <h2 className="text-h6">Payment</h2>
-              <div className="mt-3 rounded-sm border border-champagne bg-background px-4 py-3">
-                <p className="text-small font-medium text-foreground">
+              <label className="mt-3 block rounded-sm border border-border bg-background px-4 py-3">
+                <span className="text-small font-medium text-foreground">
+                  {cardEnabled && <input type="radio" name="payment" className="mr-2" disabled={isSubmitting}
+                    checked={method === "cod"} onChange={() => setMethod("cod")} />}
                   Cash on delivery
-                </p>
-                <p className="mt-0.5 text-caption text-muted">
+                </span>
+                <span className="mt-0.5 block text-caption text-muted">
                   Pay in cash when your order arrives.
-                </p>
-              </div>
+                </span>
+              </label>
+              {cardEnabled && <label className="mt-2 block rounded-sm border border-border px-4 py-3">
+                <input type="radio" name="payment" className="mr-2" disabled={isSubmitting}
+                  checked={method === "card"} onChange={() => setMethod("card")} />
+                Pay by debit or credit card
+                <span className="block text-caption text-muted">Safepay Sandbox · Test cards only</span>
+              </label>}
+              <p className="mt-3 text-small text-muted">
+                For manual bank transfer instructions, <a className="underline" href="https://wa.me/923015854413">contact Zellm on WhatsApp</a>.
+                Delivery is free after payment is verified.
+              </p>
             </div>
           </div>
         </section>
@@ -264,8 +320,9 @@ export default function CheckoutPage() {
               disabled={isSubmitting || isEmpty}
               className="mt-5 w-full rounded bg-brand py-3 text-small font-medium text-inverse transition-colors hover:bg-brand-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {isSubmitting ? "Placing order..." : "Place order (COD)"}
+              {isSubmitting ? "Please wait..." : method === "card" ? "Continue to Safepay" : "Place order (COD)"}
             </motion.button>
+            {error && <p role="alert" className="mt-3 text-small text-brand">{error}</p>}
 
             <p className="mt-3 text-center text-caption text-muted">
               By placing your order you agree to our{" "}

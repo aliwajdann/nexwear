@@ -2,6 +2,7 @@
 import { useEffect, useState, useRef } from "react";
 import { collection, getDocs, query, where } from "firebase/firestore";
 import { db } from "@/lib/firebase";
+import { isLaunchProduct } from "@/lib/catalog";
 import ProductCard from "@/components/ProductCard";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
@@ -45,7 +46,7 @@ export default function RelatedProducts({
           where("category.slug", "==", category)
         );
         const snapshot = await getDocs(q);
-        const productsData = snapshot.docs
+        const productsData = snapshot.docs.filter(doc => isLaunchProduct(doc.data()))
           .map((doc) => ({
             id: doc.id,
             ...doc.data(),

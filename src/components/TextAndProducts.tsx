@@ -18,7 +18,7 @@ function TextAndProducts({ category, subcategory, title, linktext, buttonlink }:
       <div className="pl-gutter flex flex-col items-center justify-center">
         <h2 className="text-h3 capitalize">{title}</h2>
         <p className="text-center text-small md:text-body mb-4">
-          So many fabrics, patterns and colours to collect
+          Discover jewelry for every occasion
         </p>
         <Link href={buttonlink} className="text-small text-foreground underline">
           {linktext}

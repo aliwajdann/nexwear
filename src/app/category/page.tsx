@@ -1,8 +1,4 @@
-import CategorySection from "@/components/CategorySection";
+import Products from "@/components/products";
 export default function Page() {
-  return (
-  <>
-  <CategorySection />
-  </>
-  );
+  return <main className="mt-24 md:mt-30"><Products /></main>;
 }

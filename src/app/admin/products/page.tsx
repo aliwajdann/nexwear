@@ -2,9 +2,8 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { ImageOff, Plus, Search } from 'lucide-react';
-import { serverTimestamp } from 'firebase/firestore';
 import { fetchProducts } from '@/lib/fetchProducts';
-import { updateProduct, deleteProduct } from '@/lib/firestoreProducts';
+import { saveProduct, deleteProduct } from '@/lib/firestoreProducts';
 import CreateProductForm from '@/components/CreateProductForm';
 import ProductFormFields from '@/components/admin/ProductFormFields';
 import { readOptions, optionError, trimOptions, includeOptionImages } from "@/lib/productOptions";
@@ -79,7 +78,6 @@ export default function AdminProducts() {
       options: readOptions(product),
       features: product.features?.slice() || [''],
       tags: product.tags?.slice() || [],
-      updatedAt: serverTimestamp(),
     });
   };
 
@@ -161,7 +159,7 @@ export default function AdminProducts() {
         tags: form.tags || [],
       };
 
-      await updateProduct(editingProduct.id, updatedProduct);
+      await saveProduct(editingProduct.id, updatedProduct, 'update');
       const updated = products.map((p) =>
         p.id === editingProduct.id ? { ...updatedProduct, id: p.id } : p
       );

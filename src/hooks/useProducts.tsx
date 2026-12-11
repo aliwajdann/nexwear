@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { collection, getDocs } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
+import { isLaunchProduct } from '@/lib/catalog';
 
 type MediaItem = {
   type: string;
@@ -16,6 +17,8 @@ type Product = {
   originalPrice?: number;
   description: string;
   media: MediaItem[];
+  category?: { slug: string; name: string };
+  subcategory?: { slug: string; name: string };
   variants?: {
     colors: string[];
     sizes: string[];
@@ -30,7 +33,7 @@ export default function useProducts() {
     const fetchProducts = async () => {
       try {
         const querySnapshot = await getDocs(collection(db, 'products'));
-        const data = querySnapshot.docs.map(doc => {
+        const data = querySnapshot.docs.filter(doc => isLaunchProduct(doc.data())).map(doc => {
           const productData = doc.data();
           return {
             id: doc.id,
@@ -41,6 +44,9 @@ export default function useProducts() {
             originalPrice: productData.originalPrice,
             options: productData.options,
             variants: productData.variants,
+            category: productData.category,
+            subcategory: productData.subcategory,
+            tags: productData.tags,
           } as Product;
         });
 

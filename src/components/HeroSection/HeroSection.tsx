@@ -15,8 +15,8 @@ type HeroSectionProps = {
 
 export default function HeroSection({
   title = "Zellm",
-  since = "2024",
-  description = "Fine jewelry made to be worn every day. Each piece is shaped by hand, built to catch the light and to stay with you for years.",
+  since,
+  description = "Discover jewelry for everyday moments and special occasions.",
   imageAlt = "Model wearing pearl earrings, a gold chain necklace and rings",
   ctaLabel,
   ctaHref,
@@ -48,7 +48,7 @@ export default function HeroSection({
         </div>
 
         <div className={styles.meta}>
-          <p className={styles.since}>[ Since {since} ]</p>
+          {since && <p className={styles.since}>[ Since {since} ]</p>}
           <div className={styles.copy}>
             <p className={styles.description}>{description}</p>
             {ctaHref && ctaLabel ? (

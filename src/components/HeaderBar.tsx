@@ -5,9 +5,8 @@ const HeaderBar = () => {
   const [currentMessage, setCurrentMessage] = useState(0);
 
   const messages = [
-    'GIFT WRAPPING AVAILABLE',
-    'FREE SHIPPING ON ORDERS OVER PKR 3000',
-    'NEW ARRIVALS WEEKLY'
+    'COD DELIVERY PKR 300',
+    'FREE DELIVERY ON VERIFIED BANK TRANSFER'
   ];
 
   const nextMessage = () => {

@@ -2,6 +2,7 @@
 import { useEffect, useState, useRef } from 'react';
 import { collection, getDocs, query, where } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
+import { isLaunchProduct } from '@/lib/catalog';
 import ProductCard from './ProductCard';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import CustomProductCard from './CustomProductCard';
@@ -54,7 +55,7 @@ export default function ProdsWithImg({
           //   where('subcategory.slug', '==', subcategory)
         );
         const snapshot = await getDocs(q);
-        const productsData = snapshot.docs.map((doc) => ({
+        const productsData = snapshot.docs.filter(doc => isLaunchProduct(doc.data())).map((doc) => ({
           id: doc.id,
           ...doc.data(),
         })) as Product[];

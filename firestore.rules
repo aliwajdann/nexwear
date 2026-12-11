@@ -1,0 +1,26 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /orders/{id} {
+      // Guest receipts use an unguessable document ID. Only Admin SDK can list orders.
+      allow get: if resource.data.get('paymentMethod', 'cod') == 'cod';
+      allow create: if request.resource.data.keys().hasOnly([
+        'customer', 'paymentMethod', 'subtotal', 'deliveryFee', 'total', 'status',
+        'createdAt', 'items', 'orderNumber'
+      ]) && request.resource.data.paymentMethod == 'cod'
+        && request.resource.data.status == 'pending';
+    }
+    // Card orders, trackers and event receipts are written exclusively by Admin SDK.
+    match /products/{id} {
+      allow read: if true;
+      match /reviews/{review} {
+        allow read, create: if true;
+      }
+    }
+    match /categories/{id} { allow read: if true; }
+    match /cartActivity/{id} {
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasOnly(['productId', 'userId', 'timestamp']);
+    }
+  }
+}

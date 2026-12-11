@@ -26,21 +26,21 @@ const ruda = Ruda({
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.zellm.shop/"),
   title: {
-    default: "Zellm | Women's Intimates, Jewelry & Essentials", // pages with no title
+    default: "Zellm | Jewelry",
     template: "%s | Zellm",                                      // pages with a title
   },
   description:
-    "Discover Zellm – your destination for women's intimates, jewelry, and everyday essentials. Elegant, comfortable, and crafted to match modern lifestyles.",
+    "Discover Zellm jewelry, delivered across Pakistan.",
   icons: {
     icon: "/favicon.ico",
   },
   openGraph: {
     title: {
-      default: "Zellm | Women's Intimates, Jewelry & Essentials", // pages with no title
+      default: "Zellm | Jewelry",
       template: "%s | Zellm",                                      // pages with a title
     },
     description:
-      "Shop Zellm's curated collection of intimates, jewelry, and lifestyle essentials designed for women who value comfort and elegance.",
+      "Shop Zellm's jewelry collection in Pakistan.",
     url: "https://www.zellm.shop/",
     siteName: "Zellm",
     images: [
@@ -48,7 +48,7 @@ export const metadata: Metadata = {
         url: "https://i.ibb.co/HsGB4VP/IMG-20250725-WA0125.jpg",
         width: 1200,
         height: 630,
-        alt: "Zellm - Women's Essentials",
+        alt: "Zellm Jewelry",
       },
     ],
     locale: "en_PK",
@@ -57,11 +57,11 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: {
-      default: "Zellm | Women's Intimates, Jewelry & Essentials", // pages with no title
+      default: "Zellm | Jewelry",
       template: "%s | Zellm",                                      // pages with a title
     },
     description:
-      "Zellm brings you women's intimates, jewelry, and lifestyle essentials — elegant and modern, crafted for everyday comfort.",
+      "Explore Zellm jewelry in Pakistan.",
     images: ["https://i.ibb.co/HsGB4VP/IMG-20250725-WA0125.jpg"],
   },
 };

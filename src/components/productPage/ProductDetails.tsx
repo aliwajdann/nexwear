@@ -41,8 +41,6 @@ export default function ProductDetails({ productdetails }: ProductDetailsProps) 
   const [activeContent, setActiveContent] = useState<React.ReactNode>(null);
 
   const infoButtons = [
-    { label: "Composition & Care", content: <p className="text-body">Fabric details...</p> },
-    { label: "Traceability", content: <p className="text-body">Made in Pakistan...</p> },
     {
       label: "Returns",
       content: (
@@ -50,9 +48,10 @@ export default function ProductDetails({ productdetails }: ProductDetailsProps) 
           <h2 className="text-h4 mb-4">Return & Refund Policy</h2>
           <ul className="list-disc pl-5 space-y-3 text-small text-muted">
             <li>You can return the product within 7 days of receiving it.</li>
-            <li>The item must be unused, with tags, and in original packaging.</li>
+            <li>For change-of-mind returns, items must be unworn, in original packaging with any hygiene seal intact.</li>
             <li>If there’s a defect or issue, contact us via WhatsApp for resolution.</li>
-            <li>Refunds are processed within 5–7 business days after we receive the item.</li>
+            <li>Refunds are processed within 5–7 business days after approval.</li>
+            <li>Customers pay return shipping for eligible change-of-mind returns. Zellm covers approved exchange shipping.</li>
             <li>Return shipping will be handled by us in case of damaged/wrong product.</li>
           </ul>
         </div>
@@ -65,8 +64,8 @@ export default function ProductDetails({ productdetails }: ProductDetailsProps) 
           <h2 className="text-h4 mb-4">Shipping Information</h2>
           <ul className="list-disc pl-5 space-y-2 text-small text-muted">
             <li>We ship all over Pakistan via trusted courier services.</li>
-            <li>Orders are processed within 24 hours.</li>
-            <li>Delivery time: 2–5 business days.</li>
+            <li>COD delivery costs Rs.300 per order.</li>
+            <li>Contact us on WhatsApp for manual bank transfer and free delivery after payment verification.</li>
             <li>You’ll receive a tracking number once your order is shipped.</li>
           </ul>
         </div>

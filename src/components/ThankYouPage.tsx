@@ -32,7 +32,7 @@ export interface Order {
 }
 
 const PLACEHOLDER =
-    "https://cdn.velanoshop.store/Products/product-placeholder.jpg";
+    "/icon.png";
 
 const money = (n: number) => `Rs.${Math.round(n).toLocaleString("en-PK")}`;
 

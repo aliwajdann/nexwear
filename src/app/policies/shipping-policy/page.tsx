@@ -48,8 +48,8 @@ const sections: PolicySection[] = [
         blocks: [
             {
                 list: [
-                    `Standard shipping is a flat ${formatPKR(SHIPPING.flatFee)} anywhere in Pakistan.`,
-                    `Orders of ${formatPKR(SHIPPING.freeShippingOver)} or more ship free.`,
+                    `Cash on delivery shipping is ${formatPKR(SHIPPING.flatFee)} per order across Pakistan.`,
+                    "Contact Zellm on WhatsApp for manual bank transfer instructions. Delivery is free once advance payment is verified.",
                 ],
             },
             "The shipping charge is shown at checkout before you confirm your order. There are no hidden fees.",
@@ -93,7 +93,7 @@ const sections: PolicySection[] = [
         blocks: [
             {
                 list: [
-                    "If your parcel arrives damaged or looks tampered with, take clear photos or a short video and contact us within 48 hours of delivery.",
+                    "If your parcel arrives damaged or looks tampered with, take clear photos or a short video and contact us within 7 days of delivery.",
                     "If your parcel is lost in transit, we will investigate with the courier and send a replacement or issue a refund.",
                 ],
             },

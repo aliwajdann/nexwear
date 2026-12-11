@@ -6,6 +6,7 @@ import { doc, getDoc, collection, getDocs } from 'firebase/firestore';
 import { readOptions, includeOptionImages, type ProductOption, type OptionValue } from '@/lib/productOptions';
 import type { CartItem, CartOption } from '@/redux/cartSlice';
 import { db } from '@/lib/firebase';
+import { isLaunchProduct } from '@/lib/catalog';
 
 import CartActivityToast from '@/components/CartActivityToast';
 import ProductMedia from '@/components/productPage/ProductMedia';
@@ -76,7 +77,7 @@ export default function ProductPage() {
         const docSnap = await getDoc(docRef);
 
         if (cancelled) return;
-        if (docSnap.exists()) {
+        if (docSnap.exists() && isLaunchProduct(docSnap.data())) {
           const data = docSnap.data();
           setProduct({ ...data, id: docSnap.id } as Product);
         } else {

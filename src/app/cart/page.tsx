@@ -6,6 +6,7 @@ import type { RootState } from "@/lib/store";
 import { getCartLineKey, getCartOptionLabels, removeFromCart, updateQuantity } from "@/redux/cartSlice";
 import Link from "next/link";
 import { Minus, Plus, Trash2, Clock } from "lucide-react";
+import { deliveryFeePKR } from "@/lib/delivery";
 
 export default function CartPage() {
   const [isClient, setIsClient] = useState(false);
@@ -22,7 +23,7 @@ export default function CartPage() {
     (sum, item) => sum + (item.price || 0) * (item.quantity || 1),
     0
   );
-  const deliveryFee = subtotal < 3000 && subtotal > 0 ? 200 : 0;
+  const deliveryFee = deliveryFeePKR(subtotal);
   const total = subtotal + deliveryFee;
 
   if (items.length === 0) {
@@ -173,7 +174,7 @@ export default function CartPage() {
             </div>
 
             <p className="text-caption text-muted mt-3">
-              Free Standard Shipping over Rs. 3000
+              COD delivery costs Rs. 300. Contact us on WhatsApp for prepaid bank transfer and free delivery after verification.
             </p>
 
             <Link

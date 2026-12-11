@@ -7,6 +7,7 @@ import { X } from "lucide-react";
 import { useMemo, useState, useEffect } from "react";
 import { toggle } from "@/redux/drawerSlice";
 import Link from "next/link";
+import { deliveryFeePKR } from "@/lib/delivery";
 
 export default function CartDrawer() {
   const isOn = useSelector((state: RootState) => state.toggle.value);
@@ -49,7 +50,6 @@ export default function CartDrawer() {
   }, [isOn]);
 
   // --- Money logic (PKR) ---
-  const freeShippingThreshold = 3000;
   const subtotal = useMemo(
     () =>
       items.reduce(
@@ -58,11 +58,8 @@ export default function CartDrawer() {
       ),
     [items]
   );
-  const deliveryFee =
-    subtotal > 0 && subtotal < freeShippingThreshold ? 200 : 0;
+  const deliveryFee = deliveryFeePKR(subtotal);
   const total = subtotal + deliveryFee;
-  const remainingForFree = Math.max(0, freeShippingThreshold - subtotal);
-  const progressPct = Math.min(100, (subtotal / freeShippingThreshold) * 100);
 
   // Helper to render color swatch / image / name
   const renderColor = (selectedColor: any) => {
@@ -152,7 +149,7 @@ export default function CartDrawer() {
 
         <div className="flex gap-3 p-5 border-b border-border items-center">
           <p className="p-2 bg-brand text-inverse text-caption">
-            Add Rs.3000 to get Free Shipping
+            COD delivery Rs.300 · Verified bank transfer delivery free
           </p>
         </div>
 
@@ -274,24 +271,6 @@ export default function CartDrawer() {
 
         {/* Footer (bottom padding respects the iPhone home indicator) */}
         <div className="px-5 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))] border-t border-border">
-          <p className="text-caption text-muted mb-2">
-            {!mounted ? (
-              // skeleton placeholder on server render
-              "Loading shipping info..."
-            ) : remainingForFree > 0 ? (
-              `Add Rs.${remainingForFree.toFixed(0)} to get Free Standard Shipping`
-            ) : (
-              "You’ve unlocked Free Shipping 🎉"
-            )}
-          </p>
-
-          <div className="h-1 w-full bg-surface-secondary rounded overflow-hidden mb-3">
-            <div
-              className="h-1 bg-brand"
-              style={{ width: `${progressPct}%` }}
-            />
-          </div>
-
           {/* subtotal / delivery / total */}
           <div className="flex items-center justify-between text-small mb-3">
             <span className="text-muted">Subtotal</span>

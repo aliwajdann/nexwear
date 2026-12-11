@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "test:safepay": "tsx --conditions=react-server --test tests/safepay.test.ts",
     "start": "next start",
     "lint": "next lint"
   },
@@ -19,6 +20,7 @@
     "@radix-ui/react-icons": "^1.3.2",
     "@radix-ui/react-slot": "^1.2.3",
     "@reduxjs/toolkit": "^2.8.1",
+    "@sfpy/node-core": "^0.3.7",
     "@vercel/speed-insights": "^1.2.0",
     "class-variance-authority": "^0.7.1",
     "cloudinary": "^2.11.0",
@@ -47,6 +49,7 @@
     "eslint": "^9",
     "eslint-config-next": "^16.2.6",
     "tailwindcss": "^4",
+    "tsx": "^4.23.15",
     "tw-animate-css": "^1.3.6",
     "typescript": "^5"
   },

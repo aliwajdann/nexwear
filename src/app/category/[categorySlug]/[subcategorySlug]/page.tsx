@@ -5,6 +5,7 @@ import { useParams } from 'next/navigation';
 import { collection, getDocs, query, where } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import ProductCard from '@/components/ProductCard';
+import { isLaunchProduct } from '@/lib/catalog';
 
 // Mobile matches the card's `px-2` info inset; desktop uses the page gutter
 const PAD = 'px-2 md:px-gutter';
@@ -41,7 +42,7 @@ export default function SubCategoryProductsPage() {
           where('subcategory.slug', '==', subcategory)
         );
         const snapshot = await getDocs(q);
-        const productsData: Product[] = snapshot.docs.map((doc) => {
+        const productsData: Product[] = snapshot.docs.filter(doc => isLaunchProduct(doc.data())).map((doc) => {
           const data = doc.data() as Omit<Product, 'id'>;
           return { id: doc.id, ...data };
         });

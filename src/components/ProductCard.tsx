@@ -25,7 +25,7 @@ interface ProductCardProps {
 }
 
 const PLACEHOLDER =
-  'https://cdn.velanoshop.store/Products/product-placeholder.jpg';
+  '/icon.png';
 
 const TAG_STYLES: Record<string, { label: string; className: string }> = {
   onsale: { label: 'On Sale', className: 'text-brand' },

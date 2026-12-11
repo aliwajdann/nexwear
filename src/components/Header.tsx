@@ -14,6 +14,7 @@ import Image from "next/image";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { adminEmails } from "@/lib/adminEmails";
+import useProducts from "@/hooks/useProducts";
 const CartDrawer = dynamic(() => import("./CartDrawer"), { ssr: false });
 
 export default function FixedHeader() {
@@ -25,6 +26,7 @@ export default function FixedHeader() {
   const cartCount = useSelector(selectCartCount);
   const { user } = useUser();
   const pathname = usePathname();
+  const { products } = useProducts();
 
   // sliding effect only on the home page, background is always on for other pages
   const isHome = pathname === "/";
@@ -51,12 +53,14 @@ export default function FixedHeader() {
   // hero background is light, so everything stays dark
   const iconColor = "text-foreground";
 
-  const menuItems = [
-    { name: "New In", href: "/categories/new-in" },
-    { name: "Lingerie", href: "/categories/lingerie" },
-    { name: "Sets", href: "/categories/sets" },
-    { name: "Bestsellers", href: "/categories/bestsellers" },
-  ];
+  const categories = new Map<string, string>();
+  for (const product of products) {
+    if (product.category?.slug && product.subcategory?.slug && product.subcategory.name) {
+      categories.set(`/category/${product.category.slug}/${product.subcategory.slug}`, product.subcategory.name);
+    }
+  }
+  const menuItems = [{ name: "All jewelry", href: "/products" },
+    ...Array.from(categories, ([href, name]) => ({ href, name }))];
 
   const adminLinks = [
     { name: "Dashboard", href: "/admin" },
@@ -203,8 +207,8 @@ export default function FixedHeader() {
             <div className="mt-6 px-gutter border-t border-border pt-4 space-y-2">
               <a onClick={closeMenu} href="/about" className="block text-small py-3 border-b border-border">About Us</a>
               <a onClick={closeMenu} href="/contact" className="block text-small py-3 border-b border-border">Help</a>
-              <a onClick={closeMenu} href="/shipping" className="block text-small py-3 border-b border-border">Shipping</a>
-              <a onClick={closeMenu} href="/returns" className="block text-small py-3 border-b border-border">Returns</a>
+              <a onClick={closeMenu} href="/policies/shipping-policy" className="block text-small py-3 border-b border-border">Shipping</a>
+              <a onClick={closeMenu} href="/policies/return-policy" className="block text-small py-3 border-b border-border">Returns</a>
             </div>
           </nav>
         </div>

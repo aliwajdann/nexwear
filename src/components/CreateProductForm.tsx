@@ -1,7 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { collection, doc, serverTimestamp, setDoc } from 'firebase/firestore';
+import { collection, doc } from 'firebase/firestore';
+import { saveProduct } from '@/lib/firestoreProducts';
 import { db } from '@/lib/firebase';
 import ProductFormFields from '@/components/admin/ProductFormFields';
 import { optionError, trimOptions } from '@/lib/productOptions';
@@ -103,12 +104,10 @@ export default function CreateProductForm() {
       options: trimOptions(formData.options),
       features: (formData.features || []).filter((f: string) => f && f.trim() !== ''),
       tags: formData.tags || [],
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp(),
     };
 
     try {
-      await setDoc(productRef, productData);
+      await saveProduct(productRef.id, productData, 'create');
       setFormData(emptyForm);
       setTagInput('');
       setMedia([]);

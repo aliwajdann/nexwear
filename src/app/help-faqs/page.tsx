@@ -26,7 +26,7 @@ const FAQ_GROUPS: FaqGroup[] = [
             },
             {
                 q: "What payment methods do you accept?",
-                a: "We currently accept cash on delivery. You pay in cash when your order arrives.",
+                a: "Cash on delivery is available at checkout. Contact us on WhatsApp for manual bank transfer instructions and free delivery after payment verification.",
             },
             {
                 q: "How do I find my order number?",
@@ -34,7 +34,7 @@ const FAQ_GROUPS: FaqGroup[] = [
             },
             {
                 q: "Can I change or cancel my order?",
-                a: "Contact us as soon as possible with your order number and tell us what you'd like to change. We'll do our best to help before your order is on its way.",
+                a: "Contact us with your order number. Cancellation is free before dispatch.",
                 link: { href: "/contact", label: "Contact us" },
             },
         ],
@@ -44,7 +44,7 @@ const FAQ_GROUPS: FaqGroup[] = [
         faqs: [
             {
                 q: "How much does delivery cost?",
-                a: "Delivery is Rs.200 on orders under Rs.3,000. Orders of Rs.3,000 or more get free delivery. The bag shows how much more you need to add to unlock it.",
+                a: "Cash on delivery shipping is Rs.300 per order. Manual bank transfer orders receive free delivery once payment is verified. Contact us on WhatsApp for instructions.",
             },
             {
                 q: "How long will my order take to arrive?",
@@ -77,8 +77,7 @@ const FAQ_GROUPS: FaqGroup[] = [
         faqs: [
             {
                 q: "How do I choose the right size?",
-                a: "Use our size guide to compare measurements before you order.",
-                link: { href: "/size-guide", label: "Size Guide" },
+                a: "Check the product description and contact us if you need help choosing a size.",
             },
             {
                 q: "Will the colours match what I see on screen?",

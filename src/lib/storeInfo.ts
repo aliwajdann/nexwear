@@ -1,22 +1,18 @@
-// lib/storeInfo.ts
-// Edit these once and every policy page updates.
-// Anything marked REPLACE is a placeholder, so fill in your real details.
+import { COD_DELIVERY_PKR } from "./delivery";
 
 export const STORE = {
     name: "Zellm",
-    website: "velanoshop.store", // REPLACE if the domain changed with the new name
-    email: "support@zellm.pk", // REPLACE
-    phone: "+92 300 0000000", // REPLACE
-    whatsapp: "+92 300 0000000", // REPLACE
-    address: "REPLACE: your business address, City, Pakistan",
-    supportHours: "Monday to Saturday, 10am to 7pm (PKT)",
-    jurisdictionCity: "REPLACE: your city", // courts that handle disputes
+    website: "www.zellm.shop",
+    email: "zellm.shop.official@gmail.com",
+    phone: "0301-5854413",
+    whatsapp: "0301-5854413",
+    address: "Chakwal, Punjab, Pakistan",
+    supportHours: "9 AM to 10 PM PKT",
 };
 
 export const SHIPPING = {
     processingTime: "1 to 2 business days",
-    flatFee: 250, // PKR, charged on orders under the free shipping amount
-    freeShippingOver: 5000, // PKR
+    flatFee: COD_DELIVERY_PKR,
     deliveryTimes: [
         ["Karachi, Lahore, Islamabad, Rawalpindi", "2 to 4 business days"],
         ["Other major cities", "3 to 5 business days"],

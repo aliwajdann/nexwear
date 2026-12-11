@@ -1,7 +1,7 @@
 
 // lib/firebase.ts
 import { initializeApp, getApps, getApp } from 'firebase/app';
-import { getFirestore } from 'firebase/firestore';
+import { connectFirestoreEmulator, getFirestore } from 'firebase/firestore';
 // import { getAuth } from 'firebase/auth'; // optional if using auth
 
 const firebaseConfig = {
@@ -13,9 +13,16 @@ const firebaseConfig = {
   appId: "1:319950691099:web:a628c032841b8fe04cd1be"
 };
 
-const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
+const emulator = process.env.NEXT_PUBLIC_FIRESTORE_EMULATOR_HOST;
+const app = getApps().length ? getApp() : initializeApp(
+  emulator ? { ...firebaseConfig, projectId: 'demo-zellm' } : firebaseConfig,
+);
 
 const db = getFirestore(app);
+if (emulator) {
+  const [host, port] = emulator.split(':');
+  connectFirestoreEmulator(db, host, Number(port));
+}
 // const auth = getAuth(app); // optional
 
 export { db };

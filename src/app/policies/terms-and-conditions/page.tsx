@@ -14,6 +14,7 @@ const sections: PolicySection[] = [
         heading: "Agreement to these terms",
         blocks: [
             `These terms apply when you visit ${STORE.website} or place an order with ${STORE.name}. By using our website or placing an order, you agree to them, together with our Shipping & Delivery Policy, Return, Exchange & Refund Policy and Privacy Policy.`,
+            "Zellm is operated by Ali Wajdan, a sole proprietor in Chakwal, Punjab, Pakistan.",
             "If you do not agree, please do not use our website or place an order.",
         ],
     },
@@ -70,7 +71,7 @@ const sections: PolicySection[] = [
         id: "payment",
         heading: "Payment",
         blocks: [
-            "We accept cash on delivery and the other payment methods shown at checkout. Orders paid in advance are dispatched once we confirm the payment.",
+            "Cash on delivery is available at checkout. Contact us on WhatsApp for manual bank transfer instructions. Advance payments are verified before dispatch and receive free delivery.",
             "For cash on delivery, you agree to pay the full order amount to the courier when your parcel arrives. Customers who repeatedly refuse confirmed orders may be limited to advance payment on future orders.",
         ],
     },
@@ -86,7 +87,7 @@ const sections: PolicySection[] = [
         id: "delivery-returns",
         heading: "Delivery, returns and refunds",
         blocks: [
-            "Delivery is covered by our Shipping & Delivery Policy. Returns, exchanges and refunds are covered by our Return, Exchange & Refund Policy. Because our products are innerwear, hygiene rules apply to returns.",
+            "Delivery is covered by our Shipping & Delivery Policy. Returns, exchanges and refunds are covered by our Return, Exchange & Refund Policy.",
             "Ownership of your order passes to you once it is delivered and paid for. Delivery times are estimates and are not guaranteed.",
         ],
     },
@@ -125,7 +126,7 @@ const sections: PolicySection[] = [
         heading: "Governing law and disputes",
         blocks: [
             "These terms are governed by the laws of Pakistan.",
-            `If you have a problem with your order, please contact us first so we can try to put it right. If we cannot settle a dispute together, it will be handled by the courts of ${STORE.jurisdictionCity}, Pakistan.`,
+            "For a complaint, contact us with your order number and what happened. We aim to resolve complaints within 14 days.",
         ],
     },
     {

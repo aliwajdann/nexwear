@@ -1,9 +1,9 @@
-import { doc, updateDoc } from 'firebase/firestore';
-import { db } from './firebase';
-
-export async function updateProduct(id: string, data: any) {
-  const ref = doc(db, 'products', id);
-  await updateDoc(ref, data);
+export async function saveProduct(id: string, product: object, action: 'create' | 'update') {
+  const response = await fetch('/api/admin/products/save', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id, product, action }),
+  });
+  if (!response.ok) throw new Error('Product could not be saved');
 }
 
 export async function deleteProduct(id: string): Promise<{

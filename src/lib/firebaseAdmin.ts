@@ -6,6 +6,10 @@ export function getAdminFirestore() {
     const existingApp = getApps().find((app) => app.name === appName);
     if (existingApp) return getFirestore(existingApp);
 
+    if (process.env.FIRESTORE_EMULATOR_HOST) {
+        return getFirestore(initializeApp({ projectId: 'demo-zellm' }, appName));
+    }
+
     const credentials = process.env.FIREBASE_SERVICE_ACCOUNT_BASE64;
     if (!credentials) {
         throw new Error('FIREBASE_SERVICE_ACCOUNT_BASE64 is missing');

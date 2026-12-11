@@ -37,12 +37,20 @@ function OrderedItems({ items }: { items?: CartItem[] }) {
     <details className="mt-2 text-xs">
       <summary className="cursor-pointer">Order items</summary>
       <ul className="mt-1 space-y-1">{items.map((item, index) => (
-        <li key={index}>{item.quantity} &times; {item.title}
+        <li key={index}>
+          {item.media?.[0]?.url && <img src={item.media[0].url} alt="" className="inline-block mr-2 h-8 w-8 object-cover" />}
+          {item.quantity} &times; {item.title}
           {getCartOptionLabels(item).map(({ name, value }) => <div key={name}>{name}: {value}</div>)}
         </li>
       ))}</ul>
     </details>
   );
+}
+
+function paymentLabel(order: { paymentMethod?: string; paymentStatus?: string }) {
+  return order.paymentMethod === 'safepay_sandbox'
+    ? 'Safepay Sandbox · ' + (order.paymentStatus || 'pending')
+    : 'Cash on delivery · Payable on delivery';
 }
 
 function StatusBadge({ status }: { status?: string }) {
@@ -53,7 +61,7 @@ function StatusBadge({ status }: { status?: string }) {
         }`}
     >
       <span className="h-1.5 w-1.5 rounded-full bg-current" />
-      {status || "unknown"}
+      {status === "awaiting_payment" ? "On hold for payment" : status || "unknown"}
     </span>
   );
 }
@@ -84,10 +92,11 @@ export default async function AdminOrdersPage() {
   const orders: any[] = await getOrders();
 
   const activeOrders = orders.filter(
-    (o) => (o.status || "").toLowerCase() !== "cancelled"
+    (o) => (o.status || "").toLowerCase() !== "cancelled" &&
+      (o.paymentMethod !== "safepay_sandbox" || o.paymentStatus === "paid")
   );
   const revenue = activeOrders.reduce((sum, o) => sum + (Number(o.total) || 0), 0);
-  const pending = orders.filter(
+  const pending = activeOrders.filter(
     (o) => (o.status || "").toLowerCase() === "pending"
   ).length;
   const avgOrder = activeOrders.length ? Math.round(revenue / activeOrders.length) : 0;
@@ -149,7 +158,7 @@ export default async function AdminOrdersPage() {
                             title={order.id}
                             className="font-mono text-xs font-medium text-brand"
                           >
-                            #{String(order.id).slice(0, 8).toUpperCase()}
+                            #{order.orderNumber || String(order.id).slice(0, 8).toUpperCase()}
                           </span>
                           <OrderedItems items={order.items} />
                         </td>
@@ -171,6 +180,7 @@ export default async function AdminOrdersPage() {
                         </td>
                         <td className="px-5 py-4">
                           <StatusBadge status={order.status} />
+                          <p className="mt-1 text-xs">{paymentLabel(order)}</p>
                         </td>
                         <td className="whitespace-nowrap px-5 py-4 text-xs text-black/55">
                           {formatDate(order.createdAt)}
@@ -188,7 +198,7 @@ export default async function AdminOrdersPage() {
                 <article key={order.id} className="admin-card p-5">
                   <div className="flex items-center justify-between gap-3">
                     <span className="font-mono text-xs font-medium text-brand">
-                      #{String(order.id).slice(0, 8).toUpperCase()}
+                      #{order.orderNumber || String(order.id).slice(0, 8).toUpperCase()}
                     </span>
                     <StatusBadge status={order.status} />
                   </div>
@@ -196,6 +206,7 @@ export default async function AdminOrdersPage() {
                   <h2 className="mt-3 text-base font-semibold">
                     {order.customer?.name || "—"}
                   </h2>
+                  <p className="text-xs">{paymentLabel(order)}</p>
                   <p className="text-sm text-black/55">{order.customer?.phone}</p>
                   <p className="mt-2 text-sm text-black/70">{order.customer?.address}</p>
 

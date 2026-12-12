@@ -152,7 +152,7 @@ function ProductView({ product, reviewsCount }: { product: Product; reviewsCount
 
   return (
     <>
-      <div className="w-full pt-[var(--header-height,6rem)]">
+      <div className="w-full">
         <p className="px-gutter py-3 text-body font-medium text-foreground">
           Women - {product.category?.name} - {product.subcategory?.name}
         </p>

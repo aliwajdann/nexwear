@@ -68,7 +68,7 @@ const ProductCard = ({ product, edgeToEdge = false }: ProductCardProps) => {
     <div onClick={() => router.push(product.href)} className="cursor-pointer group">
       {/* ========== MEDIA ========== */}
       <div>
-        <div className="relative overflow-hidden bg-surface-secondary rounded-sm">
+        <div data-product-card="media" className="relative overflow-hidden bg-surface-secondary rounded-sm">
           <AtcBtn
             chooseOptions={readOptions(product.optionSource).length ? () => router.push(product.href) : undefined}
             product={{
@@ -97,6 +97,7 @@ const ProductCard = ({ product, edgeToEdge = false }: ProductCardProps) => {
 
         {images.length > 1 && (
           <div
+            data-product-card="thumbnails"
             onClick={(e) => e.stopPropagation()}
             className={`mt-1.5 flex gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${inset}`}
           >
@@ -124,9 +125,9 @@ const ProductCard = ({ product, edgeToEdge = false }: ProductCardProps) => {
       </div>
 
       {/* ========== INFO ========== */}
-      <div className={`mt-2 space-y-0.5 ${inset}`}>
+      <div data-product-card="details" className={`mt-2 space-y-0.5 ${inset}`}>
         {tag && (
-          <p className={`text-caption font-medium ${tag.className}`}>{tag.label}</p>
+          <p data-product-card="tag" className={`text-caption font-medium ${tag.className}`}>{tag.label}</p>
         )}
 
         {/* {product.subcategory?.name && (
@@ -135,9 +136,9 @@ const ProductCard = ({ product, edgeToEdge = false }: ProductCardProps) => {
           </p>
         )} */}
 
-        <p className="text-small md:text-body text-foreground line-clamp-2">{product.title}</p>
+        <p data-product-card="title" className="text-small md:text-body text-foreground line-clamp-2">{product.title}</p>
 
-        <div className="flex items-center gap-2 pt-1 text-small">
+        <div data-product-card="prices" className="flex items-center gap-2 pt-1 text-small">
           <span className="font-medium text-foreground">
             Rs.{product.price.toFixed(0)}
           </span>

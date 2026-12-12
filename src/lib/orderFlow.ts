@@ -11,11 +11,13 @@ export async function createCodOrder(db: Firestore, raw: unknown) {
   const snapshots = await db.getAll(...refs);
   const quote = quoteCart(input.items, new Map(snapshots.filter(s => s.exists).map(s => [s.id, s.data()!])));
   const deliveryFee = deliveryFeePKR(quote.subtotal, 'cod');
+  const total = quote.subtotal + deliveryFee;
+  const orderNumber = customerOrderNumber(input.key);
   const token = randomBytes(32).toString('hex');
   await db.collection('orders').doc(input.key).create({ items: quote.items, customer: input.customer,
-    subtotal: quote.subtotal, deliveryFee, total: quote.subtotal + deliveryFee, orderNumber: input.key.slice(-6).toUpperCase(),
+    subtotal: quote.subtotal, deliveryFee, total, orderNumber,
     createdAt: Timestamp.now(), paymentMethod: 'cod', status: 'pending', receiptToken: token });
-  return { orderId: input.key, token };
+  return { orderId: input.key, token, orderNumber, total, email: input.customer.email };
 }
 export async function privateOrder(db: Firestore, id: string, token: string) {
   if (!/^[a-zA-Z0-9_-]{1,100}$/.test(id) || !/^[a-f0-9]{64}$/.test(token)) return null;

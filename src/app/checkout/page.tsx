@@ -6,6 +6,7 @@ import { clearCart, getCartLineKey, getCartOptionLabels } from "@/redux/cartSlic
 import { useEffect, useState } from "react";
 import { cardItems, cartSnapshot } from "@/lib/safepay/cart";
 import { deliveryFeePKR } from "@/lib/delivery";
+import { isCheckoutEmail } from "@/lib/checkoutEmail";
 
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
@@ -29,6 +30,7 @@ export default function CheckoutPage() {
   const [form, setForm] = useState({
     name: "",
     phone: "",
+    email: "",
     address: "",
     city: "",
     postcode: "",
@@ -46,7 +48,7 @@ export default function CheckoutPage() {
         if (!active || !enabled) return;
         setCardEnabled(true);
         const draft = JSON.parse(sessionStorage.getItem("safepay.draft") || "null");
-        if (draft?.customer) { setForm(draft.customer); setMethod("card"); }
+        if (draft?.customer) { setForm({ email: "", ...draft.customer }); setMethod("card"); }
       }).catch(() => {});
     return () => { active = false; };
   }, []);
@@ -69,18 +71,25 @@ export default function CheckoutPage() {
       return;
     }
 
+    if (method === "cod" && form.email.trim() && !isCheckoutEmail(form.email.trim())) {
+      setError("Enter a valid email address or leave it blank.");
+      return;
+    }
+
     setIsSubmitting(true);
     setError("");
     if (method === "card") {
       try {
         const items = cardItems(cartItems);
-        const fingerprint = JSON.stringify({ customer: form, items });
+        const { name, phone, address, city, postcode, notes } = form;
+        const customer = { name, phone, address, city, postcode, notes };
+        const fingerprint = JSON.stringify({ customer, items });
         const draft = JSON.parse(sessionStorage.getItem("safepay.draft") || "null");
         const key = draft?.fingerprint === fingerprint ? draft.key : crypto.randomUUID();
-        sessionStorage.setItem("safepay.draft", JSON.stringify({ key, fingerprint, customer: form }));
+        sessionStorage.setItem("safepay.draft", JSON.stringify({ key, fingerprint, customer }));
         const response = await fetch("/api/safepay/checkout", {
           method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ key, customer: form, items }),
+          body: JSON.stringify({ key, customer, items }),
         });
         const result = await response.json();
         if (!response.ok) throw new Error(result.error || "Card checkout is unavailable.");
@@ -151,6 +160,21 @@ export default function CheckoutPage() {
                 />
               </label>
             </div>
+
+            {method === "cod" && (
+              <label className={labelClass}>
+                Email for order confirmation (optional)
+                <input
+                  name="email"
+                  type="email"
+                  autoComplete="email"
+                  maxLength={254}
+                  value={form.email}
+                  onChange={handleChange}
+                  className={fieldClass}
+                />
+              </label>
+            )}
 
             <label className={`${labelClass} block`}>
               Address *

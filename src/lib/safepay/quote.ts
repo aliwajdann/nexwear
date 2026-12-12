@@ -1,5 +1,6 @@
 import { readOptions, type OptionSource } from '../productOptions';
 import { deliveryFeePKR } from '../delivery';
+import { isCheckoutEmail } from '../checkoutEmail';
 
 export class CheckoutError extends Error {}
 function record(value: unknown): Record<string, unknown> {
@@ -15,6 +16,10 @@ export function checkoutInput(raw: unknown) {
   const body = record(raw);
   const customer = record(body.customer);
   const optional = (v: unknown) => v == null || v === '' ? '' : field(v, 1000);
+  const email = typeof customer.email === 'string' ? customer.email.trim() : customer.email;
+  if (email != null && email !== '' && !isCheckoutEmail(email)) {
+    throw new CheckoutError('Enter a valid email address or leave it blank.');
+  }
   if (typeof body.key !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(body.key)) {
     throw new CheckoutError('Refresh checkout and try again.');
   }
@@ -22,7 +27,8 @@ export function checkoutInput(raw: unknown) {
   return {
     key: body.key,
     customer: { name: field(customer.name), phone: field(customer.phone, 64), address: field(customer.address, 1000),
-      city: optional(customer.city), postcode: optional(customer.postcode), notes: optional(customer.notes) },
+      city: optional(customer.city), postcode: optional(customer.postcode), notes: optional(customer.notes),
+      ...(email ? { email } : {}) },
     items: body.items.map(rawLine => {
       const line = record(rawLine);
       const id = field(line.id);

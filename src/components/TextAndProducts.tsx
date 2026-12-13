@@ -12,7 +12,7 @@ interface Props {
 
 function TextAndProducts({ category, subcategory, title, linktext, buttonlink }: Props) {
   return (
-    <div className="w-full pt-section pl-0 md:pl-gutter grid grid-cols-1 md:grid-cols-[20%_auto] items-center overflow-hidden">
+    <div className="w-full pt-section pl-0 md:pl-gutter grid grid-cols-1 md:grid-cols-[20%_minmax(0,1fr)] items-center">
 
       {/* Text */}
       <div className="pl-gutter flex flex-col items-center justify-center">
@@ -26,7 +26,7 @@ function TextAndProducts({ category, subcategory, title, linktext, buttonlink }:
       </div>
 
       {/* Products List */}
-      <div className="overflow-x-hidden">
+      <div className="min-w-0">
         <ProductsWithoutPrices
           category={category}
           subcategory={subcategory}

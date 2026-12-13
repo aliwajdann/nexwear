@@ -13,7 +13,7 @@ type Props = {
 
 function ImageAndProducts({ title, tagline, linktext, image, buttonlink, category, subcategory }: Props) {
   return (
-    <div className="w-full pt-section pl-0 md:pl-gutter grid md:grid-cols-[40%_auto] items-center justify-center overflow-hidden">
+    <div className="w-full pt-section pl-0 md:pl-gutter grid grid-cols-1 md:grid-cols-[40%_minmax(0,1fr)] items-center">
 
       {/* Mobile header section */}
       <div className="md:hidden flex flex-col items-center justify-center">
@@ -37,7 +37,7 @@ function ImageAndProducts({ title, tagline, linktext, image, buttonlink, categor
       </div>
 
       {/* Products List */}
-      <div className="overflow-x-hidden">
+      <div className="min-w-0">
         <ProdsWithImg
           category={category}
           subcategory={subcategory}

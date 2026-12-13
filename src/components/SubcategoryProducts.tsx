@@ -5,10 +5,7 @@ import { collection, getDocs, query, where } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import ProductCard from './ProductCard';
 
-import { Swiper, SwiperSlide } from 'swiper/react';
-import 'swiper/css';
-import 'swiper/css/autoplay';
-import { Autoplay } from 'swiper/modules';
+import ProductSlider from './ProductSlider';
 
 interface Product {
   id: string;
@@ -63,7 +60,7 @@ export default function SubcategorySlider({
     fetchProducts();
   }, [category, subcategory]);
 
-  if (loading || products.length === 0) return null;
+  if (!loading && products.length === 0) return null;
 
   return (
     <section className="w-full  pt-6 pb-10 flex flex-col items-center">
@@ -83,47 +80,23 @@ export default function SubcategorySlider({
           View All
         </button>
       </div>
-      <div className="md:w-[90%] w-[100%] mx-auto ">
-
-
-
-
-        <Swiper
-          loop={true}
-          autoplay={{ delay: 2000 }}
-          modules={[Autoplay]}
-          spaceBetween={12}
-          breakpoints={{
-            320: { slidesPerView: 2, spaceBetween: 6 },
-            480: { slidesPerView: 2, spaceBetween: 6 },
-            768: { slidesPerView: 3, spaceBetween: 10 },
-            1024: { slidesPerView: 4, spaceBetween: 12 },
-          }}
-          className="pt-2"
-        >
-
-
-          {products.map((product) => (
-            <SwiperSlide
-              key={product.id}
-            >
-              <ProductCard
-                product={{
-                  id: product.id,
-                  title: product.title,
-                  price: product.price,
-                  originalprice: product.originalPrice,
-                  optionSource: product,
-                  images: product.media,
-                  href: `/products/${product.id}`,
-                  description: product.description
-                }}
-              />
-            </SwiperSlide>
-          ))}
-        </Swiper>
-
-      </div>
+      <ProductSlider label={category.replace('-', ' ') + ' Collection'} loading={loading} className="pl-gutter">
+        {products.map(product => (
+          <ProductCard
+            key={product.id}
+            product={{
+              id: product.id,
+              title: product.title,
+              price: product.price,
+              originalprice: product.originalPrice,
+              optionSource: product,
+              images: product.media,
+              href: `/products/${product.id}`,
+              description: product.description,
+            }}
+          />
+        ))}
+      </ProductSlider>
     </section>
   );
 }

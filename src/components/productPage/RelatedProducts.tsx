@@ -1,10 +1,10 @@
 "use client";
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState } from "react";
 import { collection, getDocs, query, where } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { isLaunchProduct } from "@/lib/catalog";
 import ProductCard from "@/components/ProductCard";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import ProductSlider from '@/components/ProductSlider';
 
 interface Product {
   id: string;
@@ -33,11 +33,6 @@ export default function RelatedProducts({
 }: RelatedProductsProps) {
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
-  const [showArrows, setShowArrows] = useState(false);
-  const [canScrollLeft, setCanScrollLeft] = useState(false);
-  const [canScrollRight, setCanScrollRight] = useState(false);
-  const scrollContainerRef = useRef<HTMLDivElement>(null);
-
   useEffect(() => {
     const fetchProducts = async () => {
       try {
@@ -63,51 +58,7 @@ export default function RelatedProducts({
     fetchProducts();
   }, [category, currentProductId]);
 
-  const checkScrollButtons = () => {
-    if (scrollContainerRef.current) {
-      const { scrollLeft, scrollWidth, clientWidth } = scrollContainerRef.current;
-      setCanScrollLeft(scrollLeft > 0);
-      setCanScrollRight(scrollLeft < scrollWidth - clientWidth);
-    }
-  };
-
-  useEffect(() => {
-    checkScrollButtons();
-    const handleScroll = () => checkScrollButtons();
-
-    if (scrollContainerRef.current) {
-      scrollContainerRef.current.addEventListener("scroll", handleScroll);
-      return () => {
-        scrollContainerRef.current?.removeEventListener("scroll", handleScroll);
-      };
-    }
-  }, [products]);
-
-  const scrollLeft = () => {
-    if (scrollContainerRef.current) {
-      const container = scrollContainerRef.current;
-      const cardWidth = container.children[0]?.clientWidth || 0;
-      const gap = 12;
-      container.scrollBy({
-        left: -(cardWidth + gap),
-        behavior: "smooth",
-      });
-    }
-  };
-
-  const scrollRight = () => {
-    if (scrollContainerRef.current) {
-      const container = scrollContainerRef.current;
-      const cardWidth = container.children[0]?.clientWidth || 0;
-      const gap = 12;
-      container.scrollBy({
-        left: cardWidth + gap,
-        behavior: "smooth",
-      });
-    }
-  };
-
-  if (loading || products.length === 0) return null;
+  if (!loading && products.length === 0) return null;
 
   return (
     <section className="w-full flex flex-col items-center pt-section">
@@ -115,66 +66,26 @@ export default function RelatedProducts({
         <h2 className="text-h3 capitalize">You may also like</h2>
       </div>
 
-      <div
-        className="w-full relative pl-gutter"
-        onMouseEnter={() => setShowArrows(true)}
-        onMouseLeave={() => setShowArrows(false)}
-      >
-        {/* Navigation Arrows */}
-        <div
-          className={`hidden md:block transition-opacity duration-300 ${showArrows ? "opacity-100" : "opacity-0"
-            }`}
-        >
-          <button
-            onClick={scrollLeft}
-            disabled={!canScrollLeft}
-            aria-label="Scroll left"
-            className={`absolute left-2 top-1/2 -translate-y-1/2 z-50 bg-surface shadow-lg rounded-full px-4 py-0.5 border border-border hover:bg-background transition-all duration-200 ${!canScrollLeft ? "opacity-50 cursor-not-allowed" : "hover:shadow-xl"
-              }`}
-          >
-            <ChevronLeft className="w-5 h-5 text-muted" />
-          </button>
-
-          <button
-            onClick={scrollRight}
-            disabled={!canScrollRight}
-            aria-label="Scroll right"
-            className={`absolute right-2 top-1/2 -translate-y-1/2 z-50 bg-surface shadow-lg rounded-full px-4 py-0.5 border border-border hover:bg-background transition-all duration-200 ${!canScrollRight ? "opacity-50 cursor-not-allowed" : "hover:shadow-xl"
-              }`}
-          >
-            <ChevronRight className="w-5 h-5 text-muted" />
-          </button>
-        </div>
-
-        {/* Products Container */}
-        <div
-          ref={scrollContainerRef}
-          className="flex overflow-x-auto gap-2 md:gap-3 pt-2 pb-4 scroll-smooth custom-scrollbar w-full"
-        >
-          {products.map((product) => (
-            <div
-              key={product.id}
-              className="flex-none w-[calc(50%-6px)] md:w-[calc(33.333%-8px)] lg:w-[calc(25%-9px)]"
-            >
-              <ProductCard
-                product={{
-                  id: product.id,
-                  title: product.title,
-                  price: product.price,
-                  originalprice: product.originalPrice,
-                  optionSource: product,
-                  images: product.media,
-                  href: `/products/${product.id}`,
-                  description: product.description,
-                  category: product.category,
-                  subcategory: product.subcategory,
-                  tags: product.tags,
-                }}
-              />
-            </div>
-          ))}
-        </div>
-      </div>
+      <ProductSlider label="You may also like" loading={loading} className="pl-gutter product-slider--with-tags">
+        {products.map(product => (
+          <ProductCard
+            key={product.id}
+            product={{
+              id: product.id,
+              title: product.title,
+              price: product.price,
+              originalprice: product.originalPrice,
+              optionSource: product,
+              images: product.media,
+              href: `/products/${product.id}`,
+              description: product.description,
+              category: product.category,
+              subcategory: product.subcategory,
+              tags: product.tags,
+            }}
+          />
+        ))}
+      </ProductSlider>
     </section>
   );
 }

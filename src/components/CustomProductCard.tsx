@@ -48,7 +48,7 @@ const CustomProductCard = ({ product }: ProductCardProps) => {
       onClick={handleCardClick}
       className={`cursor-pointer transition group ${hasSecondImage ? '' : ''}`}
     >
-      <div className="relative p-0 overflow-hidden">
+      <div data-product-card="media" className="relative p-0 overflow-hidden">
         {/* ATC Button - hidden until hover */}
         <div className="absolute bottom-[0px] right-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-30">
           <AtcBtn
@@ -85,7 +85,7 @@ const CustomProductCard = ({ product }: ProductCardProps) => {
         )}
       </div>
 
-      <div className="mt-2 space-y-1">
+      <div className="mt-2 space-y-1" hidden={!product.colors?.length}>
         {/* <p className="text-[13px] text-black line-clamp-2">{product.name}</p> */}
 
         <div className="flex items-center justify-between">

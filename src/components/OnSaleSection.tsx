@@ -1,10 +1,10 @@
 'use client';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { collection, getDocsFromServer } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { isLaunchProduct } from '@/lib/catalog';
 import ProductCard from './ProductCard';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import ProductSlider from './ProductSlider';
 import Link from 'next/link';
 
 interface Product {
@@ -35,10 +35,7 @@ export default function OnSaleSection({
   title = 'On Sale',
 }: OnSaleSectionProps) {
   const [result, setResult] = useState<Product[] | 'error' | null>(null);
-  const [canScroll, setCanScroll] = useState({ left: false, right: false });
-  const scrollContainerRef = useRef<HTMLDivElement>(null);
   const headingId = useId();
-  const rowId = useId();
   const loading = result === null;
   const products = Array.isArray(result) ? result : null;
   const message = result === 'error'
@@ -65,36 +62,6 @@ export default function OnSaleSection({
     return () => { active = false; };
   }, [category, subcategory]);
 
-  useEffect(() => {
-    const row = scrollContainerRef.current;
-    if (!row || !products?.length) return;
-
-    const updateArrows = () => {
-      const { scrollLeft, scrollWidth, clientWidth } = row;
-      setCanScroll({
-        left: scrollLeft > 1,
-        right: scrollWidth - clientWidth - scrollLeft > 1,
-      });
-    };
-    const observer = new ResizeObserver(updateArrows);
-    observer.observe(row);
-    row.addEventListener('scroll', updateArrows, { passive: true });
-    return () => {
-      observer.disconnect();
-      row.removeEventListener('scroll', updateArrows);
-    };
-  }, [products]);
-
-  const scrollByCard = (direction: number) => {
-    const row = scrollContainerRef.current;
-    const first = row?.children[0];
-    const second = row?.children[1];
-    if (!row || !first || !second) return;
-
-    const distance = second.getBoundingClientRect().left - first.getBoundingClientRect().left;
-    row.scrollBy({ left: direction * distance, behavior: 'smooth' });
-  };
-
   return (
     <section className="on-sale w-full flex flex-col items-center pt-section" aria-labelledby={headingId}>
       <div className="flex items-center flex-col gap-2 md:gap-4 mb-heading">
@@ -104,70 +71,26 @@ export default function OnSaleSection({
         </Link>
       </div>
 
-      <div className="on-sale-carousel">
-        {Boolean(products?.length && (canScroll.left || canScroll.right)) && (
-          <div className="on-sale-arrows hidden md:block">
-            <button
-              type="button"
-              aria-label="Previous sale product"
-              aria-controls={rowId}
-              onClick={() => scrollByCard(-1)}
-              disabled={!canScroll.left}
-              className="on-sale-arrow left-2"
-            >
-              <ChevronLeft className="w-5 h-5 text-muted" />
-            </button>
-
-            <button
-              type="button"
-              aria-label="Next sale product"
-              aria-controls={rowId}
-              onClick={() => scrollByCard(1)}
-              disabled={!canScroll.right}
-              className="on-sale-arrow right-2"
-            >
-              <ChevronRight className="w-5 h-5 text-muted" />
-            </button>
-          </div>
-        )}
-
-        <div
-          id={rowId}
-          ref={scrollContainerRef}
-          aria-busy={loading}
-          className="on-sale-row custom-scrollbar"
-        >
-          {loading && Array.from({ length: 7 }, (_, index) => (
-            <div className="on-sale-card on-sale-skeleton" aria-hidden="true" key={index}>
-              <div className="on-sale-skeleton-photo" />
-              <div className="on-sale-skeleton-details">
-                <div className="on-sale-skeleton-title" />
-                <div className="on-sale-skeleton-price" />
-              </div>
-            </div>
-          ))}
-          {products?.map((product) => (
-            <div key={product.id} className="on-sale-card">
-              <ProductCard
-                product={{
-                  id: product.id,
-                  title: product.title,
-                  price: product.price,
-                  originalprice: product.originalPrice,
-                  optionSource: product,
-                  images: product.media,
-                  href: `/products/${product.id}`,
-                  description: product.description,
-                  category: product.category,
-                  subcategory: product.subcategory,
-                  tags: product.tags,
-                }}
-              />
-            </div>
-          ))}
-          <p className="on-sale-status" role="status">{message}</p>
-        </div>
-      </div>
+      <ProductSlider label={title} loading={loading} className="pl-gutter" status={message}>
+        {products?.map(product => (
+          <ProductCard
+            key={product.id}
+            product={{
+              id: product.id,
+              title: product.title,
+              price: product.price,
+              originalprice: product.originalPrice,
+              optionSource: product,
+              images: product.media,
+              href: `/products/${product.id}`,
+              description: product.description,
+              category: product.category,
+              subcategory: product.subcategory,
+              tags: product.tags,
+            }}
+          />
+        ))}
+      </ProductSlider>
     </section>
   );
 }

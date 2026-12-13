@@ -4,10 +4,9 @@ import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { collection, getDocs, query, where } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
-import ProductCard from '@/components/ProductCard';
+import ProductGrid from '@/components/ProductGrid';
 import { isLaunchProduct } from '@/lib/catalog';
 
-// Mobile matches the card's `px-2` info inset; desktop uses the page gutter
 const PAD = 'px-2 md:px-gutter';
 
 interface Product {
@@ -56,14 +55,6 @@ export default function SubCategoryProductsPage() {
     fetchProducts();
   }, [category]);
 
-  if (loading) {
-    return (
-      <section className="mt-24 md:mt-30 min-h-screen flex items-center justify-center">
-        <p className="text-lead font-medium text-muted">Loading products...</p>
-      </section>
-    );
-  }
-
   return (
     <section className="min-h-screen mt-24 md:mt-30">
       {/* Title */}
@@ -73,35 +64,16 @@ export default function SubCategoryProductsPage() {
         </h1>
       </div>
 
-      {/* Grid: no side padding on mobile so images touch the edges */}
       <div className="relative z-0 md:px-gutter">
-        {products.length === 0 ? (
-          <p className={`${PAD} py-10 text-small text-muted`}>
-            No products found in this category.
-          </p>
-        ) : (
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-2 gap-y-8 md:gap-x-3 md:gap-y-10">
-            {products.map((product) => (
-              <ProductCard
-                key={product.id}
-                edgeToEdge
-                product={{
-                  id: product.id,
-                  title: product.title,
-                  price: product.price,
-                  originalprice: product.originalPrice,
-                  optionSource: product,
-                  images: product.media || [],
-                  href: `/products/${product.id}`,
-                  description: product.description,
-                  category: product.category,
-                  subcategory: product.subcategory,
-                  tags: product.tags,
-                }}
-              />
-            ))}
-          </div>
-        )}
+        <ProductGrid
+          products={products}
+          loading={loading}
+          emptyState={(
+            <p className={`${PAD} py-10 text-small text-muted`}>
+              No products found in this category.
+            </p>
+          )}
+        />
       </div>
     </section>
   );

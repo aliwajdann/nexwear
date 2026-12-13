@@ -2,10 +2,9 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { SlidersHorizontal, ChevronDown, Check } from 'lucide-react';
-import ProductCard from './ProductCard';
+import ProductGrid from './ProductGrid';
 import useProducts from '@/hooks/useProducts';
 
-// Mobile matches the card's `px-2` info inset so everything lines up; desktop uses the page gutter
 const PAD = 'px-2 md:px-gutter';
 
 const sortOptions = [
@@ -110,14 +109,6 @@ export default function ProductsSection() {
     setMaxPrice('');
   };
 
-  if (loading) {
-    return (
-      <section className="min-h-screen flex items-center justify-center">
-        <p className="text-lead font-medium text-muted">Loading products...</p>
-      </section>
-    );
-  }
-
   return (
     <section className="min-h-screen">
       {/* Toolbar: title left, filters + sort right.
@@ -131,6 +122,7 @@ export default function ProductsSection() {
             <button
               onClick={() => setOpenMenu((m) => (m === 'filters' ? null : 'filters'))}
               aria-expanded={openMenu === 'filters'}
+              disabled={loading}
               className={pill(openMenu === 'filters')}
             >
               <SlidersHorizontal className="w-4 h-4" />
@@ -147,6 +139,7 @@ export default function ProductsSection() {
               <button
                 onClick={() => setOpenMenu((m) => (m === 'sort' ? null : 'sort'))}
                 aria-expanded={openMenu === 'sort'}
+                disabled={loading}
                 className={pill(openMenu === 'sort')}
               >
                 Sort
@@ -260,39 +253,19 @@ export default function ProductsSection() {
         )}
       </div>
 
-      {/* Product grid: no side padding on mobile so images touch the edges.
-          relative z-0 keeps card overlays (like the add to cart button) below the header. */}
       <div className="relative z-0 md:px-gutter">
-        {filtered.length === 0 ? (
-          <div className="py-20 text-center text-muted">
-            <p>No products match your filters.</p>
-            <button onClick={clearAll} className="mt-3 underline text-foreground text-small">
-              Clear all
-            </button>
-          </div>
-        ) : (
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-2 gap-y-8 md:gap-x-3 md:gap-y-10">
-            {filtered.map((product) => (
-              <ProductCard
-                key={product.id}
-                edgeToEdge
-                product={{
-                  id: product.id,
-                  title: product.title,
-                  price: product.price,
-                  originalprice: product.originalPrice,
-                  optionSource: product,
-                  images: product.media || [],
-                  href: `/products/${product.id}`,
-                  description: product.description,
-                  category: product.category,
-                  subcategory: product.subcategory,
-                  tags: product.tags,
-                }}
-              />
-            ))}
-          </div>
-        )}
+        <ProductGrid
+          products={filtered}
+          loading={loading}
+          emptyState={(
+            <div className="py-20 text-center text-muted">
+              <p>No products match your filters.</p>
+              <button onClick={clearAll} className="mt-3 underline text-foreground text-small">
+                Clear all
+              </button>
+            </div>
+          )}
+        />
       </div>
     </section>
   );

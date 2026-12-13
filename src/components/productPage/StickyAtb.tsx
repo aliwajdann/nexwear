@@ -9,35 +9,35 @@ export default function StickyATB({ product }: { product: CartItem }) {
   const [showSticky, setShowSticky] = useState(false);
 
   useEffect(() => {
-    const targets = [
-      document.getElementById("main-add-to-bag"),
-      document.getElementById("footer"),
-    ].filter(Boolean) as HTMLElement[];
+    const mainButton = document.getElementById("main-add-to-bag");
+    const footer = document.getElementById("site-footer");
+    if (!mainButton || !footer) return;
 
-    if (!targets.length) return;
+    let mainVisible = true;
+    let footerVisible = true;
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        // check if ANY of the observed elements is visible
-        const anyVisible = entries.some((entry) => entry.isIntersecting);
-        setShowSticky(!anyVisible);
-      },
-      { threshold: 0.1 }
-    );
+    const observer = new IntersectionObserver(entries => {
+      for (const { target, isIntersecting } of entries) {
+        if (target === mainButton) mainVisible = isIntersecting;
+        if (target === footer) footerVisible = isIntersecting;
+      }
+      setShowSticky(!mainVisible && !footerVisible);
+    });
 
-    targets.forEach((t) => observer.observe(t));
-
-    return () => {
-      targets.forEach((t) => observer.unobserve(t));
-    };
+    observer.observe(mainButton);
+    observer.observe(footer);
+    return () => observer.disconnect();
   }, []);
 
   return (
     <div
+      data-sticky-add-to-bag
+      inert={!showSticky}
+      aria-hidden={!showSticky}
       className={`
         fixed bottom-0 left-0 right-0 z-40 bg-surface shadow-xs border-t border-border px-gutter py-3
-        flex items-center justify-between transform transition-transform duration-300
-        ${showSticky ? "translate-y-0" : "translate-y-full"}
+        flex items-center justify-between transition-[translate,opacity] duration-300 ease-out motion-reduce:transition-none
+        ${showSticky ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-full opacity-0"}
       `}
     >
       {/* Product summary */}

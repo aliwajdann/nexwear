@@ -6,6 +6,7 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
 import { LoadingOverlayProvider } from "@/components/LoadingOverlay";
 import Footer from "./Footer";
 import ConditionalHeader from "./ConditionalHeader";
+import StorefrontScroll from "@/components/StorefrontScroll";
 import { DM_Sans, Ruda } from 'next/font/google';
 
 const dmSans = DM_Sans({
@@ -73,7 +74,7 @@ export default function RootLayout({
 }) {
   return (
     <ClerkProvider>
-      <html lang="en" className={`${dmSans.variable} ${ruda.variable}`}>
+      <html lang="en" data-scroll-behavior="smooth" className={`${dmSans.variable} ${ruda.variable}`}>
         <head>
           <meta
             name="google-site-verification"
@@ -90,6 +91,7 @@ export default function RootLayout({
 
             <SpeedInsights />
             <Footer />
+            <StorefrontScroll />
           </Providers>
         </body>
       </html>

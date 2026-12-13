@@ -77,7 +77,7 @@ export default function FixedHeader() {
         </div>
 
         {/* Header container */}
-        <header className="relative md:py-1 overflow-hidden">
+        <header className="relative py-(--storefront-nav-padding-block) overflow-hidden">
           {/* Background: slides down on scroll (home only), always visible on other pages */}
           <div
             aria-hidden
@@ -92,7 +92,7 @@ export default function FixedHeader() {
 
           {/* Header content */}
           <div
-            className={`relative flex items-center justify-between h-14 px-gutter ${iconColor}`}
+            className={`relative flex items-center justify-between h-(--storefront-nav-height) px-gutter ${iconColor}`}
             role="navigation"
             aria-label="Main"
           >

@@ -95,9 +95,8 @@ export default function PolicyPage({
     sections,
 }: PolicyPageProps) {
     return (
-        <main className="bg-background mt-24 md:mt-30">
-            {/* Top padding clears the fixed header. Adjust pt-* to match its height. */}
-            <div className="mx-auto w-full max-w-6xl px-5 pb-16 pt-28 md:px-8 md:pb-24 md:pt-36">
+        <main className="bg-background">
+            <div className="mx-auto w-full max-w-6xl px-5 pb-16 md:px-8 md:pb-24">
                 <header className="max-w-3xl border-b border-black/10 pb-8 md:pb-10">
                     <h1 className="text-3xl! md:text-4xl!">{title}</h1>
                     <p className="mt-4 text-black/75">{intro}</p>

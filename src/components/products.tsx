@@ -114,7 +114,7 @@ export default function ProductsSection() {
       {/* Toolbar: title left, filters + sort right.
           Not sticky on purpose, so it can never show through or peek out from the header. */}
       <div ref={barRef} className={`relative z-20 ${PAD}`}>
-        <div className="flex items-center justify-between gap-3 py-4">
+        <div className="flex items-center justify-between gap-3 pb-4">
           <h1 className="text-h4">All Products</h1>
 
           <div className="flex items-center gap-2">

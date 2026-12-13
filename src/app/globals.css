@@ -10,6 +10,64 @@
   --font-heading: var(--font-ruda), system-ui, sans-serif;
 }
 
+:root {
+  --accordion-height-duration: 350ms;
+  --accordion-opacity-duration: 250ms;
+  --accordion-icon-duration: 300ms;
+  --accordion-easing: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.accordion-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    grid-template-rows var(--accordion-height-duration) var(--accordion-easing),
+    opacity var(--accordion-opacity-duration) var(--accordion-easing),
+    visibility 0s linear var(--accordion-height-duration);
+}
+
+.accordion-panel[data-open] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition-delay: 0s;
+}
+
+.accordion-panel-inner {
+  min-block-size: 0;
+  overflow: hidden;
+}
+
+.accordion-icon {
+  rotate: 0deg;
+  transition: rotate var(--accordion-icon-duration) var(--accordion-easing);
+}
+
+[aria-expanded="true"] .accordion-icon {
+  rotate: var(--accordion-icon-open-angle, 180deg);
+}
+
+@media (width >= 40rem) {
+  .accordion-panel.accordion-panel--footer {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .accordion-panel,
+  .accordion-icon {
+    transition: none;
+  }
+}
+
 /* Thin scrollbar for horizontal sliders */
 @utility custom-scrollbar {
   &::-webkit-scrollbar {
@@ -221,9 +279,7 @@
 
 /* Reserve room for the tag, two title lines, and prices across each grid row. */
 .product-grid [data-product-card="details"] {
-  min-block-size: calc(
-    var(--product-grid-tag-line-height) + 3 * var(--product-slider-line-height) + 2 * var(--product-slider-price-gap)
-  );
+  min-block-size: calc(var(--product-grid-tag-line-height) + 3 * var(--product-slider-line-height) + 2 * var(--product-slider-price-gap));
   align-content: start;
 }
 
@@ -261,9 +317,30 @@
 
   --spacing-heading: clamp(1rem, 0.75rem + 1vw, 1.5rem);
   --spacing-gutter: clamp(1rem, 0.5rem + 2vw, 2rem);
+  --spacing-page-top: clamp(1.5rem, 1rem + 2vw, 2rem);
+}
+
+:root {
+  --storefront-announcement-height: 1.8rem;
+  --storefront-nav-height: calc(var(--spacing) * 14);
+  --storefront-nav-padding-block: 0px;
+  --storefront-header-height: calc(var(--storefront-announcement-height) + var(--storefront-nav-height) + 2 * var(--storefront-nav-padding-block));
+}
+
+.storefront-page {
+  padding-block-start: calc(var(--storefront-header-height) + var(--spacing-page-top));
+}
+
+/* Keep the footer above the sticky purchase bar during its exit transition. */
+body:has([data-sticky-add-to-bag]) #site-footer {
+  position: relative;
+  z-index: 40;
 }
 
 @media (min-width: 768px) {
+  :root {
+    --storefront-nav-padding-block: var(--spacing);
+  }
 
   /* Desktop: 1.5x original */
   @theme static {

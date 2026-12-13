@@ -42,7 +42,7 @@ export default function ProductMedia({ media, imageUrl, selection }: { media: Me
   }, []);
 
   if (!media?.length || isLoading || !swiperModules) {
-    return <div className="w-full aspect-[4/5] bg-surface-secondary animate-pulse rounded-lg" />;
+    return <div aria-busy={isLoading} className="w-full aspect-[4/5] bg-surface-secondary animate-pulse rounded-lg" />;
   }
 
   const { Swiper, SwiperSlide, Pagination } = swiperModules;

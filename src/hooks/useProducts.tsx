@@ -1,65 +1,32 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { collection, getDocs } from 'firebase/firestore';
-import { db } from '@/lib/firebase';
-import { isLaunchProduct } from '@/lib/catalog';
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { usePathname } from 'next/navigation';
+import type { PublicCatalog } from '@/lib/storefrontCatalog';
 
-type MediaItem = {
-  type: string;
-  url: string;
-};
+type CatalogState = PublicCatalog & { loading: boolean; error: boolean };
+const empty = { products: [], collections: [], loading: true, error: false };
+const CatalogContext = createContext<CatalogState>(empty);
 
-type Product = {
-  id: string;
-  title: string;
-  price: number;
-  originalPrice?: number;
-  description: string;
-  media: MediaItem[];
-  category?: { slug: string; name: string };
-  subcategory?: { slug: string; name: string };
-  variants?: {
-    colors: string[];
-    sizes: string[];
-  };
-};
+export function StorefrontCatalogProvider({ children }: { children: ReactNode }) {
+  const [catalog, setCatalog] = useState<CatalogState>(empty);
+  const pathname = usePathname();
+  useEffect(() => {
+    if (pathname.startsWith('/admin')) return;
+    const controller = new AbortController();
+    fetch('/api/catalog', { signal: controller.signal, cache: 'no-store' }).then(response => {
+      if (!response.ok) throw new Error('Catalog could not be loaded.');
+      return response.json() as Promise<PublicCatalog>;
+    }).then(result => {
+      if (!controller.signal.aborted) setCatalog({ ...result, loading: false, error: false });
+    }).catch(() => {
+      if (!controller.signal.aborted) setCatalog({ ...empty, loading: false, error: true });
+    });
+    return () => controller.abort();
+  }, [pathname]);
+  return <CatalogContext.Provider value={catalog}>{children}</CatalogContext.Provider>;
+}
 
 export default function useProducts() {
-  const [products, setProducts] = useState<Product[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    const fetchProducts = async () => {
-      try {
-        const querySnapshot = await getDocs(collection(db, 'products'));
-        const data = querySnapshot.docs.filter(doc => isLaunchProduct(doc.data())).map(doc => {
-          const productData = doc.data();
-          return {
-            id: doc.id,
-            title: productData.title,
-            price: productData.price,
-            description: productData.description,
-            media: productData.media || [],
-            originalPrice: productData.originalPrice,
-            options: productData.options,
-            variants: productData.variants,
-            category: productData.category,
-            subcategory: productData.subcategory,
-            tags: productData.tags,
-          } as Product;
-        });
-
-        setProducts(data);
-      } catch (error) {
-        console.error('Error fetching products:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchProducts();
-  }, []);
-
-  return { products, loading };
+  return useContext(CatalogContext);
 }

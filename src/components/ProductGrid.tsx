@@ -47,8 +47,6 @@ export default function ProductGrid({ products, loading = false, emptyState }: P
               images: product.media || [],
               href: `/products/${product.id}`,
               description: product.description,
-              category: product.category,
-              subcategory: product.subcategory,
               tags: product.tags,
             }}
           />

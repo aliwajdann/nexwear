@@ -17,9 +17,11 @@ export async function POST(request: Request) {
     }
 
     let productId = '';
+    let scope = 'products';
     try {
         const body = await request.json();
         productId = String(body?.productId || '');
+        if (body?.scope === 'collections') scope = 'collections';
     } catch {
         return NextResponse.json({ error: 'Invalid request body' }, { status: 400 });
     }
@@ -30,7 +32,7 @@ export async function POST(request: Request) {
     }
 
     const timestamp = Math.round(Date.now() / 1000);
-    const assetFolder = `zellm/products/${productId}`;
+    const assetFolder = `zellm/${scope}/${productId}`;
     const publicId = `${assetFolder}/${randomBytes(6).toString('hex')}`;
 
     const signature = cloudinary.utils.api_sign_request(

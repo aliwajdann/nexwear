@@ -2,21 +2,37 @@
 
 import type { KeyboardEvent, ReactNode } from 'react';
 import ProductMediaFields, { type MediaProps } from './ProductMediaFields';
-import type { ProductOption } from '@/lib/productOptions';
+import type { OptionValue, ProductOption } from '@/lib/productOptions';
+import type { Memberships, AdminCollection, StoreCollection } from '@/lib/collections';
+import CollectionSelector from './CollectionSelector';
 import { Plus, X } from 'lucide-react';
 
+export type ProductFields = Memberships & {
+    title: string;
+    description: string;
+    productCode: string;
+    price: string;
+    originalPrice: string;
+    options: ProductOption[];
+    features: string[];
+    tags: string[];
+};
+export type TextField = 'title' | 'description' | 'productCode' | 'price' | 'originalPrice';
 type Props = {
-    form: any;
-    handleChange: (path: string, value: any) => void;
-    addField: (path: string, defaultValue: any) => void;
-    removeField: (path: string, index: number) => void;
+    form: ProductFields;
+    requireDetails: boolean;
+    handleChange: (field: TextField, value: string) => void;
+    setFeatures: (features: string[]) => void;
+    setOptions: (options: ProductOption[]) => void;
+    setMemberships: (value: Memberships) => void;
+    collections: AdminCollection[];
+    onCollectionCreated: (entry: StoreCollection) => void;
     tagInput: string;
     setTagInput: (v: string) => void;
     onAddTag: (e: KeyboardEvent<HTMLInputElement>) => void;
     onRemoveTag: (tag: string) => void;
     mediaProps: MediaProps;
 };
-
 function Section({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
     return (
         <section className="admin-card p-5 md:p-6">
@@ -66,15 +82,27 @@ function AddBtn({ onClick, children }: { onClick: () => void; children: ReactNod
 
 export default function ProductFormFields({
     form,
+    requireDetails,
     handleChange,
-    addField,
-    removeField,
+    setFeatures,
+    setOptions,
+    setMemberships,
+    collections,
+    onCollectionCreated,
     tagInput,
     setTagInput,
     onAddTag,
     onRemoveTag,
     mediaProps,
 }: Props) {
+    function updateOption(index: number, change: Partial<ProductOption>) {
+        setOptions(form.options.map((option, position) => position === index ? { ...option, ...change } : option));
+    }
+    function updateValue(optionIndex: number, valueIndex: number, change: Partial<OptionValue>) {
+        updateOption(optionIndex, {
+            values: form.options[optionIndex].values.map((value, index) => index === valueIndex ? { ...value, ...change } : value),
+        });
+    }
     return (
         <div className="@container">
             <div className="grid gap-5 @4xl:grid-cols-2 @4xl:items-start">
@@ -86,7 +114,7 @@ export default function ProductFormFields({
                                 className="admin-input"
                                 value={form.title || ''}
                                 placeholder="e.g. Silk Lounge Set"
-                                required
+                                required={requireDetails}
                                 onChange={(e) => handleChange('title', e.target.value)}
                             />
                         </Field>
@@ -104,7 +132,7 @@ export default function ProductFormFields({
                                 className="admin-input resize-y"
                                 value={form.description || ''}
                                 placeholder="Tell shoppers about this product"
-                                required
+                                required={requireDetails}
                                 onChange={(e) => handleChange('description', e.target.value)}
                             />
                         </Field>
@@ -120,7 +148,7 @@ export default function ProductFormFields({
                                     className="admin-input"
                                     value={form.price || ''}
                                     placeholder="0.00"
-                                    required
+                                    required={requireDetails}
                                     onChange={(e) => handleChange('price', e.target.value)}
                                 />
                             </Field>
@@ -138,43 +166,10 @@ export default function ProductFormFields({
                         </div>
                     </Section>
 
-                    <Section title="Category">
-                        <div className="grid grid-cols-2 gap-3">
-                            <Field label="Category name">
-                                <input
-                                    className="admin-input"
-                                    value={form.category?.name || ''}
-                                    placeholder="Jewelry"
-                                    onChange={(e) => handleChange('category.name', e.target.value)}
-                                />
-                            </Field>
-                            <Field label="Category slug">
-                                <input
-                                    className="admin-input"
-                                    value={form.category?.slug || ''}
-                                    placeholder="jewelry"
-                                    onChange={(e) => handleChange('category.slug', e.target.value)}
-                                />
-                            </Field>
-                            <Field label="Subcategory name">
-                                <input
-                                    className="admin-input"
-                                    value={form.subcategory?.name || ''}
-                                    placeholder="Bracelets"
-                                    onChange={(e) => handleChange('subcategory.name', e.target.value)}
-                                />
-                            </Field>
-                            <Field label="Subcategory slug">
-                                <input
-                                    className="admin-input"
-                                    value={form.subcategory?.slug || ''}
-                                    placeholder="bracelets"
-                                    onChange={(e) => handleChange('subcategory.slug', e.target.value)}
-                                />
-                            </Field>
-                        </div>
+                    <Section title="Collections">
+                        <CollectionSelector collections={collections} value={form} onChange={setMemberships}
+                            onCreated={onCollectionCreated} disabled={mediaProps.disabled || mediaProps.isUploading} />
                     </Section>
-
                     <Section title="Features" hint="Highlight bullets shown on the product page.">
                         {form.features?.map((feat: string, i: number) => (
                             <div key={i} className="flex items-center gap-2">
@@ -182,12 +177,12 @@ export default function ProductFormFields({
                                     className="admin-input"
                                     value={feat}
                                     placeholder="e.g. 100% cotton"
-                                    onChange={(e) => handleChange(`features.${i}`, e.target.value)}
+                                    onChange={(e) => setFeatures(form.features.map((feature, index) => index === i ? e.target.value : feature))}
                                 />
-                                <RemoveBtn onClick={() => removeField('features', i)} />
+                                <RemoveBtn onClick={() => setFeatures(form.features.filter((_, index) => index !== i))} />
                             </div>
                         ))}
-                        <AddBtn onClick={() => addField('features', '')}>Add feature</AddBtn>
+                        <AddBtn onClick={() => setFeatures([...form.features, ''])}>Add feature</AddBtn>
                     </Section>
                 </div>
 
@@ -203,20 +198,19 @@ export default function ProductFormFields({
                                 <div key={option.id} className="space-y-3 rounded-xl border border-champagne/30 p-3">
                                     <div className="flex items-center gap-2">
                                         <input className="admin-input" aria-label="Option name" placeholder="Option name" value={option.name}
-                                            onChange={e => handleChange(`options.${i}.name`, e.target.value)} />
-                                        <RemoveBtn onClick={() => removeField('options', i)} />
+                                            onChange={e => updateOption(i, { name: e.target.value })} />
+                                        <RemoveBtn onClick={() => setOptions(form.options.filter((_, index) => index !== i))} />
                                     </div>
                                     {option.values.map((value, j) => {
-                                        const path = `options.${i}.values.${j}`;
                                         return (
                                             <div key={value.id} className="space-y-2 border-t border-champagne/30 pt-3">
                                                 <div className="flex items-center gap-2">
                                                     <input aria-label="Option value" placeholder="Value" className="admin-input" value={value.label}
-                                                        onChange={e => handleChange(path + '.label', e.target.value)} />
-                                                    <RemoveBtn onClick={() => removeField(`options.${i}.values`, j)} />
+                                                        onChange={e => updateValue(i, j, { label: e.target.value })} />
+                                                    <RemoveBtn onClick={() => updateOption(i, { values: option.values.filter((_, index) => index !== j) })} />
                                                 </div>
                                                 <select aria-label="Assigned gallery image" className="admin-input" value={value.image || ''}
-                                                    onChange={e => handleChange(path + '.image', e.target.value)}>
+                                                    onChange={e => updateValue(i, j, { image: e.target.value })}>
                                                     <option value="">No assigned image</option>
                                                     {mediaProps.images.map((image, index) => (
                                                         <option key={index} value={image.url}>Gallery image {index + 1}</option>
@@ -225,15 +219,15 @@ export default function ProductFormFields({
                                                 {value.image && <img src={value.image} alt={value.label} className="h-16 w-16 rounded object-cover" />}
                                                 <details>
                                                     <summary className="cursor-pointer text-sm text-brand">Upload or paste an image</summary>
-                                                    <ProductMediaFields {...mediaProps} onAssign={url => handleChange(path + '.image', url)} />
+                                                    <ProductMediaFields {...mediaProps} onAssign={url => updateValue(i, j, { image: url })} />
                                                 </details>
                                             </div>
                                         );
                                     })}
-                                    <AddBtn onClick={() => addField(`options.${i}.values`, { id: crypto.randomUUID(), label: '' })}>Add value</AddBtn>
+                                    <AddBtn onClick={() => updateOption(i, { values: [...option.values, { id: crypto.randomUUID(), label: '' }] })}>Add value</AddBtn>
                                 </div>
                             ))}
-                            <AddBtn onClick={() => addField('options', { id: crypto.randomUUID(), name: '', values: [{ id: crypto.randomUUID(), label: '' }] })}>Add option</AddBtn>
+                            <AddBtn onClick={() => setOptions([...form.options, { id: crypto.randomUUID(), name: '', values: [{ id: crypto.randomUUID(), label: '' }] }])}>Add option</AddBtn>
                         </fieldset>
                     </Section>
 

@@ -5,13 +5,15 @@ service cloud.firestore {
       allow read, write: if false;
     }
     // Card orders, trackers and event receipts are written exclusively by Admin SDK.
+    // Catalog documents include draft memberships. Public reads use the storefront server.
     match /products/{id} {
-      allow read: if true;
+      allow read, write: if false;
       match /reviews/{review} {
         allow read, create: if true;
       }
     }
-    match /categories/{id} { allow read: if true; }
+    match /collections/{id} { allow read, write: if false; }
+    match /collectionSlugs/{slug} { allow read, write: if false; }
     match /cartActivity/{id} {
       allow read: if true;
       allow create: if request.resource.data.keys().hasOnly(['productId', 'userId', 'timestamp']);

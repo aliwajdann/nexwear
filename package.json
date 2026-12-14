@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "test:collections": "tsx --conditions=react-server --test tests/collections.test.ts",
     "test:safepay": "tsx --conditions=react-server --test tests/safepay.test.ts",
     "start": "next start",
     "lint": "next lint"

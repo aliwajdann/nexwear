@@ -8,7 +8,9 @@ import { selectCartCount } from "@/redux/cartSelectors";
 import { useSelector, useDispatch } from "react-redux";
 import { toggle } from "@/redux/drawerSlice";
 import { UserButton, Show, useUser } from "@clerk/nextjs";
-import logo from "@/Velano.png";
+import logo from "@/zellm-logo.png";
+import useProducts from "@/hooks/useProducts";
+import { collectionUrl } from "@/lib/collections";
 import CartDrawer from "./CartDrawer";
 import { useLoadingOverlay } from '@/components/LoadingOverlay';
 
@@ -18,17 +20,14 @@ const desktopNavItems = [
   { name: "HOME", href: "/" },
   { name: "SHOP", href: "/products" },
   { name: "CONTACT", href: "/contact" },
-  { name: "CASUAL AND STYLISH", href: "/category/casual-stylish-tshirts" },
-  { name: "SUMMER READY SHORTS", href: "/category/summer-ready-looks-shorts" },
-  { name: "TRENDING AND MODERN", href: "/category/trending-modern" },
-  // { name: "WINTER SALE", href: "/winter-sale" }
+  { name: "COLLECTIONS", href: "/collections" },
 ];
 
 const mobileNavItems = [
   { name: "Home", href: "/" },
   { name: "Shop", href: "/products" },
   { name: "Contact", href: "/contact" },
-  ...desktopNavItems.slice(3) // Add the special collections
+  { name: "Collections", href: "/collections" },
 ];
 
 export default function Header() {
@@ -42,6 +41,8 @@ export default function Header() {
   const dispatch = useDispatch();
   const cartCount = useSelector(selectCartCount);
   const { user } = useUser();
+  const { collections } = useProducts();
+  const collectionLinks = collections.map(entry => ({ name: entry.title, href: collectionUrl(entry.slug) }));
 
   useEffect(() => {
     setHasMounted(true);
@@ -219,7 +220,7 @@ const { show, hide } = useLoadingOverlay();
             className="flex justify-center py-4"
           >
             <ul className="flex space-x-8">
-              {desktopNavItems.map((item, index) => (
+              {[...desktopNavItems, ...collectionLinks].map((item, index) => (
                 <motion.li   onClick={handleClick}
                   key={index}
                   whileHover={{ 
@@ -370,7 +371,7 @@ const { show, hide } = useLoadingOverlay();
                 </div>
 
                 <ul className="space-y-4 ">
-                  {mobileNavItems.map((item, index) => (
+                  {[...mobileNavItems, ...collectionLinks].map((item, index) => (
                     <motion.li 
                       key={index}
                       initial={{ x: -20, opacity: 0 }}

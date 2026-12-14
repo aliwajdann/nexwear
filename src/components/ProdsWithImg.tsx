@@ -1,30 +1,12 @@
 'use client';
-import { useEffect, useState } from 'react';
-import { collection, getDocs, query, where } from 'firebase/firestore';
-import { db } from '@/lib/firebase';
-import { isLaunchProduct } from '@/lib/catalog';
+import type { StoreProduct } from '@/lib/productData';
 import ProductCard from './ProductCard';
 import ProductSlider from '@/components/ProductSlider';
 import CustomProductCard from './CustomProductCard';
 
-interface Product {
-  id: string;
-  title: string;
-  price: number;
-  originalPrice: number;
-  media: { url: string; type: string }[];
-  variants: {
-    colors: string[];
-    sizes: string[];
-  };
-  category: { name: string; slug: string };
-  subcategory: { name: string; slug: string };
-  description: string;
-}
-
-interface SubcategorySliderProps {
-  category: string;
-  subcategory: string;
+interface Props {
+  products: StoreProduct[];
+  loading: boolean;
   title?: string;
   linktext?: string
   buttonlink?: string
@@ -32,38 +14,13 @@ interface SubcategorySliderProps {
 }
 
 export default function ProdsWithImg({
-  category,
-  subcategory,
+  products,
+  loading,
   title,
   linktext,
   buttonlink,
   tagline,
-}: SubcategorySliderProps) {
-  const [products, setProducts] = useState<Product[]>([]);
-  const [loading, setLoading] = useState(true);
-  useEffect(() => {
-    const fetchProducts = async () => {
-      try {
-        const q = query(
-          collection(db, 'products'),
-          where('category.slug', '==', category),
-          //   where('subcategory.slug', '==', subcategory)
-        );
-        const snapshot = await getDocs(q);
-        const productsData = snapshot.docs.filter(doc => isLaunchProduct(doc.data())).map((doc) => ({
-          id: doc.id,
-          ...doc.data(),
-        })) as Product[];
-        setProducts(productsData);
-      } catch (error) {
-        console.error('❌ Failed to fetch products:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchProducts();
-  }, [category, subcategory]);
-
+}: Props) {
   if (!loading && products.length === 0) return null;
 
   return (
@@ -82,7 +39,7 @@ export default function ProdsWithImg({
         </div>
       </div>
 
-      <ProductSlider label={title || category + " products"} loading={loading} className="product-slider--image-only-desktop">
+      <ProductSlider label={title || "Collection products"} loading={loading} className="product-slider--image-only-desktop">
         {products.map(product => (
           <div key={product.id}>
             <div className="product-slider-image-card">

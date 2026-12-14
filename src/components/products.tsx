@@ -6,6 +6,7 @@ import ProductGrid from './ProductGrid';
 import useProducts from '@/hooks/useProducts';
 
 const PAD = 'px-2 md:px-gutter';
+const subKey = (sub: { collectionId: string; slug: string }) => `${sub.collectionId}/${sub.slug}`;
 
 const sortOptions = [
   { value: 'featured', label: 'Featured' },
@@ -29,12 +30,13 @@ const pill = (open: boolean) =>
   }`;
 
 export default function ProductsSection() {
-  const { products, loading } = useProducts();
+  const { products, collections, loading, error } = useProducts();
 
   const [openMenu, setOpenMenu] = useState<'filters' | 'sort' | null>(null);
   const [sortBy, setSortBy] = useState('featured');
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const [selectedSubs, setSelectedSubs] = useState<string[]>([]);
+  const [selectedCollections, setSelectedCollections] = useState<string[]>([]);
   const [minPrice, setMinPrice] = useState('');
   const [maxPrice, setMaxPrice] = useState('');
 
@@ -63,20 +65,16 @@ export default function ProductsSection() {
     };
   }, [openMenu]);
 
-  const list: any[] = products || [];
+  const list = products;
 
   const allTags = useMemo(
     () => Array.from(new Set(list.flatMap((p) => p.tags || []))) as string[],
     [list]
   );
 
-  const allSubs = useMemo(() => {
-    const map = new Map<string, string>();
-    list.forEach((p) => {
-      if (p.subcategory?.slug) map.set(p.subcategory.slug, p.subcategory.name);
-    });
-    return Array.from(map, ([slug, name]) => ({ slug, name }));
-  }, [list]);
+  const allSubs = collections.flatMap(entry => entry.subCollections.map(sub => ({
+    ...sub, key: subKey(sub), parentTitle: entry.title,
+  })));
 
   const filtered = useMemo(() => {
     const min = minPrice ? Number(minPrice) : null;
@@ -84,7 +82,9 @@ export default function ProductsSection() {
 
     let result = list.filter((p) => {
       if (selectedTags.length && !selectedTags.some((t) => p.tags?.includes(t))) return false;
-      if (selectedSubs.length && !selectedSubs.includes(p.subcategory?.slug)) return false;
+      if (selectedCollections.length && !p.collectionIds.some(id => selectedCollections.includes(id))) return false;
+      if (selectedSubs.length && !p.subCollections.some(sub =>
+        (!selectedCollections.length || selectedCollections.includes(sub.collectionId)) && selectedSubs.includes(subKey(sub)))) return false;
       if (min !== null && p.price < min) return false;
       if (max !== null && p.price > max) return false;
       return true;
@@ -94,16 +94,17 @@ export default function ProductsSection() {
     if (sortBy === 'price-high') result = [...result].sort((a, b) => b.price - a.price);
 
     return result;
-  }, [list, selectedTags, selectedSubs, minPrice, maxPrice, sortBy]);
+  }, [list, selectedTags, selectedSubs, selectedCollections, minPrice, maxPrice, sortBy]);
 
   const toggle = (arr: string[], setArr: (v: string[]) => void, value: string) =>
     setArr(arr.includes(value) ? arr.filter((v) => v !== value) : [...arr, value]);
 
   const activeCount =
-    selectedTags.length + selectedSubs.length + (minPrice || maxPrice ? 1 : 0);
+    selectedTags.length + selectedCollections.length + selectedSubs.length + (minPrice || maxPrice ? 1 : 0);
 
   const clearAll = () => {
     setSelectedTags([]);
+    setSelectedCollections([]);
     setSelectedSubs([]);
     setMinPrice('');
     setMaxPrice('');
@@ -193,17 +194,27 @@ export default function ProductsSection() {
                 </div>
               )}
 
+              {collections.length > 0 && <div>
+                <p className="text-small font-medium mb-2">Collections</p>
+                <div className="flex flex-wrap gap-2">
+                  {collections.map(entry => <button key={entry.id} aria-pressed={selectedCollections.includes(entry.id)}
+                    onClick={() => toggle(selectedCollections, setSelectedCollections, entry.id)}
+                    className={chip(selectedCollections.includes(entry.id))}>{entry.title}</button>)}
+                </div>
+              </div>}
+
               {allSubs.length > 0 && (
                 <div>
-                  <p className="text-small font-medium mb-2">Type</p>
+                  <p className="text-small font-medium mb-2">Sub-collections</p>
                   <div className="flex flex-wrap gap-2">
                     {allSubs.map((s) => (
                       <button
-                        key={s.slug}
-                        onClick={() => toggle(selectedSubs, setSelectedSubs, s.slug)}
-                        className={chip(selectedSubs.includes(s.slug))}
+                        key={s.key}
+                        aria-pressed={selectedSubs.includes(s.key)}
+                        onClick={() => toggle(selectedSubs, setSelectedSubs, s.key)}
+                        className={chip(selectedSubs.includes(s.key))}
                       >
-                        {s.name}
+                        {s.name} · {s.parentTitle}
                       </button>
                     ))}
                   </div>
@@ -259,7 +270,7 @@ export default function ProductsSection() {
           loading={loading}
           emptyState={(
             <div className="py-20 text-center text-muted">
-              <p>No products match your filters.</p>
+              <p>{error ? 'Products could not be loaded.' : 'No products match your filters.'}</p>
               <button onClick={clearAll} className="mt-3 underline text-foreground text-small">
                 Clear all
               </button>

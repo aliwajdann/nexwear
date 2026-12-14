@@ -4,6 +4,7 @@ import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { ChevronDown } from "lucide-react";
 import useProducts from "@/hooks/useProducts";
+import { collectionUrl } from "@/lib/collections";
 import { STORE } from "@/lib/storeInfo";
 
 // Match the footer's sm breakpoint. Desktop links are always interactive.
@@ -20,31 +21,20 @@ function isMobileFooter() {
 }
 
 export default function Footer() {
-  const { products } = useProducts();
+  const { collections } = useProducts();
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const isMobile = useSyncExternalStore(subscribeToFooterViewport, isMobileFooter, () => false);
-
-  const categories = new Map<string, string>();
-
-  for (const product of products) {
-    if (
-      product.category?.slug &&
-      product.subcategory?.slug &&
-      product.subcategory.name
-    ) {
-      categories.set(
-        `/category/${product.category.slug}/${product.subcategory.slug}`,
-        product.subcategory.name
-      );
-    }
-  }
 
   const groups = [
     {
       title: "Shop",
       links: [
         ["All jewelry", "/products"],
-        ...Array.from(categories, ([url, name]) => [name, url]),
+        ["Collections", "/collections"],
+        ...collections.flatMap(entry => [
+          [entry.title, collectionUrl(entry.slug)],
+          ...entry.subCollections.map(sub => [sub.name, collectionUrl(entry.slug, sub.slug)]),
+        ]),
       ],
     },
     {

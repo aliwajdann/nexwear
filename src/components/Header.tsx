@@ -15,6 +15,7 @@ import Link from "next/link";
 import dynamic from "next/dynamic";
 import { adminEmails } from "@/lib/adminEmails";
 import useProducts from "@/hooks/useProducts";
+import { collectionUrl } from "@/lib/collections";
 const CartDrawer = dynamic(() => import("./CartDrawer"), { ssr: false });
 
 export default function FixedHeader() {
@@ -26,7 +27,7 @@ export default function FixedHeader() {
   const cartCount = useSelector(selectCartCount);
   const { user } = useUser();
   const pathname = usePathname();
-  const { products } = useProducts();
+  const { collections } = useProducts();
 
   // sliding effect only on the home page, background is always on for other pages
   const isHome = pathname === "/";
@@ -53,18 +54,16 @@ export default function FixedHeader() {
   // hero background is light, so everything stays dark
   const iconColor = "text-foreground";
 
-  const categories = new Map<string, string>();
-  for (const product of products) {
-    if (product.category?.slug && product.subcategory?.slug && product.subcategory.name) {
-      categories.set(`/category/${product.category.slug}/${product.subcategory.slug}`, product.subcategory.name);
-    }
-  }
-  const menuItems = [{ name: "All jewelry", href: "/products" },
-    ...Array.from(categories, ([href, name]) => ({ href, name }))];
+  const menuItems = [{ name: "All jewelry", href: "/products" }, { name: "Collections", href: "/collections" },
+    ...collections.flatMap(entry => [
+      { href: collectionUrl(entry.slug), name: entry.title },
+      ...entry.subCollections.map(sub => ({ href: collectionUrl(entry.slug, sub.slug), name: sub.name })),
+    ])];
 
   const adminLinks = [
     { name: "Dashboard", href: "/admin" },
-    { name: "Products", href: "/admin/products" },
+    { name: "All products", href: "/admin/products" },
+    { name: "Collections", href: "/admin/collections" },
     { name: "Orders", href: "/admin/orders" },
     { name: "Cart Activity", href: "/admin/cartactivity" },
   ];

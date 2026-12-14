@@ -1,66 +1,19 @@
 'use client';
-import { useEffect, useId, useState } from 'react';
-import { collection, getDocsFromServer } from 'firebase/firestore';
-import { db } from '@/lib/firebase';
-import { isLaunchProduct } from '@/lib/catalog';
+import { useId } from 'react';
+import type { StoreProduct } from '@/lib/productData';
 import ProductCard from './ProductCard';
 import ProductSlider from './ProductSlider';
 import Link from 'next/link';
 
-interface Product {
-  id: string;
-  title: string;
-  price: number;
-  originalPrice: number;
-  media: { url: string; type: string }[];
-  variants: {
-    colors: string[];
-    sizes: string[];
-  };
-  category: { name: string; slug: string };
-  subcategory: { name: string; slug: string };
-  description: string;
-  tags?: string[];
-}
-
-interface OnSaleSectionProps {
-  category: string;
-  subcategory: string;
+export default function OnSaleSection({ products, loading, error, title = 'On Sale' }: {
+  products: StoreProduct[];
+  loading: boolean;
+  error: boolean;
   title?: string;
-}
-
-export default function OnSaleSection({
-  category,
-  subcategory,
-  title = 'On Sale',
-}: OnSaleSectionProps) {
-  const [result, setResult] = useState<Product[] | 'error' | null>(null);
+}) {
   const headingId = useId();
-  const loading = result === null;
-  const products = Array.isArray(result) ? result : null;
-  const message = result === 'error'
-    ? 'Sale products couldn’t be loaded. Please try again later.'
-    : products?.length === 0 ? 'There are no products on sale right now.' : '';
-
-  useEffect(() => {
-    let active = true;
-    const fetchProducts = async () => {
-      try {
-        const snapshot = await getDocsFromServer(collection(db, 'products'));
-        const products = snapshot.docs
-          .filter(doc => isLaunchProduct(doc.data()))
-          .map(doc => ({ id: doc.id, ...doc.data() })) as Product[];
-        if (active) setResult(products.filter(product => product.tags?.includes('onsale')));
-      } catch (error) {
-        if (active) {
-          console.error('Failed to load sale products:', error);
-          setResult('error');
-        }
-      }
-    };
-    fetchProducts();
-    return () => { active = false; };
-  }, [category, subcategory]);
+  const message = error ? 'Sale products couldn’t be loaded. Please try again later.' :
+    !loading && products.length === 0 ? 'There are no products on sale right now.' : '';
 
   return (
     <section className="on-sale w-full flex flex-col items-center pt-section" aria-labelledby={headingId}>
@@ -84,8 +37,6 @@ export default function OnSaleSection({
               images: product.media,
               href: `/products/${product.id}`,
               description: product.description,
-              category: product.category,
-              subcategory: product.subcategory,
               tags: product.tags,
             }}
           />

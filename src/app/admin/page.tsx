@@ -3,6 +3,7 @@ import Link from "next/link";
 import {
   ArrowUpRight,
   Package,
+  Layers3,
   ShoppingBag,
   ShoppingCart,
   Store,
@@ -10,10 +11,16 @@ import {
 
 const sections = [
   {
-    title: "Products",
+    title: "All products",
     description: "Add, edit and organise your catalogue, pricing and stock.",
     href: "/admin/products",
     icon: Package,
+  },
+  {
+    title: "Collections",
+    description: "Curate products into collections for the storefront.",
+    href: "/admin/collections",
+    icon: Layers3,
   },
   {
     title: "Orders",
@@ -63,7 +70,7 @@ export default async function Page() {
         </section>
 
         {/* Section cards */}
-        <section className="mt-8 grid gap-5 md:mt-10 md:grid-cols-3">
+        <section className="mt-8 grid gap-5 md:mt-10 sm:grid-cols-2 xl:grid-cols-4">
           {sections.map(({ title, description, href, icon: Icon }) => (
             <Link
               key={href}

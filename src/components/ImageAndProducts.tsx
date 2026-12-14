@@ -1,5 +1,6 @@
 "use client"
 import ProdsWithImg from './ProdsWithImg'
+import type { StoreProduct } from '@/lib/productData'
 
 type Props = {
   title: string,
@@ -7,11 +8,11 @@ type Props = {
   linktext: string,
   image: string,
   buttonlink: string
-  category: string,
-  subcategory: string
+  products: StoreProduct[],
+  loading: boolean
 }
 
-function ImageAndProducts({ title, tagline, linktext, image, buttonlink, category, subcategory }: Props) {
+function ImageAndProducts({ title, tagline, linktext, image, buttonlink, products, loading }: Props) {
   return (
     <div className="w-full pt-section pl-0 md:pl-gutter grid grid-cols-1 md:grid-cols-[40%_minmax(0,1fr)] items-center">
 
@@ -39,8 +40,8 @@ function ImageAndProducts({ title, tagline, linktext, image, buttonlink, categor
       {/* Products List */}
       <div className="min-w-0">
         <ProdsWithImg
-          category={category}
-          subcategory={subcategory}
+          products={products}
+          loading={loading}
           title={title}
           linktext={linktext}
           tagline={tagline}

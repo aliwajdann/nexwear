@@ -14,8 +14,6 @@ interface Product {
   images: { url: string; type: string }[];
   href: string;
   description: string;
-  category?: { name: string; slug: string };
-  subcategory?: { name: string; slug: string };
   tags?: string[];
 }
 
@@ -129,12 +127,6 @@ const ProductCard = ({ product, edgeToEdge = false }: ProductCardProps) => {
         {tag && (
           <p data-product-card="tag" className={`text-caption font-medium ${tag.className}`}>{tag.label}</p>
         )}
-
-        {/* {product.subcategory?.name && (
-          <p className="text-small font-medium text-muted">
-            {product.subcategory.name}
-          </p>
-        )} */}
 
         <p data-product-card="title" className="text-small md:text-body text-foreground line-clamp-2">{product.title}</p>
 

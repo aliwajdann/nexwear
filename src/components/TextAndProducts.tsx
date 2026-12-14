@@ -1,16 +1,17 @@
 "use client"
 import ProductsWithoutPrices from './ProductsWithoutPrices'
 import Link from 'next/link'
+import type { StoreProduct } from '@/lib/productData'
 
 interface Props {
-  category: string,
-  subcategory: string,
+  products: StoreProduct[],
+  loading: boolean,
   title: string,
   linktext: string,
   buttonlink: string
 }
 
-function TextAndProducts({ category, subcategory, title, linktext, buttonlink }: Props) {
+function TextAndProducts({ products, loading, title, linktext, buttonlink }: Props) {
   return (
     <div className="w-full pt-section pl-0 md:pl-gutter grid grid-cols-1 md:grid-cols-[20%_minmax(0,1fr)] items-center">
 
@@ -28,8 +29,8 @@ function TextAndProducts({ category, subcategory, title, linktext, buttonlink }:
       {/* Products List */}
       <div className="min-w-0">
         <ProductsWithoutPrices
-          category={category}
-          subcategory={subcategory}
+          products={products}
+          loading={loading}
           title=""
           linktext=""
           buttonlink=""

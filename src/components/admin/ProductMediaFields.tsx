@@ -15,6 +15,8 @@ export type MediaProps = {
     onAssign?: (url: string) => void;
     assignedUrls?: string[];
     productId: string;
+    scope?: 'products' | 'collections';
+    singleImage?: boolean;
     images: ProductImage[];
     onChange: (update: (previous: ProductImage[]) => ProductImage[]) => void;
     disabled: boolean;
@@ -39,11 +41,11 @@ export function readProductImages(media: unknown): ProductImage[] {
     return images;
 }
 
-async function uploadProductImage(file: File, productId: string): Promise<ProductImage> {
+async function uploadProductImage(file: File, productId: string, scope: 'products' | 'collections'): Promise<ProductImage> {
     const signResponse = await fetch('/api/cloudinary/sign', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ productId }),
+        body: JSON.stringify({ productId, scope }),
     });
     const signed = await signResponse.json().catch(() => null);
 
@@ -86,6 +88,8 @@ async function uploadProductImage(file: File, productId: string): Promise<Produc
 
 export default function ProductMediaFields({
     productId,
+    scope = 'products',
+    singleImage = false,
     images,
     onChange,
     disabled,
@@ -118,7 +122,7 @@ export default function ProductMediaFields({
             return;
         }
 
-        onChange((previous) => previous.some(image => image.url === value) ? previous : [...previous, { type: 'image', url: value }]);
+        onChange((previous) => previous.some(image => image.url === value) ? previous : [...(singleImage ? [] : previous), { type: 'image', url: value }]);
         onAssign?.(value);
         setUrlDraft('');
         setUrlError('');
@@ -135,8 +139,8 @@ export default function ProductMediaFields({
         try {
             for (const file of files) {
                 try {
-                    const image = await uploadProductImage(file, productId);
-                    onChange((previous) => [...previous, image]);
+                    const image = await uploadProductImage(file, productId, scope);
+                    onChange((previous) => [...(singleImage ? [] : previous), image]);
                     onAssign?.(image.url);
                 } catch (error) {
                     const message = error instanceof Error ? error.message : 'Upload failed';
@@ -155,7 +159,7 @@ export default function ProductMediaFields({
                 <input
                     type="file"
                     accept="image/*"
-                    multiple={!onAssign}
+                    multiple={!onAssign && !singleImage}
                     className="admin-input"
                     onChange={handleUpload}
                     disabled={busy}
@@ -196,7 +200,7 @@ export default function ProductMediaFields({
                     onClick={addUrl}
                     disabled={busy || !urlDraft.trim()}
                 >
-                    Add image URL
+                    {singleImage ? 'Set image URL' : 'Add image URL'}
                 </button>
                 {urlError && <p role="alert" className="mt-2 text-sm text-red-700">{urlError}</p>}
             </div>
@@ -224,7 +228,7 @@ export default function ProductMediaFields({
                                 <X size={14} aria-hidden="true" />
                             </button>
                         </div>
-                        {index === 0 && <figcaption className="mt-1 text-xs">Cover</figcaption>}
+                        {!singleImage && index === 0 && <figcaption className="mt-1 text-xs">Cover</figcaption>}
                     </figure>
                 ))}
             </div>}

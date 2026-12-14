@@ -5,7 +5,8 @@ import Link from 'next/link';
 import { collection, query, orderBy, onSnapshot } from 'firebase/firestore';
 import { Clock, ImageOff, Package, ShoppingCart, UserCheck } from 'lucide-react';
 import { db } from '@/lib/firebase';
-import { fetchProducts } from '@/lib/fetchProducts';
+import { catalogRequest } from '@/lib/adminCollections';
+import type { StoreProduct } from '@/lib/productData';
 import AdminNav from "@/components/admin/AdminNav";
 
 
@@ -31,8 +32,8 @@ const timeAgo = (date?: Date) => {
   return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 };
 
-function Thumb({ product, size = 'h-12 w-12' }: { product?: any; size?: string }) {
-  const cover = product?.media?.find((m: any) => m.type === 'image')?.url;
+function Thumb({ product, size = 'h-12 w-12' }: { product?: StoreProduct; size?: string }) {
+  const cover = product?.media?.find(m => m.type === 'image')?.url;
   return (
     <div className={`${size} shrink-0 overflow-hidden rounded-xl border border-champagne/30 bg-champagne/10`}>
       {cover ? (
@@ -70,7 +71,7 @@ function StatCard({
 
 export default function CartActivityPage() {
   const [activity, setActivity] = useState<CartActivity[]>([]);
-  const [productMap, setProductMap] = useState<Record<string, any>>({});
+  const [productMap, setProductMap] = useState<Record<string, StoreProduct>>({});
   const [loading, setLoading] = useState(true);
   const [visible, setVisible] = useState(PAGE_SIZE);
 
@@ -98,9 +99,9 @@ export default function CartActivityPage() {
 
   // Look up product names + photos so we don't show raw IDs
   useEffect(() => {
-    fetchProducts().then((data: any[]) => {
-      setProductMap(Object.fromEntries(data.map((p) => [p.id, p])));
-    });
+    catalogRequest<{ products: StoreProduct[] }>('/api/admin/products').then(({ products }) => {
+      setProductMap(Object.fromEntries(products.map(product => [product.id, product])));
+    }).catch(error => console.error('Could not load product names', error));
   }, []);
 
   const stats = useMemo(() => {

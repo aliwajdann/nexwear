@@ -2,38 +2,10 @@
 
 import { useState } from "react";
 
-interface MediaType {
-  type: "image" | "video";
-  url: string;
-}
-interface ColorVariant {
-  colorCode: string;
-  colorName: string;
-  swatchImage?: string;
-  images?: MediaType[];
-}
-interface VariantsType {
-  sizes: string[];
-  colors: ColorVariant[];
-}
-interface categoryType {
-  slug: string;
-  name: string;
-}
-interface Product {
-  id: string;
-  title: string;
-  price: number;
-  category: categoryType;
-  originalPrice: number;
-  description: string;
-  media: MediaType[];
-  variants: VariantsType;
-  productCode: string;
-  features: string[];
-}
+import type { StoreProduct } from '@/lib/productData';
+
 interface ProductDetailsProps {
-  productdetails: Product;
+  productdetails: Pick<StoreProduct, 'description' | 'productCode' | 'features'>;
 }
 
 export default function ProductDetails({ productdetails }: ProductDetailsProps) {

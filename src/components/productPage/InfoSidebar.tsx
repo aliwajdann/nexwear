@@ -19,16 +19,11 @@ interface VariantsType {
   colors: ColorVariant[];
 }
 
-interface categoryType {
-  slug: string;
-  name: string;
-}
 
 interface Product {
   id: string;
   title: string;
   price: number;
-  category: categoryType;
   originalPrice: number;
   description: string;
   media: MediaType[];

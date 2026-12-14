@@ -1,9 +1,13 @@
-export async function saveProduct(id: string, product: object, action: 'create' | 'update') {
+import type { Memberships } from './collections';
+
+export async function saveProduct(id: string, product: object, action: 'create' | 'update', expected?: Memberships) {
   const response = await fetch('/api/admin/products/save', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ id, product, action }),
+    body: JSON.stringify({ id, product, action, expected }),
   });
-  if (!response.ok) throw new Error('Product could not be saved');
+  const result = await response.json().catch(() => null);
+  if (!response.ok) throw new Error(result?.error || 'Product could not be saved.');
+  return result as Memberships;
 }
 
 export async function deleteProduct(id: string): Promise<{

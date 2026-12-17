@@ -16,7 +16,7 @@ export default function HomeCollections() {
   return <>
     <OnSaleSection products={products.filter(product => product.tags.includes('onsale'))} loading={loading} error={error} title="Jewelry on sale" />
     {(loading || featured.length > 0) && <>
-      <ImageAndProducts image={entry?.image?.url || 'https://raw.githubusercontent.com/aliwajdann/Velano-Assets/main/banners/Elegant%20Burgundy%20Jewellery%20Portrait-1.png'}
+      <ImageAndProducts image={entry?.image?.url || 'https://res.cloudinary.com/dzzjh7n6q/image/upload/v1797548237/section_img_tm3jby.jpg'}
         title={title} tagline="" linktext="View all" buttonlink={buttonlink} products={featured} loading={loading} />
       <TextAndProducts title={title} linktext="View all" buttonlink={buttonlink} products={featured} loading={loading} />
       <ImageAndProducts image="https://raw.githubusercontent.com/aliwajdann/Velano-Assets/main/banners/Elegant%20Pearl%20Jewellery%20Portrait.png"

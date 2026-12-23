@@ -16,10 +16,10 @@ export default function HomeCollections() {
   return <>
     <OnSaleSection products={products.filter(product => product.tags.includes('onsale'))} loading={loading} error={error} title="Jewelry on sale" />
     {(loading || featured.length > 0) && <>
-      <ImageAndProducts image={entry?.image?.url || 'https://res.cloudinary.com/dzzjh7n6q/image/upload/v1797548237/section_img_tm3jby.jpg'}
+      <ImageAndProducts image={entry?.image?.url || 'https://res.cloudinary.com/dzzjh7n6q/image/upload/v1798027139/Natural_pearl_jewelry_in_soft_studio_light_rnfqfh.png'}
         title={title} tagline="" linktext="View all" buttonlink={buttonlink} products={featured} loading={loading} />
       <TextAndProducts title={title} linktext="View all" buttonlink={buttonlink} products={featured} loading={loading} />
-      <ImageAndProducts image="https://raw.githubusercontent.com/aliwajdann/Velano-Assets/main/banners/Elegant%20Pearl%20Jewellery%20Portrait.png"
+      <ImageAndProducts image="https://res.cloudinary.com/dzzjh7n6q/image/upload/v1798028046/Burgundy_Elegance_with_Refined_Gold_Jewelry_kc9ahb.png"
         title={`Explore ${title}`} tagline="" linktext="View all" buttonlink={buttonlink} products={featured} loading={loading} />
     </>}
   </>;

@@ -1,5 +1,19 @@
 @import "tailwindcss";
 
+/* Reserve the viewport gutter for both normal and fixed-position content. */
+html {
+  scrollbar-gutter: stable;
+}
+
+@supports (scrollbar-gutter: stable) {
+  /* The cart and Radix dialogs share react-remove-scroll's scroll lock.
+     The root already reserves this space, so disable its extra margin. */
+  html body[data-scroll-locked] {
+    margin-right: 0 !important;
+    --removed-body-scroll-bar-size: 0px !important;
+  }
+}
+
 /* =================================
    VELANO — GLOBAL DESIGN SYSTEM
 ================================= */

@@ -16,10 +16,10 @@ export default function HomeCollections() {
   return <>
     <OnSaleSection products={products.filter(product => product.tags.includes('onsale'))} loading={loading} error={error} title="Jewelry on sale" />
     {(loading || featured.length > 0) && <>
-      <ImageAndProducts image={entry?.image?.url || 'https://res.cloudinary.com/dzzjh7n6q/image/upload/v1798027139/Natural_pearl_jewelry_in_soft_studio_light_rnfqfh.png'}
+      <ImageAndProducts image={entry?.image?.url || 'https://res.cloudinary.com/dzzjh7n6q/image/upload/v1798301314/Sculptural_Gold_Heart_on_Ivory_Calla-1_bodfqi.png'}
         title={title} tagline="" linktext="View all" buttonlink={buttonlink} products={featured} loading={loading} />
       <TextAndProducts title={title} linktext="View all" buttonlink={buttonlink} products={featured} loading={loading} />
-      <ImageAndProducts image="https://res.cloudinary.com/dzzjh7n6q/image/upload/v1798028046/Burgundy_Elegance_with_Refined_Gold_Jewelry_kc9ahb.png"
+      <ImageAndProducts image="https://res.cloudinary.com/dzzjh7n6q/image/upload/v1798301314/Golden_Pearl_Hoops_on_a_Crimson_Petal-2_llstdy.png"
         title={`Explore ${title}`} tagline="" linktext="View all" buttonlink={buttonlink} products={featured} loading={loading} />
     </>}
   </>;

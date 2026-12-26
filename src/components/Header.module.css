@@ -1,0 +1,38 @@
+﻿.header {
+  overflow: hidden;
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+}
+
+.header[data-over-hero] {
+  background-color: transparent;
+  color: #fff3e3;
+}
+
+.header[data-over-hero] .logo img {
+  filter: brightness(0) invert(1);
+}
+
+.announcement {
+  background: #cc0d14;
+  color: white;
+}
+
+.announcement[data-home] {
+  background: #250506;
+  color: #fff3e3;
+}
+
+.announcement[data-home] .announcementArrow:hover {
+  background: rgb(255 243 227 / 0.1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-home] > .header {
+    transition: background-color 360ms ease, color 360ms ease;
+  }
+
+  [data-home] > .header .logo img {
+    transition: filter 360ms ease;
+  }
+}

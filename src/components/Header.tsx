@@ -1,7 +1,7 @@
 "use client";
 
 import { ShoppingBag, User, AlignJustify, X } from "lucide-react";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { selectCartCount } from "@/redux/cartSelectors";
 import { useSelector, useDispatch } from "react-redux";
@@ -16,22 +16,23 @@ import dynamic from "next/dynamic";
 import { adminEmails } from "@/lib/adminEmails";
 import useProducts from "@/hooks/useProducts";
 import { collectionUrl } from "@/lib/collections";
+import styles from "./Header.module.css";
 const CartDrawer = dynamic(() => import("./CartDrawer"), { ssr: false });
 
 export default function FixedHeader() {
-  const [isScrolled, setIsScrolled] = useState(false);
+  const [isPastHero, setIsPastHero] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [hasMounted, setHasMounted] = useState(false);
+  const headerRef = useRef<HTMLDivElement>(null);
 
   const dispatch = useDispatch();
   const cartCount = useSelector(selectCartCount);
-  const { user } = useUser();
+  const { isLoaded: isAccountLoaded, user } = useUser();
   const pathname = usePathname();
   const { collections } = useProducts();
 
-  // sliding effect only on the home page, background is always on for other pages
   const isHome = pathname === "/";
-  const showBg = !isHome || isScrolled;
+  const isOverHero = isHome && !isPastHero;
 
   useEffect(() => setHasMounted(true), []);
 
@@ -39,20 +40,37 @@ export default function FixedHeader() {
   const userEmail = user?.primaryEmailAddress?.emailAddress?.toLowerCase();
   const isAdmin = !!userEmail && adminEmails.includes(userEmail);
 
-  // scroll detection (simple: > 25px)
   useEffect(() => {
-    const onScroll = () => setIsScrolled((window.scrollY || 0) > 25);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+    const header = headerRef.current;
+    const hero = document.getElementById("home-hero");
+    if (!isHome || !header || !hero) return;
+
+    let observer: IntersectionObserver;
+    const observeHero = () => {
+      observer?.disconnect();
+      observer = new IntersectionObserver(([entry]) => {
+        setIsPastHero(!entry.isIntersecting && entry.boundingClientRect.bottom <= header.offsetHeight);
+      }, { rootMargin: `-${header.offsetHeight}px 0px 0px` });
+      observer.observe(hero);
+    };
+
+    const resizeObserver = new ResizeObserver(observeHero);
+    resizeObserver.observe(header);
+
+    return () => {
+      resizeObserver.disconnect();
+      observer?.disconnect();
+    };
+  }, [isHome]);
 
   const handleCartClick = () => dispatch(toggle());
   const toggleMenu = () => setIsMenuOpen((s) => !s);
   const closeMenu = () => setIsMenuOpen(false);
-
-  // hero background is light, so everything stays dark
-  const iconColor = "text-foreground";
+  const signInLink = (
+    <a href="/sign-in" aria-label="Sign in" className="p-1 rounded flex items-center">
+      <User className="size-5" />
+    </a>
+  );
 
   const menuItems = [{ name: "All jewelry", href: "/products" }, { name: "Collections", href: "/collections" },
     ...collections.flatMap(entry => [
@@ -70,28 +88,17 @@ export default function FixedHeader() {
 
   return (
     <>
-      <div className="fixed top-0 left-0 w-full z-50">
+      <div ref={headerRef} className="fixed top-0 left-0 w-full z-50" data-home={isHome || undefined}>
         <div className="relative z-50 bg-brand">
-          <HeaderBar />
+          <HeaderBar isHome={isHome} />
         </div>
 
-        {/* Header container */}
-        <header className="relative py-(--storefront-nav-padding-block) overflow-hidden">
-          {/* Background: slides down on scroll (home only), always visible on other pages */}
+        <header
+          className={`${styles.header} relative py-(--storefront-nav-padding-block)`}
+          data-over-hero={isOverHero || undefined}
+        >
           <div
-            aria-hidden
-            className={`absolute inset-x-0 top-0 h-full pointer-events-none ${isHome
-              ? "transition-transform duration-[600ms] ease-[cubic-bezier(.2,.9,.2,1)]"
-              : ""
-              } ${showBg ? "translate-y-0" : "-translate-y-full"}`}
-            style={{ willChange: isHome ? "transform" : "auto" }}
-          >
-            <div className="w-full h-full bg-background" />
-          </div>
-
-          {/* Header content */}
-          <div
-            className={`relative flex items-center justify-between h-(--storefront-nav-height) px-gutter ${iconColor}`}
+            className="relative flex items-center justify-between h-(--storefront-nav-height) px-gutter"
             role="navigation"
             aria-label="Main"
           >
@@ -102,18 +109,18 @@ export default function FixedHeader() {
                 aria-label="Open menu"
                 className="flex gap-2 items-center justify-center rounded hover:opacity-90 transition"
               >
-                <AlignJustify className={`w-5 h-5 ${iconColor}`} />
-                <span className={`hidden md:inline ${iconColor}`}>Menu</span>
+                <AlignJustify className="size-5" />
+                <span className="hidden md:inline">Menu</span>
               </button>
             </div>
 
             {/* Center: Logo */}
-            <div className="w-[120px] md:w-[140px] absolute left-1/2 transform -translate-x-1/2">
+            <div className={`${styles.logo} w-[120px] md:w-[140px] absolute left-1/2 -translate-x-1/2`}>
               <a href="/" className="inline-block">
                 <Image
                   src={logo}
                   height={100}
-                  className="w-[90%] md:w-[100%] mt-3"
+                  className="w-[90%] md:w-full mt-3"
                   alt="Zellm"
                 />
               </a>
@@ -123,25 +130,21 @@ export default function FixedHeader() {
             <div className="flex items-center md:gap-2 gap-1">
               <Show when="signed-in">
                 <div className="flex items-center gap-2">
-                  <span className="text-caption text-foreground">
+                  <span className="text-caption">
                     Hi, {user?.firstName || "User"}!
                   </span>
                   <UserButton appearance={{ elements: { avatarBox: "w-7 h-7" } }} />
                 </div>
               </Show>
 
-              <Show when="signed-out">
-                <a href="/sign-in" className="p-1 rounded flex items-center">
-                  <User className={`w-5 h-5 ${iconColor}`} />
-                </a>
-              </Show>
+              {isHome && !isAccountLoaded ? signInLink : <Show when="signed-out">{signInLink}</Show>}
 
               <button
                 onClick={handleCartClick}
                 className="relative p-1 rounded"
                 aria-label="Open cart"
               >
-                <ShoppingBag className={`w-5 h-5 ${iconColor}`} />
+                <ShoppingBag className="size-5" />
                 {hasMounted && cartCount > 0 && (
                   <span className="absolute -top-1 -right-2 bg-brand text-inverse text-caption font-semibold rounded-full w-5 h-5 flex items-center justify-center">
                     {cartCount}

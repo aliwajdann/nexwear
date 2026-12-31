@@ -82,7 +82,7 @@ export default function Footer() {
                   onClick={() => toggleMenu(group.title)}
                   aria-expanded={isOpen}
                   aria-controls={menuId}
-                  className="flex w-full cursor-pointer items-center justify-between py-5 text-left text-[15px] font-normal text-foreground"
+                  className="flex w-full cursor-pointer items-center justify-between py-5 text-left text-small font-sans font-medium text-foreground"
                 >
                   {group.title}
 

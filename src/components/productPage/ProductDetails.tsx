@@ -114,10 +114,11 @@ export default function ProductDetails({ productdetails }: ProductDetailsProps) 
 
       {/* Drawer */}
       <div
+        inert={!isOpen}
         className={`fixed z-50 bg-surface rounded-t-xl md:rounded-none shadow-xl
                     w-full md:w-[400px] h-[60vh] md:h-full
                     bottom-0 md:top-0 md:right-0 flex flex-col
-                    transform transition-transform duration-500
+                    storefront-drawer duration-500
                     ${isOpen
             ? "translate-x-0 translate-y-0"
             : "translate-x-full md:translate-x-full translate-y-full md:translate-y-0"

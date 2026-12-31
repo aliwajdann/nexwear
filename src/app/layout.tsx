@@ -7,22 +7,33 @@ import { LoadingOverlayProvider } from "@/components/LoadingOverlay";
 import Footer from "./Footer";
 import ConditionalHeader from "./ConditionalHeader";
 import StorefrontScroll from "@/components/StorefrontScroll";
-import { DM_Sans, Ruda } from 'next/font/google';
+import { Cormorant_Garamond, DM_Sans, Jost, Ruda } from "next/font/google";
 
+const jost = Jost({
+  subsets: ["latin"],
+  variable: "--font-jost",
+});
+
+const cormorant = Cormorant_Garamond({
+  subsets: ["latin"],
+  style: ["normal", "italic"],
+  variable: "--font-cormorant",
+});
+
+// Keep the dashboard's existing typefaces out of the storefront preload list.
 const dmSans = DM_Sans({
-  subsets: ['latin'],
-  variable: '--font-dm-sans',
-  display: 'swap',
+  subsets: ["latin"],
+  variable: "--font-dm-sans",
+  preload: false,
 });
 
 const ruda = Ruda({
-  subsets: ['latin'],
-  variable: '--font-ruda',
-  display: 'swap',
+  subsets: ["latin"],
+  variable: "--font-ruda",
+  preload: false,
 });
 
-
-
+const fonts = [jost, cormorant, dmSans, ruda].map(font => font.variable).join(" ");
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.zellm.shop/"),
@@ -74,7 +85,7 @@ export default function RootLayout({
 }) {
   return (
     <ClerkProvider>
-      <html lang="en" data-scroll-behavior="smooth" className={`${dmSans.variable} ${ruda.variable}`}>
+      <html lang="en" data-scroll-behavior="smooth" className={fonts}>
         <head>
           <meta
             name="google-site-verification"

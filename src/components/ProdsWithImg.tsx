@@ -31,7 +31,7 @@ export default function ProdsWithImg({
           className={`flex items-start justify-center flex-col mb-heading ${tagline ? 'gap-0' : 'gap-3'
             }`}
         >
-          <h2 className="capitalize">{title}</h2>
+          <h2 className="text-h3 capitalize">{title}</h2>
           {tagline && <p className="text-body mb-6">{tagline}</p>}
           <a href={buttonlink} className="text-small text-foreground underline font-medium">
             {linktext}

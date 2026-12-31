@@ -22,7 +22,7 @@ function ImageAndProducts({ title, tagline, linktext, image, buttonlink, product
           className={`flex items-center justify-center flex-col mb-heading ${tagline ? 'gap-0' : 'gap-3'
             }`}
         >
-          <h2 className="text-center capitalize">{title}</h2>
+          <h2 className="text-h3 text-center capitalize">{title}</h2>
 
           {tagline && <p className="text-center text-small mb-4">{tagline}</p>}
 

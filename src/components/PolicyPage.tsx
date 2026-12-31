@@ -1,11 +1,3 @@
-// components/PolicyPage.tsx
-// One layout for every policy page. Headings and body text inherit the
-// global.css type scale, so nothing here sets font sizes on h1/h2/p.
-//
-// Assumed Tailwind v4 theme names from global.css: bg-background,
-// text-brand, border-champagne. If yours are named differently,
-// change them in this file only.
-
 export type PolicyBlock =
     | string
     | { list: string[] }
@@ -98,7 +90,7 @@ export default function PolicyPage({
         <main className="bg-background">
             <div className="mx-auto w-full max-w-6xl px-5 pb-16 md:px-8 md:pb-24">
                 <header className="max-w-3xl border-b border-black/10 pb-8 md:pb-10">
-                    <h1 className="text-3xl! md:text-4xl!">{title}</h1>
+                    <h1 className="text-h3">{title}</h1>
                     <p className="mt-4 text-black/75">{intro}</p>
                     <p className="mt-4 text-sm text-black/50">Last updated {updated}</p>
                 </header>
@@ -127,7 +119,7 @@ export default function PolicyPage({
                     <article className="min-w-0 max-w-3xl space-y-10">
                         {sections.map((s) => (
                             <section key={s.id} id={s.id} className="scroll-mt-28 space-y-4">
-                                <h2 className="text-xl! md:text-2xl!">{s.heading}</h2>
+                                <h2 className="text-h4">{s.heading}</h2>
                                 {s.blocks.map((block, i) => (
                                     <Block key={i} block={block} />
                                 ))}

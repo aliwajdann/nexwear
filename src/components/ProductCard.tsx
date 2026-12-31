@@ -128,7 +128,7 @@ const ProductCard = ({ product, edgeToEdge = false }: ProductCardProps) => {
           <p data-product-card="tag" className={`text-caption font-medium ${tag.className}`}>{tag.label}</p>
         )}
 
-        <p data-product-card="title" className="text-small md:text-body text-foreground line-clamp-2">{product.title}</p>
+        <p data-product-card="title" className="product-title text-foreground line-clamp-2">{product.title}</p>
 
         <div data-product-card="prices" className="flex items-center gap-2 pt-1 text-small">
           <span className="font-medium text-foreground">

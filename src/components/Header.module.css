@@ -20,10 +20,6 @@
   transform: translateY(0);
 }
 
-.header[data-at-home-top] {
-  color: var(--color-brand);
-}
-
 [data-home] > .header[data-at-home-top]::before {
   transform: translateY(-100%);
 }
@@ -38,25 +34,7 @@
   }
 }
 
-.announcement {
-  background: #cc0d14;
-  color: white;
-}
-
-.announcement[data-home] {
-  background: var(--color-brand);
-  color: var(--color-inverse);
-}
-
-.announcement[data-home] .announcementArrow:hover {
-  background: color-mix(in srgb, var(--color-inverse) 10%, transparent);
-}
-
 @media (prefers-reduced-motion: no-preference) {
-  [data-home] > .header {
-    transition: color var(--header-transition-duration) ease-in-out;
-  }
-
   [data-home] > .header::before {
     transition: transform var(--header-transition-duration) ease-in-out;
   }

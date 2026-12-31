@@ -97,8 +97,9 @@ export default function CartDrawer() {
       <RemoveScroll enabled={isOn} forwardProps noRelative allowPinchZoom>
         <aside
           className={`fixed top-0 right-0 h-dvh w-[88%] sm:w-full max-w-md bg-surface shadow-xl z-50 flex flex-col
-          transform transition-transform duration-500
+          storefront-drawer duration-500
           ${isOn ? "translate-x-0" : "translate-x-full"}`}
+          inert={!isOn}
           role="dialog"
           aria-label="Cart drawer"
         >
@@ -106,7 +107,7 @@ export default function CartDrawer() {
           <div className="px-5 py-4 border-b border-border flex justify-between items-center">
             <h2 className="text-h6">
               Your bag{" "}
-              <span className="text-caption font-normal text-muted">
+              <span className="font-sans text-caption font-normal text-muted">
                 ({mounted ? items.length : 0})
               </span>
             </h2>
@@ -162,7 +163,7 @@ export default function CartDrawer() {
 
                       <div className="flex-1 min-w-0">
                         <div className="flex items-start justify-between gap-2">
-                          <h3 className="text-small truncate">
+                          <h3 className="product-title truncate">
                             {item.title}
                           </h3>
                           <button

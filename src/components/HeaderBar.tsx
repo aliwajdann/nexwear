@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import styles from './Header.module.css';
 
 const messages = [
   'COD DELIVERY PKR 300',
@@ -10,7 +9,7 @@ const messages = [
 const nextMessage = (current: number) => (current + 1) % messages.length;
 const prevMessage = (current: number) => (current - 1 + messages.length) % messages.length;
 
-const HeaderBar = ({ isHome = false }: { isHome?: boolean }) => {
+const HeaderBar = () => {
   const [currentMessage, setCurrentMessage] = useState(0);
 
   // Auto slide every 3 seconds
@@ -20,46 +19,39 @@ const HeaderBar = ({ isHome = false }: { isHome?: boolean }) => {
   }, []);
 
   return (
-    <div className={`${styles.announcement} overflow-hidden`} data-home={isHome || undefined}>
-      <div className="flex items-center h-(--storefront-announcement-height) px-2 sm:px-4 justify-center gap-4">
+    <div className="relative z-50 flex h-(--storefront-announcement-height) items-center justify-center gap-2 bg-brand px-2 text-inverse sm:gap-4 sm:px-4">
+      <button
+        onClick={() => setCurrentMessage(prevMessage)}
+        className="shrink-0 rounded p-1 transition-colors duration-200 hover:bg-inverse/10"
+        aria-label="Previous message"
+      >
+        <ChevronLeft size={12} className="sm:w-4 sm:h-4" />
+      </button>
 
-        {/* Left Arrow */}
-        <button
-          onClick={() => setCurrentMessage(prevMessage)}
-          className={`${styles.announcementArrow} hover:bg-gray-800 p-1 rounded transition-colors duration-200 shrink-0`}
-          aria-label="Previous message"
+      <div className="min-w-0 flex-1 overflow-hidden max-w-xs sm:max-w-md">
+        <div
+          className="flex transition-transform duration-500 ease-in-out motion-reduce:transition-none"
+          style={{ transform: `translateX(-${currentMessage * 100}%)` }}
         >
-          <ChevronLeft size={12} className="sm:w-4 sm:h-4" />
-        </button>
-
-        {/* Message Container */}
-        <div className="relative h-4 overflow-hidden flex-1 max-w-xs sm:max-w-md">
-          <div
-            className="flex transition-transform duration-500 ease-in-out motion-reduce:transition-none"
-            style={{ transform: `translateX(-${currentMessage * 100}%)` }}
-          >
-            {messages.map((message, index) => (
-              <div
-                key={index}
-                aria-hidden={currentMessage !== index}
-                className="shrink-0 w-full flex items-center justify-center text-[10px] font-medium tracking-wide uppercase whitespace-nowrap"
-              >
-                {message}
-              </div>
-            ))}
-          </div>
+          {messages.map((message, index) => (
+            <div
+              key={index}
+              aria-hidden={currentMessage !== index}
+              className="w-full shrink-0 text-center text-[10px] leading-4 tracking-wide whitespace-nowrap sm:text-[11px]"
+            >
+              {message}
+            </div>
+          ))}
         </div>
-
-        {/* Right Arrow */}
-        <button
-          onClick={() => setCurrentMessage(nextMessage)}
-          className={`${styles.announcementArrow} hover:bg-gray-800 p-1 rounded transition-colors duration-200 shrink-0`}
-          aria-label="Next message"
-        >
-          <ChevronRight size={12} className="sm:w-4 sm:h-4" />
-        </button>
-
       </div>
+
+      <button
+        onClick={() => setCurrentMessage(nextMessage)}
+        className="shrink-0 rounded p-1 transition-colors duration-200 hover:bg-inverse/10"
+        aria-label="Next message"
+      >
+        <ChevronRight size={12} className="sm:w-4 sm:h-4" />
+      </button>
     </div>
   );
 };

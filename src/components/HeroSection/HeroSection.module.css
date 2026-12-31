@@ -55,16 +55,13 @@
 
 .title {
   margin: 0;
-  font-family: var(--font-heading);
-  font-size: clamp(1.35rem, 5.4cqi, 6.75rem);
-  font-weight: 600;
+  font-size: clamp(1.35rem, 5cqi, 4.5rem);
   letter-spacing: 0.025em;
   line-height: 0.98;
 }
 
 .title em {
   font-size: 0.72em;
-  font-weight: 400;
   letter-spacing: 0;
 }
 
@@ -84,7 +81,6 @@
 .collectionLink {
   margin-block-start: clamp(0.95rem, 2vw, 1.9rem);
   padding: 0.42rem 0.15rem;
-  font-family: var(--font-sans);
   font-size: 0.6875rem;
   font-weight: 500;
   letter-spacing: 0.16em;

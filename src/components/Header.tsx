@@ -78,10 +78,12 @@ export default function FixedHeader() {
 
   return (
     <>
-      <div className="fixed top-0 left-0 w-full z-50" data-home={isHome || undefined}>
-        <div className="relative z-50 bg-brand">
-          <HeaderBar isHome={isHome} />
-        </div>
+      <div
+        className="fixed inset-x-0 top-0 z-50 font-medium"
+        data-home={isHome || undefined}
+        data-admin={pathname === "/admin" || pathname.startsWith("/admin/") || undefined}
+      >
+        <HeaderBar />
 
         <header
           className={`${styles.header} relative py-(--storefront-nav-padding-block)`}
@@ -97,6 +99,7 @@ export default function FixedHeader() {
               <button
                 onClick={toggleMenu}
                 aria-label="Open menu"
+                aria-expanded={isMenuOpen}
                 className="flex gap-2 items-center justify-center rounded hover:opacity-90 transition"
               >
                 <AlignJustify className="size-5" />
@@ -148,12 +151,14 @@ export default function FixedHeader() {
 
       {/* Slide menu */}
       <div
-        className={`fixed top-0 left-0 h-full z-[9999] bg-surface transform transition-transform duration-400 ${isMenuOpen ? "translate-x-0" : "-translate-x-full"
-          } w-full md:w-[30%] shadow-lg`}
+        inert={!isMenuOpen}
+        className={`storefront-drawer fixed top-0 left-0 z-[9999] h-full w-full md:w-[30%]
+          bg-surface text-foreground font-medium shadow-lg duration-400
+          ${isMenuOpen ? "translate-x-0" : "-translate-x-full"}`}
       >
         <div className="flex flex-col h-full">
           <div className="flex items-center justify-between px-gutter py-4 border-b border-border">
-            <span className="font-heading text-h6 uppercase tracking-widest">Menu</span>
+            <span className="text-h6 uppercase tracking-widest">Menu</span>
             <button onClick={closeMenu} aria-label="Close menu" className="p-2 rounded-full">
               <X className="w-4 h-4" />
             </button>
@@ -163,7 +168,7 @@ export default function FixedHeader() {
             {/* Admin links (admins only) */}
             {isAdmin && (
               <div className="px-gutter mb-6">
-                <p className="mb-1 text-caption font-semibold uppercase tracking-widest text-brand">
+                <p className="mb-1 text-caption font-semibold uppercase tracking-widest">
                   Admin
                 </p>
                 <ul>

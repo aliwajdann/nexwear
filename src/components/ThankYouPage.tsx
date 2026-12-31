@@ -88,7 +88,7 @@ export default function ThankYouPage({ order }: { order: Order }) {
                                     className="h-16 w-16 shrink-0 rounded-sm border border-border object-cover"
                                 />
                                 <div className="min-w-0 flex-1">
-                                    <p className="line-clamp-2 text-small text-foreground">{item.title}</p>
+                                    <p className="product-title line-clamp-2 text-foreground">{item.title}</p>
                                     {getCartOptionLabels(item).map(option => (
                                         <p key={option.name} className="mt-0.5 text-caption text-muted">{option.name}: {option.value}</p>
                                     ))}

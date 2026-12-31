@@ -31,7 +31,7 @@ export default function CartActivityToast({ productTitle }: { productTitle: stri
   "
 >
   <p className="text-xs text-gray-700 text-center">
-    Someone ordered <strong>{productTitle}</strong> {minutesAgo} minutes ago
+    Someone ordered <strong className="product-title text-small">{productTitle}</strong> {minutesAgo} minutes ago
   </p>
 </div>
   );

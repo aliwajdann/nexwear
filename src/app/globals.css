@@ -16,13 +16,21 @@ html {
 }
 
 /* =================================
-   VELANO — GLOBAL DESIGN SYSTEM
+   ZELLM — GLOBAL DESIGN SYSTEM
 ================================= */
 
 /* FONT FAMILIES (loaded via next/font in layout.tsx) */
-@theme inline {
+@theme {
+  --font-sans: var(--font-jost), system-ui, sans-serif;
+  --font-heading: var(--font-cormorant), Georgia, serif;
+  --heading-weight: 700;
+}
+
+/* Include dashboard dialogs rendered through portals directly under body. */
+body:has(> [data-admin]) {
   --font-sans: var(--font-dm-sans), system-ui, sans-serif;
   --font-heading: var(--font-ruda), system-ui, sans-serif;
+  --heading-weight: 600;
 }
 
 :root {
@@ -191,7 +199,6 @@ html {
 }
 
 :is(.product-slider, .product-grid) :is([data-product-card="title"], [data-product-card="prices"]) {
-  font-size: var(--text-small);
   line-height: var(--product-slider-line-height);
 }
 
@@ -347,6 +354,12 @@ html {
   padding-block-start: calc(var(--storefront-header-height) + var(--spacing-page-top));
 }
 
+/* Clerk sets its own heading font on the storefront sign-in and sign-up forms. */
+.storefront-page .cl-headerTitle {
+  @apply font-heading text-h4;
+  font-weight: var(--heading-weight);
+}
+
 /* Keep the footer above the sticky purchase bar during its exit transition. */
 body:has([data-sticky-add-to-bag]) #site-footer {
   position: relative;
@@ -477,9 +490,10 @@ body:has([data-sticky-add-to-bag]) #site-footer {
   h3,
   h4,
   h5,
-  h6 {
+  h6,
+  .product-title {
     @apply font-heading;
-    font-weight: 600;
+    font-weight: var(--heading-weight);
   }
 
   button {
@@ -490,6 +504,20 @@ body:has([data-sticky-add-to-bag]) #site-footer {
 
 
 @layer components {
+  /* A translated drawer can still paint its shadow and a fractional edge.
+     Transition visibility so the drawer stops painting after its exit slide. */
+  .storefront-drawer {
+    @apply transition-[translate,visibility];
+  }
+
+  .storefront-drawer[inert] {
+    visibility: hidden;
+  }
+
+  .product-title {
+    @apply text-base leading-5;
+  }
+
   .admin-card {
     @apply rounded-2xl border border-champagne/30 bg-white shadow-sm;
   }

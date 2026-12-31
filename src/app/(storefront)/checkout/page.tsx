@@ -127,7 +127,7 @@ export default function CheckoutPage() {
       <div className="mx-auto grid max-w-7xl grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-8">
         {/* Left: delivery details */}
         <section className="rounded-sm border border-border bg-surface p-4 sm:p-6 lg:col-span-8">
-          <h1 className="text-h5">Checkout</h1>
+          <h1 className="text-h3">Checkout</h1>
           <p className="mt-1 text-small text-muted">
             Enter your delivery details. Fields marked * are required.
           </p>
@@ -280,7 +280,7 @@ export default function CheckoutPage() {
                           className="h-16 w-16 shrink-0 rounded-sm border border-border object-cover"
                         />
                         <div className="min-w-0 flex-1">
-                          <p className="line-clamp-2 text-small text-foreground">
+                          <p className="product-title line-clamp-2 text-foreground">
                             {it.title}
                           </p>
                           {options.length > 0 && (

@@ -50,7 +50,7 @@ export default function StickyATB({ product }: { product: CartItem }) {
           />
         )}
         <div className="truncate">
-          <p className="text-small md:block hidden font-medium truncate">{title}</p>
+          <p className="product-title md:block hidden truncate">{title}</p>
           <p className="text-caption text-muted">
             {selectedOptions?.map(option => option.value).join(' / ')} {selectedOptions?.length ? '/' : ''} Qty: {quantity}
           </p>

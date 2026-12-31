@@ -4,13 +4,38 @@
   color: var(--color-foreground);
 }
 
-.header[data-over-hero] {
+[data-home] > .header {
+  --header-transition-duration: 400ms;
+  isolation: isolate;
   background-color: transparent;
-  color: #fff3e3;
 }
 
-.header[data-over-hero] .logo img {
-  filter: brightness(0) invert(1);
+[data-home] > .header::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-color: var(--color-background);
+  transform: translateY(0);
+}
+
+.header[data-at-home-top] {
+  color: var(--color-brand);
+}
+
+[data-home] > .header[data-at-home-top]::before {
+  transform: translateY(-100%);
+}
+
+@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+  [data-home] .header > .navigation {
+    transition: translate var(--header-transition-duration) ease-in-out;
+  }
+
+  .header[data-at-home-top] > .navigation {
+    translate: 0 0.375rem;
+  }
 }
 
 .announcement {
@@ -19,20 +44,20 @@
 }
 
 .announcement[data-home] {
-  background: #250506;
-  color: #fff3e3;
+  background: var(--color-brand);
+  color: var(--color-inverse);
 }
 
 .announcement[data-home] .announcementArrow:hover {
-  background: rgb(255 243 227 / 0.1);
+  background: color-mix(in srgb, var(--color-inverse) 10%, transparent);
 }
 
 @media (prefers-reduced-motion: no-preference) {
   [data-home] > .header {
-    transition: background-color 360ms ease, color 360ms ease;
+    transition: color var(--header-transition-duration) ease-in-out;
   }
 
-  [data-home] > .header .logo img {
-    transition: filter 360ms ease;
+  [data-home] > .header::before {
+    transition: transform var(--header-transition-duration) ease-in-out;
   }
 }

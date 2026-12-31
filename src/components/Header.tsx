@@ -1,7 +1,7 @@
 "use client";
 
 import { ShoppingBag, User, AlignJustify, X } from "lucide-react";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { selectCartCount } from "@/redux/cartSelectors";
 import { useSelector, useDispatch } from "react-redux";
@@ -20,10 +20,9 @@ import styles from "./Header.module.css";
 const CartDrawer = dynamic(() => import("./CartDrawer"), { ssr: false });
 
 export default function FixedHeader() {
-  const [isPastHero, setIsPastHero] = useState(false);
+  const [hasScrolled, setHasScrolled] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [hasMounted, setHasMounted] = useState(false);
-  const headerRef = useRef<HTMLDivElement>(null);
 
   const dispatch = useDispatch();
   const cartCount = useSelector(selectCartCount);
@@ -32,7 +31,7 @@ export default function FixedHeader() {
   const { collections } = useProducts();
 
   const isHome = pathname === "/";
-  const isOverHero = isHome && !isPastHero;
+  const isAtHomeTop = isHome && !hasScrolled;
 
   useEffect(() => setHasMounted(true), []);
 
@@ -41,25 +40,16 @@ export default function FixedHeader() {
   const isAdmin = !!userEmail && adminEmails.includes(userEmail);
 
   useEffect(() => {
-    const header = headerRef.current;
-    const hero = document.getElementById("home-hero");
-    if (!isHome || !header || !hero) return;
+    if (!isHome) return;
 
-    let observer: IntersectionObserver;
-    const observeHero = () => {
-      observer?.disconnect();
-      observer = new IntersectionObserver(([entry]) => {
-        setIsPastHero(!entry.isIntersecting && entry.boundingClientRect.bottom <= header.offsetHeight);
-      }, { rootMargin: `-${header.offsetHeight}px 0px 0px` });
-      observer.observe(hero);
-    };
-
-    const resizeObserver = new ResizeObserver(observeHero);
-    resizeObserver.observe(header);
+    const syncHeader = () => setHasScrolled(window.scrollY >= 48);
+    window.addEventListener("scroll", syncHeader, { passive: true });
+    window.addEventListener("pageshow", syncHeader);
+    syncHeader();
 
     return () => {
-      resizeObserver.disconnect();
-      observer?.disconnect();
+      window.removeEventListener("scroll", syncHeader);
+      window.removeEventListener("pageshow", syncHeader);
     };
   }, [isHome]);
 
@@ -88,17 +78,17 @@ export default function FixedHeader() {
 
   return (
     <>
-      <div ref={headerRef} className="fixed top-0 left-0 w-full z-50" data-home={isHome || undefined}>
+      <div className="fixed top-0 left-0 w-full z-50" data-home={isHome || undefined}>
         <div className="relative z-50 bg-brand">
           <HeaderBar isHome={isHome} />
         </div>
 
         <header
           className={`${styles.header} relative py-(--storefront-nav-padding-block)`}
-          data-over-hero={isOverHero || undefined}
+          data-at-home-top={isAtHomeTop || undefined}
         >
           <div
-            className="relative flex items-center justify-between h-(--storefront-nav-height) px-gutter"
+            className={`${styles.navigation} relative flex items-center justify-between h-(--storefront-nav-height) px-gutter`}
             role="navigation"
             aria-label="Main"
           >
@@ -115,7 +105,7 @@ export default function FixedHeader() {
             </div>
 
             {/* Center: Logo */}
-            <div className={`${styles.logo} w-[120px] md:w-[140px] absolute left-1/2 -translate-x-1/2`}>
+            <div className="w-[120px] md:w-[140px] absolute left-1/2 -translate-x-1/2">
               <a href="/" className="inline-block">
                 <Image
                   src={logo}

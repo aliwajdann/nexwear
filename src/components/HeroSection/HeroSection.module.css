@@ -1,91 +1,231 @@
-﻿.hero {
-  position: relative;
-  box-sizing: border-box;
-  height: 100vh;
-  height: 100svh;
-  background: #200405;
+.hero {
+  --campaign-silk: #eee9e7;
+  --campaign-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --artwork-top: calc(var(--storefront-announcement-height) + 2rem);
+  --artwork-ratio: 1672 / 941;
+  --side-feather: 4%;
+  --top-feather: 1.25rem;
+
+  display: grid;
+  align-content: start;
+  min-block-size: 100svh;
+  padding-block-start: var(--artwork-top);
+  background: var(--campaign-silk);
 }
 
 .stage {
-  position: absolute;
-  inset: var(--storefront-announcement-height) 0 0;
-  container-type: size;
-  overflow: hidden;
+  position: relative;
   isolation: isolate;
+  overflow: clip;
+  container-type: inline-size;
+  inline-size: min(100%, calc((100svh - var(--artwork-top)) * var(--artwork-ratio)));
+  margin-inline: auto;
+  aspect-ratio: var(--artwork-ratio);
 }
 
-.drift {
-  position: absolute;
-  inset: 0;
+.photograph,
+.image {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
 }
 
-.artwork {
-  --art-ratio: 2;
-  --reflection-clip: url(#signature-z-landscape);
-
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: max(100%, calc(100cqh * var(--art-ratio)));
-  aspect-ratio: var(--art-ratio);
-  translate: -50% -50%;
+.photograph {
+  /* Blend the blank silk at the edges into the surrounding ivory. */
+  mask-image:
+    linear-gradient(to right, transparent, #000 var(--side-feather), #000 calc(100% - var(--side-feather)), transparent),
+    linear-gradient(to bottom, transparent, #000 var(--top-feather), #000 92%, transparent);
+  mask-composite: intersect;
 }
 
 .image {
-  display: block;
-  width: 100%;
-  height: 100%;
+  object-fit: contain;
 }
 
-.reflectionMasks {
+.editorial {
   position: absolute;
+  z-index: 1;
+  inset-block-start: 64.5%;
+  inset-inline: 0;
+  display: grid;
+  justify-items: center;
+  color: var(--color-brand);
+  text-align: center;
 }
 
-.reflection {
+.title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: clamp(1.35rem, 5.4cqi, 6.75rem);
+  font-weight: 600;
+  letter-spacing: 0.025em;
+  line-height: 0.98;
+}
+
+.title em {
+  font-size: 0.72em;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.firstLine,
+.secondLine {
+  display: block;
+}
+
+.firstLine {
+  padding-inline-end: 1.18em;
+}
+
+.secondLine {
+  padding-inline-start: 0.52em;
+}
+
+.collectionLink {
+  margin-block-start: clamp(0.95rem, 2vw, 1.9rem);
+  padding: 0.42rem 0.15rem;
+  font-family: var(--font-sans);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 48%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.4em;
+}
+
+.collectionLink:hover,
+.collectionLink:focus-visible {
+  color: var(--color-brand-hover);
+  text-decoration-color: currentColor;
+}
+
+.collectionLink:focus-visible {
+  outline: 1px solid currentColor;
+  outline-offset: 0.28rem;
+}
+
+.light {
   display: none;
 }
 
-@media (max-aspect-ratio: 1/1) {
-  .artwork {
-    --art-ratio: 992 / 1586;
-    --reflection-clip: url(#signature-z-portrait);
+@media (max-width: 767px), (max-aspect-ratio: 1/1) {
+  .hero {
+    --artwork-top: calc(var(--storefront-announcement-height) + 1.25rem);
+    --artwork-ratio: 941 / 1672;
+    --side-feather: 6%;
+  }
+
+  .editorial {
+    inset-block-start: 68.5%;
+  }
+
+  .title {
+    font-size: clamp(0.95rem, 8cqi, 4.25rem);
+  }
+
+  .firstLine {
+    padding-inline-end: 0.95em;
+  }
+
+  .secondLine {
+    padding-inline-start: 0.34em;
+  }
+
+  .collectionLink {
+    margin-block-start: clamp(0.6rem, 3vw, 1.15rem);
+  }
+}
+
+@media (max-width: 1024px) and (max-aspect-ratio: 1/1) {
+  .hero {
+    --side-feather: 0px;
+  }
+
+  .stage {
+    inline-size: 100%;
+    aspect-ratio: auto;
+    min-block-size: min(calc(100svh - var(--artwork-top)), calc(100vw * 1672 / 941));
+  }
+
+  .photograph {
+    position: absolute;
+    inset: 0;
+  }
+
+  .image {
+    object-fit: cover;
+    object-position: center top;
+  }
+
+  .editorial {
+    position: relative;
+    inset-block-start: auto;
+    margin-block-start: calc(106cqi + 0.5rem);
+    padding-block-end: 0.75rem;
+  }
+}
+
+@media (max-width: 1024px) and (max-aspect-ratio: 1/1) and (max-height: 650px) {
+  .editorial {
+    margin-block-start: calc(105cqi + 0.25rem);
+  }
+
+  .title {
+    font-size: clamp(0.95rem, min(8cqi, 5svh), 4.25rem);
+  }
+
+  .collectionLink {
+    margin-block-start: 0.45rem;
   }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .artwork {
-    animation: reveal 1.25s ease-out both, dolly 32s ease-in-out infinite alternate;
+  .photograph {
+    animation: photograph-in 1.35s var(--campaign-ease) both;
   }
 
-  .reflection {
+  .firstLine,
+  .secondLine,
+  .collectionLink {
+    animation: type-in 1.05s var(--campaign-ease) both;
+  }
+
+  .firstLine { animation-delay: 0.34s; }
+  .secondLine { animation-delay: 0.54s; }
+  .collectionLink { animation-delay: 0.76s; }
+  .collectionLink:focus-visible { animation: none; }
+
+  .light {
     display: block;
     position: absolute;
-    inset: 0;
-    clip-path: var(--reflection-clip);
-    mix-blend-mode: screen;
+    inset: -8%;
     pointer-events: none;
   }
 
-  .reflection::before {
+  .light::before {
     content: "";
     position: absolute;
     inset: 0;
-    background: linear-gradient(112deg, transparent 44%, rgb(255 220 169 / 0.13) 50%, transparent 56%);
-    animation: light-pass 24s ease-in-out infinite;
+    background:
+      radial-gradient(ellipse at 41% 36%, rgb(255 247 230 / 0.24), transparent 43%),
+      radial-gradient(ellipse at 71% 62%, rgb(73 38 30 / 0.1), transparent 45%);
+    animation: light-crossing 22s ease-in-out infinite alternate;
   }
 }
 
-@keyframes reveal {
-  from { opacity: 0.72; }
+@keyframes photograph-in {
+  from { opacity: 0.65; }
   to { opacity: 1; }
 }
 
-@keyframes dolly {
-  from { transform: scale(1.022); }
-  to { transform: scale(1.046); }
+@keyframes type-in {
+  from { opacity: 0; transform: translateY(0.42em); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
-@keyframes light-pass {
-  0%, 20% { transform: translateX(-36%); }
-  36%, 100% { transform: translateX(36%); }
+@keyframes light-crossing {
+  from { opacity: 0.18; transform: translate(-12%, -6%); }
+  to { opacity: 0.48; transform: translate(14%, 7%); }
 }

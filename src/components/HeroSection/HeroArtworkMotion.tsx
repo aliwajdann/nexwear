@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { motion, useSpring } from "framer-motion";
 import { useEffect, useRef, type PointerEvent, type ReactNode } from "react";
@@ -31,20 +31,19 @@ export default function HeroArtworkMotion({ children }: { children: ReactNode })
     if (!canFollowPointer.current || event.pointerType !== "mouse") return;
 
     const { left, top, width, height } = event.currentTarget.getBoundingClientRect();
-    x.set((0.5 - (event.clientX - left) / width) * Math.min(12, width * 0.016));
-    y.set((0.5 - (event.clientY - top) / height) * Math.min(8, height * 0.016));
+    x.set(((event.clientX - left) / width - 0.5) * width * 0.065);
+    y.set(((event.clientY - top) / height - 0.5) * height * 0.035);
   }
 
-  function centerArtwork() {
+  function centerLight() {
     x.set(0);
     y.set(0);
   }
 
   return (
-    <div className={styles.stage} onPointerMove={followPointer} onPointerLeave={centerArtwork}>
-      <motion.div className={styles.drift} style={{ x, y }}>
-        {children}
-      </motion.div>
+    <div className={styles.stage} onPointerMove={followPointer} onPointerLeave={centerLight}>
+      {children}
+      <motion.div className={styles.light} style={{ x, y }} aria-hidden="true" />
     </div>
   );
 }

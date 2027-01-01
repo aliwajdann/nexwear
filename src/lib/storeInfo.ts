@@ -6,7 +6,7 @@ export const STORE = {
     email: "zellm.shop.official@gmail.com",
     phone: "0301-5854413",
     whatsapp: "0301-5854413",
-    address: "Chakwal, Punjab, Pakistan",
+    address: "Rawalpindi, Punjab, Pakistan",
     supportHours: "9 AM to 10 PM PKT",
 };
 

@@ -30,11 +30,17 @@ export default function Footer() {
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const isMobile = useSyncExternalStore(subscribeToFooterViewport, isMobileFooter, () => false);
 
+  const shopLinks = [
+    ["All jewelry", "/products"],
+    ["Collections", "/collections"],
+  ];
+  const browseLinks = collections.flatMap(entry =>
+    entry.subCollections.map(sub => [sub.name, collectionUrl(entry.slug, sub.slug)]),
+  );
   const shop = {
     title: "Shop",
     links: [
-      ["All jewelry", "/products"],
-      ["Collections", "/collections"],
+      ...shopLinks,
       ...collections.flatMap(entry => [
         [entry.title, collectionUrl(entry.slug)],
         ...entry.subCollections.map(sub => [sub.name, collectionUrl(entry.slug, sub.slug)]),
@@ -52,7 +58,10 @@ export default function Footer() {
     { title: "Help", links: [...help, about] },
     { title: "Policies", links: [...shipping, ...legal] },
   ] : [
-    shop,
+    {
+      title: "Shop",
+      links: [...shopLinks, ...collections.map(entry => [entry.title, collectionUrl(entry.slug)])],
+    },
     { title: "Customer care", links: [...help, ...shipping, ["Order tracking", "/policies/shipping-policy#tracking"]] },
     { title: "Information", links: [about, ...legal] },
   ];
@@ -66,6 +75,8 @@ export default function Footer() {
       {groups.map((group) => {
         const isOpen = openMenu === group.title;
         const menuId = `footer-${group.title.toLowerCase().replaceAll(" ", "-")}`;
+        const hasBrowseColumn = !isAdmin && group.title === "Shop" && browseLinks.length > 0;
+        const columns = hasBrowseColumn ? [group, { title: "Browse by type", links: browseLinks }] : [group];
 
         return (
           <div
@@ -90,34 +101,36 @@ export default function Footer() {
               </button>
             </h2>
 
-            {/* Desktop heading */}
-            <h2 className="hidden text-h6 sm:block">
-              {group.title}
-            </h2>
+            {isAdmin && <h2 className="hidden text-h6 sm:block">{group.title}</h2>}
 
             {/* Menu links */}
             <div
               id={menuId}
-              className="accordion-panel accordion-panel--footer"
+              className={isAdmin ? "accordion-panel accordion-panel--footer" : styles.panel}
               data-open={isOpen ? "" : undefined}
               inert={isMobile && !isOpen}
             >
-              <div className="accordion-panel-inner">
-                <ul className={isAdmin ? "space-y-3 pb-5 sm:mt-3 sm:space-y-2 sm:pb-0" : styles.links}>
-                  {group.links.map(([name, url]) => (
-                    <li key={url}>
-                      <Link
-                        href={url}
-                        onClick={() => setOpenMenu(null)}
-                        className={isAdmin
-                          ? "text-small text-muted transition-colors duration-200 hover:text-foreground"
-                          : styles.link}
-                      >
-                        {name}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
+              <div className={hasBrowseColumn ? `accordion-panel-inner ${styles.shopColumns}` : "accordion-panel-inner"}>
+                {columns.map(({ title, links }) => (
+                  <div key={title}>
+                    {!isAdmin && <h2 className="hidden sm:block">{title}</h2>}
+                    <ul className={isAdmin ? "space-y-3 pb-5 sm:mt-3 sm:space-y-2 sm:pb-0" : styles.links}>
+                      {links.map(([name, url]) => (
+                        <li key={url}>
+                          <Link
+                            href={url}
+                            onClick={() => setOpenMenu(null)}
+                            className={isAdmin
+                              ? "text-small text-muted transition-colors duration-200 hover:text-foreground"
+                              : styles.link}
+                          >
+                            {name}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
               </div>
             </div>
           </div>

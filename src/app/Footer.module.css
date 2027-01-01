@@ -42,6 +42,20 @@
   min-width: 0;
 }
 
+/* Keep links fully painted while the grid reveals or clips them. */
+.panel {
+  display: grid;
+  grid-template-rows: 0fr;
+}
+
+.panel[data-open] {
+  grid-template-rows: 1fr;
+}
+
+.shopColumns > :first-child .links {
+  padding-bottom: 0;
+}
+
 .group h2,
 .toggle {
   font: 400 clamp(1.25rem, 1.75vw, 2.5rem) / 1.15 var(--font-heading);
@@ -181,6 +195,16 @@
     border: none;
   }
 
+  .panel {
+    grid-template-rows: 1fr;
+  }
+
+  .shopColumns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+
   .links {
     padding: 0;
     margin-top: 0.9rem;
@@ -205,10 +229,6 @@
     grid-area: auto;
   }
 
-  .group:first-child .links {
-    columns: 2;
-    column-gap: 0.5rem;
-  }
 }
 
 @media (40rem <= width < 48rem) {
@@ -249,5 +269,11 @@
   .top svg,
   .contact a {
     transition: translate 220ms var(--accordion-easing);
+  }
+}
+
+@media (width < 40rem) and (prefers-reduced-motion: no-preference) {
+  .panel {
+    transition: grid-template-rows var(--accordion-height-duration) var(--accordion-easing);
   }
 }

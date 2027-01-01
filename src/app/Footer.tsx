@@ -2,7 +2,10 @@
 
 import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
-import { ChevronDown } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { ArrowUp, Banknote, ChevronDown, Mail, Phone } from "lucide-react";
+import { FaWhatsapp } from "react-icons/fa6";
+import styles from "./Footer.module.css";
 import useProducts from "@/hooks/useProducts";
 import { collectionUrl } from "@/lib/collections";
 import { STORE } from "@/lib/storeInfo";
@@ -21,120 +24,158 @@ function isMobileFooter() {
 }
 
 export default function Footer() {
+  const pathname = usePathname();
+  const isAdmin = pathname === "/admin" || pathname.startsWith("/admin/");
   const { collections } = useProducts();
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const isMobile = useSyncExternalStore(subscribeToFooterViewport, isMobileFooter, () => false);
 
-  const groups = [
-    {
-      title: "Shop",
-      links: [
-        ["All jewelry", "/products"],
-        ["Collections", "/collections"],
-        ...collections.flatMap(entry => [
-          [entry.title, collectionUrl(entry.slug)],
-          ...entry.subCollections.map(sub => [sub.name, collectionUrl(entry.slug, sub.slug)]),
-        ]),
-      ],
-    },
-    {
-      title: "Help",
-      links: [
-        ["Contact", "/contact"],
-        ["FAQs", "/help-faqs"],
-        ["About", "/about"],
-      ],
-    },
-    {
-      title: "Policies",
-      links: [
-        ["Shipping", "/policies/shipping-policy"],
-        ["Returns", "/policies/return-policy"],
-        ["Privacy", "/policies/privacy-policy"],
-        ["Terms", "/policies/terms-and-conditions"],
-      ],
-    },
+  const shop = {
+    title: "Shop",
+    links: [
+      ["All jewelry", "/products"],
+      ["Collections", "/collections"],
+      ...collections.flatMap(entry => [
+        [entry.title, collectionUrl(entry.slug)],
+        ...entry.subCollections.map(sub => [sub.name, collectionUrl(entry.slug, sub.slug)]),
+      ]),
+    ],
+  };
+  const help = [["Contact", "/contact"], ["FAQs", "/help-faqs"]];
+  const shipping = [["Shipping", "/policies/shipping-policy"], ["Returns", "/policies/return-policy"]];
+  const legal = [["Privacy", "/policies/privacy-policy"], ["Terms", "/policies/terms-and-conditions"]];
+  const about = ["About", "/about"];
+
+  // The shared root layout also renders this footer on dashboard routes.
+  const groups = isAdmin ? [
+    shop,
+    { title: "Help", links: [...help, about] },
+    { title: "Policies", links: [...shipping, ...legal] },
+  ] : [
+    shop,
+    { title: "Customer care", links: [...help, ...shipping, ["Order tracking", "/policies/shipping-policy#tracking"]] },
+    { title: "Information", links: [about, ...legal] },
   ];
 
   const toggleMenu = (title: string) => {
     setOpenMenu((prev) => (prev === title ? null : title));
   };
 
-  return (
-    <footer id="site-footer" className="mt-section border-t border-border bg-white px-gutter py-8 sm:py-10">
-      <nav
-        aria-label="Footer"
-        className="grid grid-cols-1 sm:grid-cols-3 sm:gap-8"
-      >
-        {groups.map((group) => {
-          const isOpen = openMenu === group.title;
-          const menuId = `footer-${group.title.toLowerCase()}`;
+  const navigation = (
+    <nav aria-label="Footer" className={isAdmin ? "grid grid-cols-1 sm:grid-cols-3 sm:gap-8" : styles.navigation}>
+      {groups.map((group) => {
+        const isOpen = openMenu === group.title;
+        const menuId = `footer-${group.title.toLowerCase().replaceAll(" ", "-")}`;
 
-          return (
-            <div
-              key={group.title}
-              className="border-b border-border sm:border-none"
-            >
-              {/* Mobile accordion heading */}
-              <h2 className="sm:hidden">
-                <button
-                  type="button"
-                  onClick={() => toggleMenu(group.title)}
-                  aria-expanded={isOpen}
-                  aria-controls={menuId}
-                  className="flex w-full cursor-pointer items-center justify-between py-5 text-left text-small font-sans font-medium text-foreground"
-                >
-                  {group.title}
-
-                  <ChevronDown
-                    size={16}
-                    strokeWidth={1.4}
-                    aria-hidden="true"
-                    className="accordion-icon"
-                  />
-                </button>
-              </h2>
-
-              {/* Desktop heading */}
-              <h2 className="hidden text-h6 sm:block">
-                {group.title}
-              </h2>
-
-              {/* Menu links */}
-              <div
-                id={menuId}
-                className="accordion-panel accordion-panel--footer"
-                data-open={isOpen ? "" : undefined}
-                inert={isMobile && !isOpen}
+        return (
+          <div
+            key={group.title}
+            className={isAdmin ? "border-b border-border sm:border-none" : styles.group}
+          >
+            {/* Mobile accordion heading */}
+            <h2 className="sm:hidden">
+              <button
+                type="button"
+                onClick={() => toggleMenu(group.title)}
+                aria-expanded={isOpen}
+                aria-controls={menuId}
+                className={isAdmin
+                  ? "flex w-full cursor-pointer items-center justify-between py-5 text-left text-small font-sans font-medium text-foreground"
+                  : styles.toggle}
               >
-                <div className="accordion-panel-inner">
-                  <ul className="space-y-3 pb-5 sm:mt-3 sm:space-y-2 sm:pb-0">
-                    {group.links.map(([name, url]) => (
-                      <li key={url}>
-                        <Link
-                          href={url}
-                          onClick={() => setOpenMenu(null)}
-                          className="text-small text-muted transition-colors duration-200 hover:text-foreground"
-                        >
-                          {name}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+                {group.title}
+
+                {isAdmin ? <ChevronDown size={16} strokeWidth={1.4} aria-hidden className="accordion-icon" />
+                  : <span className={styles.plus} aria-hidden="true" />}
+              </button>
+            </h2>
+
+            {/* Desktop heading */}
+            <h2 className="hidden text-h6 sm:block">
+              {group.title}
+            </h2>
+
+            {/* Menu links */}
+            <div
+              id={menuId}
+              className="accordion-panel accordion-panel--footer"
+              data-open={isOpen ? "" : undefined}
+              inert={isMobile && !isOpen}
+            >
+              <div className="accordion-panel-inner">
+                <ul className={isAdmin ? "space-y-3 pb-5 sm:mt-3 sm:space-y-2 sm:pb-0" : styles.links}>
+                  {group.links.map(([name, url]) => (
+                    <li key={url}>
+                      <Link
+                        href={url}
+                        onClick={() => setOpenMenu(null)}
+                        className={isAdmin
+                          ? "text-small text-muted transition-colors duration-200 hover:text-foreground"
+                          : styles.link}
+                      >
+                        {name}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
               </div>
             </div>
-          );
-        })}
-      </nav>
+          </div>
+        );
+      })}
+    </nav>
+  );
 
-      {/* Footer bottom */}
-      <div className="mt-12 sm:mt-10">
-        <p className="text-small">Cash on delivery</p>
+  const copyright = <>© {new Date().getFullYear()} {STORE.name}. {STORE.address}.</>;
+  if (isAdmin) {
+    return (
+      <footer id="site-footer" className="mt-section border-t border-border bg-white px-gutter py-8 sm:py-10">
+        {navigation}
+        <div className="mt-12 sm:mt-10">
+          <p className="text-small">Cash on delivery</p>
+          <p className="mt-4 text-caption leading-relaxed text-muted">{copyright}</p>
+        </div>
+      </footer>
+    );
+  }
 
-        <p className="mt-4 text-caption leading-relaxed text-muted">
-          © {new Date().getFullYear()} {STORE.name}. {STORE.address}.
-        </p>
+  function backToTop() {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: 0, behavior: reduced ? "instant" : "smooth" });
+    document.querySelector<HTMLElement>('header [role="navigation"] button')?.focus({ preventScroll: true });
+  }
+
+  return (
+    <footer id="site-footer" className={styles.footer}>
+      <div className={styles.columns}>
+        <div className={styles.brand}>
+          <Link href="/" aria-label="Zellm home">ZELLM</Link>
+          <p>Everyday jewellery, with a little more character.</p>
+          <div className={styles.contact}>
+            <a href="https://wa.me/923015854413" aria-label="WhatsApp Zellm"><FaWhatsapp size={22} /></a>
+            <a href={`mailto:${STORE.email}`} aria-label="Email Zellm"><Mail size={21} strokeWidth={1.5} /></a>
+            <a href="tel:+923015854413" aria-label="Call Zellm"><Phone size={19} strokeWidth={1.5} /></a>
+          </div>
+        </div>
+        {navigation}
+      </div>
+
+      <div className={styles.stamp} aria-hidden="true">
+        <svg viewBox="0 0 300 87" preserveAspectRatio="none">
+          <text x="0" y="87" textLength="300" lengthAdjust="spacingAndGlyphs">ZELLM</text>
+        </svg>
+        <span>Made for you.</span>
+      </div>
+
+      <div className={styles.bar}>
+        <p>{copyright}</p>
+        <div className={styles.legal}>
+          {legal.map(([name, href]) => <Link key={href} href={href} className={styles.link}>{name}</Link>)}
+        </div>
+        <p className={styles.payment}><Banknote size={20} strokeWidth={1.5} aria-hidden />Cash on delivery</p>
+        <button type="button" onClick={backToTop} className={styles.top}>
+          Back to top <ArrowUp size={18} aria-hidden />
+        </button>
       </div>
     </footer>
   );

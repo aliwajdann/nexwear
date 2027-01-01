@@ -9,7 +9,8 @@
   isolation: isolate;
   container-type: size;
   overflow: clip;
-  height: max(18rem, 100dvh - var(--storefront-header-height));
+  /* Keep the stage and its aspect-ratio queries stable as browser controls retract. */
+  height: max(14rem, 100svh - var(--storefront-header-height));
   touch-action: pan-y pinch-zoom;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -37,26 +38,30 @@
 
 .parallax,
 .float,
+.rotor,
 .slide {
   width: 100%;
   height: 100%;
 }
 
 .float {
-  /* Blend only the two photos so the lettering stays hidden during a fade. */
-  isolation: isolate;
+  perspective: max(50rem, 115cqw);
+}
+
+.rotor {
+  position: relative;
+  transform-style: preserve-3d;
 }
 
 .slide {
   position: absolute;
   inset: 0;
   object-fit: contain;
-  mix-blend-mode: plus-lighter;
+  backface-visibility: hidden;
 }
 
-.slide[aria-hidden="true"] {
-  opacity: 0;
-  scale: 0.98;
+.slide[data-back] {
+  transform: rotateY(180deg);
 }
 
 .shadow {
@@ -98,6 +103,8 @@
 }
 
 .heirlooms {
+  /* Reserve the marker text's advance so its right-aligned underline stays put. */
+  width: 5.94em;
   right: 0.8%;
   top: 51%;
   font-size: 6.45cqw;
@@ -155,6 +162,8 @@
 }
 
 .collectionLink {
+  width: 6.2em;
+  white-space: nowrap;
   right: 3%;
   bottom: 4.5%;
   display: flex;
@@ -181,9 +190,10 @@
 }
 
 .controls {
-  bottom: 0.5%;
-  left: 50%;
-  translate: -50% 0;
+  bottom: 0;
+  inset-inline: 0;
+  margin-inline: auto;
+  width: fit-content;
   display: flex;
   align-items: center;
 }
@@ -191,21 +201,41 @@
 .controls button {
   display: grid;
   place-items: center;
-  width: 1.65rem;
-  height: 2.25rem;
+  width: 36px;
+  height: 44px;
+  color: var(--color-brand);
 }
 
-.controls button:empty::before {
+.controls button:empty::before,
+.controls button:empty::after {
   content: "";
-  width: 0.45rem;
-  height: 0.45rem;
-  border: 1px solid;
+  grid-area: 1 / 1;
   border-radius: 50%;
 }
 
-.controls [aria-current]::before,
-.controls button:hover::before {
+.controls button:empty::before {
+  width: 18px;
+  height: 18px;
+  border: 1px solid transparent;
+}
+
+.controls button:empty::after {
+  width: 6px;
+  height: 6px;
+  background: color-mix(in srgb, var(--color-foreground) 48%, transparent);
+}
+
+.controls button[aria-current]::before {
+  border-color: currentColor;
+}
+
+.controls button[aria-current]::after,
+.controls button:enabled:hover::after {
   background: currentColor;
+}
+
+.controls button:disabled {
+  cursor: default;
 }
 
 .controls button:focus-visible,
@@ -233,12 +263,13 @@
   .artwork, .modern, .heirlooms, .note { --center: 48%; }
   .wordmark { top: 3%; height: 35%; }
   .artwork { top: var(--center); width: min(104cqw, 91cqh); }
+  .float { perspective: max(50rem, 220cqw); }
   .shadow { filter: blur(2.2cqw); }
   .modern { top: calc(var(--center) - 20cqw); font-size: 9.2cqw; }
   .note { top: calc(var(--center) - 10cqw); font-size: 4.4cqw; }
   .heirlooms { top: calc(var(--center) + 14cqw); font-size: 7.45cqw; }
   .controls { bottom: 16%; }
-  .controls button { width: 2rem; height: 2.5rem; }
+  .controls button { width: 44px; }
   .drop { bottom: 4%; }
   .collectionLink { bottom: 4%; right: 4%; }
   .drop h2, .collectionLink { font-size: clamp(1.25rem, 5cqw, 2.1rem); }
@@ -246,7 +277,7 @@
 
 @container (width < 32rem) and (aspect-ratio < 0.9) {
   .drop { font-size: clamp(0.75rem, 3.55cqw, 0.95rem); }
-  .controls { bottom: max(17%, 6.25rem); }
+  .controls { bottom: max(17%, 5rem); }
   .drop h2, .collectionLink { font-size: 5cqw; }
   .collectionLink { border-radius: var(--radius-md); }
 }
@@ -266,17 +297,22 @@
   .controls { bottom: 0; }
 }
 
+@container (height < 17rem) and (aspect-ratio > 1.25) {
+  .artwork { top: 46%; width: 102cqh; }
+  .note { top: 62%; }
+}
+
 @media (prefers-reduced-motion: no-preference) {
-  .wordmark { animation: rise 850ms var(--ease) both; }
-  .artwork { animation: appear 900ms 120ms var(--ease) both; }
-  .modern, .heirlooms, .note { animation: write 650ms 420ms var(--ease) both; }
+  .wordmark { animation: rise 850ms var(--ease) backwards; }
+  .artwork { animation: appear 900ms 120ms var(--ease) backwards; }
+  .modern, .heirlooms, .note { animation: write 650ms 420ms var(--ease) backwards; }
   .heirlooms { animation-delay: 650ms; }
   .note { animation-delay: 880ms; }
-  .drop, .collectionLink, .controls { animation: rise 700ms 580ms var(--ease) both; }
+  .drop, .collectionLink, .controls { animation: rise 700ms 580ms var(--ease) backwards; }
   .float { animation: float 5s ease-in-out infinite; }
   .shadow { animation: soften 5s ease-in-out infinite; }
   .stage[data-paused] :is(.float, .shadow) { animation-play-state: paused; }
-  .slide { transition: opacity 800ms ease-in-out, scale 800ms ease-in-out; }
+  .controls button::after { transition: background-color 150ms; }
   .collectionLink { transition: background 300ms; }
   .collectionLink svg { transition: translate 350ms var(--ease); }
 }

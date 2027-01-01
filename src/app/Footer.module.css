@@ -1,0 +1,253 @@
+.footer {
+  margin-top: var(--spacing-section);
+  padding: clamp(2rem, 4vw, 5.5rem) 4% 0;
+  color: var(--color-inverse);
+  background: var(--color-brand);
+  font-size: clamp(0.9375rem, 0.72rem + 0.3vw, 1.1875rem);
+  --rule: 1px solid color-mix(in srgb, currentColor 26%, transparent);
+}
+
+.footer :focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+.brand > a {
+  display: inline-block;
+  font: 400 clamp(3rem, 4.6vw, 6.5rem) / 1 var(--font-heading);
+  letter-spacing: -0.025em;
+}
+
+.brand p {
+  max-width: 22ch;
+  margin-top: 0.75em;
+  font-size: 1.1em;
+  line-height: 1.35;
+}
+
+.contact {
+  display: flex;
+  margin: 0.65rem 0 1rem -0.7rem;
+}
+
+.contact a {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+}
+
+.group {
+  border-top: var(--rule);
+  min-width: 0;
+}
+
+.group h2,
+.toggle {
+  font: 400 clamp(1.25rem, 1.75vw, 2.5rem) / 1.15 var(--font-heading);
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+
+.toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding-block: 1rem;
+  text-align: left;
+}
+
+.plus {
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+}
+
+.plus::before,
+.plus::after {
+  content: "";
+  grid-area: 1 / 1;
+  width: 16px;
+  height: 2px;
+  background: currentColor;
+}
+
+.plus::after {
+  rotate: 90deg;
+}
+
+.toggle[aria-expanded="true"] .plus::after {
+  rotate: 0deg;
+}
+
+.links {
+  padding-bottom: 0.75rem;
+  font-weight: 400;
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  overflow-wrap: anywhere;
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+  text-decoration-color: transparent;
+}
+
+.links .link:focus-visible {
+  outline-offset: -2px;
+}
+
+.stamp {
+  position: relative;
+  border-top: var(--rule);
+  padding-block: clamp(1.5rem, 3vw, 4rem);
+}
+
+.stamp svg {
+  display: block;
+  width: 100%;
+  height: clamp(5rem, 22vw, 36rem);
+  font: 400 100px var(--font-heading);
+  letter-spacing: -0.025em;
+  fill: var(--color-surface-secondary);
+  opacity: 0.24;
+}
+
+.stamp span {
+  position: absolute;
+  right: 4%;
+  top: 52%;
+  rotate: -7deg;
+  font: 600 clamp(1.45rem, 5vw, 8rem) / 1 var(--font-caveat);
+}
+
+.bar {
+  border-top: var(--rule);
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  padding-block: 0.75rem;
+  font-size: clamp(0.8125rem, 0.6rem + 0.32vw, 1rem);
+}
+
+.bar > p:first-child {
+  grid-column: 1 / -1;
+}
+
+.legal,
+.payment,
+.top {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.legal {
+  gap: 1.25rem;
+}
+
+.payment {
+  grid-column: 1;
+}
+
+.top {
+  grid-area: 2 / 2 / 4;
+  min-height: 44px;
+  justify-self: end;
+}
+
+@media (min-width: 40rem) {
+  .columns,
+  .navigation,
+  .bar {
+    display: grid;
+    column-gap: clamp(1rem, 3vw, 5rem);
+  }
+
+  .columns {
+    grid-template-columns: 1fr 3fr;
+    padding-bottom: clamp(2rem, 3.5vw, 5rem);
+  }
+
+  .navigation {
+    grid-template-columns: 1.4fr 1fr 1fr;
+  }
+
+  .group {
+    border: none;
+  }
+
+  .links {
+    padding: 0;
+    margin-top: 0.9rem;
+  }
+
+  .links li {
+    break-inside: avoid;
+  }
+
+  .link {
+    min-height: 2.1em;
+  }
+
+  .bar {
+    grid-template-columns: 1fr auto auto auto;
+    padding-block: 1rem;
+  }
+
+  .bar > p:first-child,
+  .top,
+  .payment {
+    grid-area: auto;
+  }
+
+  .group:first-child .links {
+    columns: 2;
+    column-gap: 0.5rem;
+  }
+}
+
+@media (40rem <= width < 48rem) {
+  .footer {
+    padding-inline: 3%;
+    font-size: var(--text-small);
+  }
+
+  .columns, .navigation, .bar {
+    column-gap: 0.875rem;
+  }
+
+  .group h2 {
+    font-size: 1.0625rem;
+  }
+}
+
+@media (hover: hover) {
+  .link:hover {
+    text-decoration-color: currentColor;
+  }
+
+  .contact a:hover,
+  .top:hover svg {
+    translate: 0 -3px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .plus::after {
+    transition: rotate var(--accordion-icon-duration) var(--accordion-easing);
+  }
+
+  .link {
+    transition: text-decoration-color 200ms;
+  }
+
+  .top svg,
+  .contact a {
+    transition: translate 220ms var(--accordion-easing);
+  }
+}

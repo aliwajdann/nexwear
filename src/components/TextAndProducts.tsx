@@ -17,11 +17,11 @@ function TextAndProducts({ products, loading, title, linktext, buttonlink }: Pro
 
       {/* Text */}
       <div className="pl-gutter flex flex-col items-center justify-center">
-        <h2 className="text-h3 capitalize">{title}</h2>
+        <h2 className="text-h3">{title}</h2>
         <p className="text-center text-small md:text-body mb-4">
           Discover jewelry for every occasion
         </p>
-        <Link href={buttonlink} className="text-small text-foreground underline">
+        <Link href={buttonlink} className="text-small text-foreground underline font-semibold">
           {linktext}
         </Link>
       </div>

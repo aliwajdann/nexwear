@@ -43,7 +43,7 @@ export default function ProductInfo({ product, originalprice, options, reviewsCo
           {discount > 0 && (
             <>
               <span className="text-md text-brand">(-{discount}%)</span>
-              <span className="text-md text-muted line-through">
+              <span className="text-md font-semibold text-muted line-through">
                 Rs.{originalprice.toFixed(2)}
               </span>
             </>
@@ -58,7 +58,7 @@ export default function ProductInfo({ product, originalprice, options, reviewsCo
             {option.values.map(value => (
               <button type="button" key={value.id} onClick={() => onSelect(option, value)}
                 aria-pressed={selectedOptions?.some(choice => choice.optionId === option.id && choice.valueId === value.id)}
-                className="overflow-hidden rounded-sm border border-border text-small aria-pressed:border-foreground aria-pressed:font-medium">
+                className="overflow-hidden rounded-sm border border-border text-small aria-pressed:border-foreground">
                 {value.image && <img src={value.image} alt="" className="h-16 w-full object-cover" />}
                 <span className="block px-3 py-1">{value.label}</span>
               </button>

@@ -21,7 +21,7 @@ export default function Ppatc({ product }: { product: CartItem }) {
     <button
       type="button"
       onClick={handleAddToCart}
-      className="inline-block px-6 py-2 bg-brand text-inverse text-small font-medium text-center hover:bg-brand-hover transition-colors"
+      className="inline-block px-6 py-2 bg-brand text-inverse text-small text-center hover:bg-brand-hover transition-colors"
     >
       Add to shopping bag
     </button>

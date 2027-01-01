@@ -51,11 +51,11 @@ export default function PaymentResult() {
     <main className="mx-auto max-w-lg px-4 text-center" aria-live="polite">
       <h1 className="text-h4">{resultStatus(status, cancelled)}</h1>
       <p className="my-4 text-body">{paid
-        ? 'Safepay confirmed PKR ' + total?.toLocaleString('en-PK') + ' for order #' + id.slice(-6).toUpperCase() + '.'
+        ? <>Safepay confirmed <span className="font-semibold">PKR {total?.toLocaleString('en-PK')}</span> for order #{id.slice(-6).toUpperCase()}.</>
         : (status === 'failed' || cancelled) ? 'Your bag is saved. Return to checkout to try again.'
         : status === 'missing' ? 'Check your payment return link.'
         : 'Your bag is saved. This page checks for confirmation automatically. You can also revisit this link.'}</p>
-      {paid && token && <Link href={'/order/' + encodeURIComponent(id) + '?token=' + encodeURIComponent(token)} className="my-4 block rounded bg-brand py-3 text-inverse">View order &amp; track delivery</Link>}
+      {paid && token && <Link href={'/order/' + encodeURIComponent(id) + '?token=' + encodeURIComponent(token)} className="my-4 block rounded bg-brand py-3 font-semibold text-inverse">View order &amp; track delivery</Link>}
       <Link href={paid ? '/' : '/checkout'} className="text-brand underline">
         {paid ? 'Continue shopping' : 'Return to checkout'}
       </Link>

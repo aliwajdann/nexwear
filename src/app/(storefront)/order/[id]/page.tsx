@@ -20,13 +20,13 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
     <section className="mt-6 rounded-sm border border-border bg-surface p-5">
       <h2 className="text-h6">Items</h2>
       <ul className="divide-y divide-border">{order.items.map((item: any, index: number) => <li key={index} className="py-4">
-        <div className="flex justify-between gap-4"><span><span className="product-title">{item.title}</span> × {item.quantity}</span><span>{money(item.price * item.quantity)}</span></div>
+        <div className="flex justify-between gap-4"><span><span className="product-title">{item.title}</span> × {item.quantity}</span><span className="whitespace-nowrap font-semibold">{money(item.price * item.quantity)}</span></div>
         {getCartOptionLabels(item).map(option => <p key={option.name} className="text-small text-muted">{option.name}: {option.value}</p>)}
       </li>)}</ul>
       <dl className="space-y-2 border-t border-border pt-4 text-small">
-        <div className="flex justify-between"><dt>Subtotal</dt><dd>{money(order.subtotal)}</dd></div>
-        <div className="flex justify-between"><dt>Delivery fee</dt><dd>{money(order.deliveryFee)}</dd></div>
-        <div className="flex justify-between font-medium"><dt>Total</dt><dd>{money(order.total)}</dd></div>
+        <div className="flex justify-between"><dt>Subtotal</dt><dd className="font-semibold">{money(order.subtotal)}</dd></div>
+        <div className="flex justify-between"><dt>Delivery fee</dt><dd className="font-semibold">{money(order.deliveryFee)}</dd></div>
+        <div className="flex justify-between font-medium"><dt>Total</dt><dd className="font-semibold">{money(order.total)}</dd></div>
       </dl>
     </section>
     <section className="mt-4 rounded-sm border border-border bg-surface p-5"><h2 className="text-h6">Payment</h2><p className="mt-2">{paymentLabel(order)}</p></section>

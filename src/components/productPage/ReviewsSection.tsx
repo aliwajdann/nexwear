@@ -159,7 +159,7 @@ export default function Reviews({ productId }: { productId: string }) {
         <button
           type="submit"
           disabled={status === "sending"}
-          className="w-full md:w-auto px-8 py-3 bg-brand text-inverse text-small font-medium rounded-sm hover:bg-brand-hover transition-colors disabled:opacity-50"
+          className="w-full md:w-auto px-8 py-3 bg-brand text-inverse text-small rounded-sm hover:bg-brand-hover transition-colors disabled:opacity-50"
         >
           {status === "sending" ? "Submitting..." : "Submit review"}
         </button>

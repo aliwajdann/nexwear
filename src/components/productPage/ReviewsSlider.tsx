@@ -116,7 +116,7 @@ export default function ReviewSlider({ productId }: { productId: string }) {
                     <Stars value={rev.rating || 0} size={15} />
                   </div>
 
-                  <blockquote className="text-lead md:text-h4 font-light leading-relaxed mb-6">
+                  <blockquote className="text-lead md:text-h4 leading-relaxed mb-6">
                     “{rev.text}”
                   </blockquote>
 

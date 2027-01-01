@@ -1,227 +1,303 @@
 .hero {
-  --campaign-silk: #eee9e7;
-  --campaign-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --artwork-top: calc(var(--storefront-announcement-height) + 2rem);
-  --artwork-ratio: 1672 / 941;
-  --side-feather: 4%;
-  --top-feather: 1.25rem;
-
-  display: grid;
-  align-content: start;
-  min-block-size: 100svh;
-  padding-block-start: var(--artwork-top);
-  background: var(--campaign-silk);
+  padding-block-start: var(--storefront-header-height);
+  background: color-mix(in srgb, var(--color-background) 96%, var(--color-foreground));
+  color: var(--color-foreground);
 }
 
 .stage {
   position: relative;
   isolation: isolate;
+  container-type: size;
   overflow: clip;
-  container-type: inline-size;
-  inline-size: min(100%, calc((100svh - var(--artwork-top)) * var(--artwork-ratio)));
-  margin-inline: auto;
-  aspect-ratio: var(--artwork-ratio);
+  height: max(18rem, 100dvh - var(--storefront-header-height));
+  touch-action: pan-y pinch-zoom;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.photograph,
-.image {
-  display: block;
-  inline-size: 100%;
-  block-size: 100%;
-}
-
-.photograph {
-  /* Blend the blank silk at the edges into the surrounding ivory. */
-  mask-image:
-    linear-gradient(to right, transparent, #000 var(--side-feather), #000 calc(100% - var(--side-feather)), transparent),
-    linear-gradient(to bottom, transparent, #000 var(--top-feather), #000 92%, transparent);
-  mask-composite: intersect;
-}
-
-.image {
-  object-fit: contain;
-}
-
-.editorial {
+.wordmark {
   position: absolute;
-  z-index: 1;
-  inset-block-start: 64.5%;
-  inset-inline: 0;
-  display: grid;
-  justify-items: center;
-  color: var(--color-brand);
-  text-align: center;
+  inset: 2.5% auto auto 3%;
+  width: clamp(92%, 94vw, 95%);
+  height: 49%;
+  color: color-mix(in srgb, var(--color-background) 60%, var(--color-foreground));
+  fill: currentColor;
+  font: 400 100px var(--font-heading);
+  letter-spacing: -0.025em;
+}
+
+.artwork {
+  position: absolute;
+  top: 52%;
+  left: 50%;
+  translate: -50% -50%;
+  width: min(61.5cqw, 111cqh);
+  aspect-ratio: 3 / 2;
+  pointer-events: none;
+}
+
+.parallax,
+.float,
+.slide {
+  width: 100%;
+  height: 100%;
+}
+
+.float {
+  /* Blend only the two photos so the lettering stays hidden during a fade. */
+  isolation: isolate;
+}
+
+.slide {
+  position: absolute;
+  inset: 0;
+  object-fit: contain;
+  mix-blend-mode: plus-lighter;
+}
+
+.slide[aria-hidden="true"] {
+  opacity: 0;
+  scale: 0.98;
+}
+
+.shadow {
+  position: absolute;
+  top: 103%;
+  left: 13%;
+  width: 74%;
+  height: 6%;
+  border-radius: 50%;
+  filter: blur(min(1.1cqw, 2cqh));
+  background: var(--color-foreground);
+  opacity: 0.21;
 }
 
 .title {
-  margin: 0;
-  font-size: clamp(1.35rem, 5cqi, 4.5rem);
-  letter-spacing: 0.025em;
-  line-height: 0.98;
+  font-family: var(--font-marker);
 }
 
-.title em {
-  font-size: 0.72em;
+.modern,
+.heirlooms,
+.note {
+  position: absolute;
+  z-index: 1;
+  translate: 0 -50%;
+  white-space: nowrap;
+  line-height: 1;
+  font-weight: 400;
+  letter-spacing: -0.055em;
+  text-transform: uppercase;
+  color: var(--color-brand);
+  rotate: -5deg;
+}
+
+.modern {
+  left: 1.25%;
+  top: 51%;
+  font-size: 7.65cqw;
+  scale: 0.94 1.17;
+}
+
+.heirlooms {
+  right: 0.8%;
+  top: 51%;
+  font-size: 6.45cqw;
+  scale: 0.91 1.18;
+}
+
+.modern::first-letter,
+.heirlooms::first-letter {
+  font-size: 1.4em;
+}
+
+.heirlooms svg {
+  position: absolute;
+  width: 60%;
+  right: 11%;
+  top: 96%;
+  transform: rotate(2deg) scaleY(0.75);
+  fill: currentColor;
+}
+
+.note {
+  top: calc(52% + 7.2cqw);
+  left: 4%;
+  rotate: -3deg;
+  font-family: var(--font-caveat);
   letter-spacing: 0;
+  color: var(--color-foreground);
+  font-size: 3cqw;
+  font-weight: 600;
 }
 
-.firstLine,
-.secondLine {
-  display: block;
+.drop,
+.collectionLink,
+.controls {
+  position: absolute;
+  z-index: 1;
 }
 
-.firstLine {
-  padding-inline-end: 1.18em;
+.drop {
+  left: 4%;
+  bottom: 6%;
+  font-size: clamp(0.875rem, 1.17vw, 1.5rem);
+  line-height: 1.25;
 }
 
-.secondLine {
-  padding-inline-start: 0.52em;
+.drop h2,
+.collectionLink {
+  font: 400 clamp(1.5rem, 2.35vw, 3.5rem) / 1 var(--font-heading);
+  text-transform: uppercase;
+  letter-spacing: -0.025em;
+}
+
+.drop h2 {
+  margin-bottom: 0.28em;
 }
 
 .collectionLink {
-  margin-block-start: clamp(0.95rem, 2vw, 1.9rem);
-  padding: 0.42rem 0.15rem;
-  font-size: 0.6875rem;
-  font-weight: 500;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  text-decoration: underline;
-  text-decoration-color: color-mix(in srgb, currentColor 48%, transparent);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.4em;
+  right: 3%;
+  bottom: 4.5%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.5em;
+  padding: 0.6em 0.65em 0.42em;
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--color-foreground) 7%, transparent);
 }
 
-.collectionLink:hover,
+.collectionLink svg {
+  width: 1.15em;
+  height: 1.15em;
+  margin-right: -0.18em;
+}
+
+.collectionLink:hover {
+  background: color-mix(in srgb, var(--color-foreground) 12%, transparent);
+}
+
+.collectionLink:hover svg {
+  translate: 0.1em;
+}
+
+.controls {
+  bottom: 0.5%;
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+}
+
+.controls button {
+  display: grid;
+  place-items: center;
+  width: 1.65rem;
+  height: 2.25rem;
+}
+
+.controls button:empty::before {
+  content: "";
+  width: 0.45rem;
+  height: 0.45rem;
+  border: 1px solid;
+  border-radius: 50%;
+}
+
+.controls [aria-current]::before,
+.controls button:hover::before {
+  background: currentColor;
+}
+
+.controls button:focus-visible,
 .collectionLink:focus-visible {
-  color: var(--color-brand-hover);
-  text-decoration-color: currentColor;
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
 }
 
-.collectionLink:focus-visible {
-  outline: 1px solid currentColor;
-  outline-offset: 0.28rem;
+@container (aspect-ratio > 2.2) {
+  .modern { left: 7%; font-size: 6.5cqw; }
+  .heirlooms { right: 7%; font-size: 5.6cqw; }
+  .note { left: 8%; top: 67%; font-size: 2cqw; }
+  .drop { bottom: 4%; }
 }
 
-.light {
-  display: none;
+@container (aspect-ratio < 1.28) {
+  .artwork { width: min(80cqw, 104cqh); }
+  .modern { top: 44%; }
+  .note { top: calc(44% + 7cqw); }
+  .heirlooms { top: 60%; }
+  .wordmark { height: 43%; }
 }
 
-@media (max-width: 767px), (max-aspect-ratio: 1/1) {
-  .hero {
-    --artwork-top: calc(var(--storefront-announcement-height) + 1.25rem);
-    --artwork-ratio: 941 / 1672;
-    --side-feather: 6%;
-  }
-
-  .editorial {
-    inset-block-start: 68.5%;
-  }
-
-  .title {
-    font-size: clamp(0.95rem, 8cqi, 4.25rem);
-  }
-
-  .firstLine {
-    padding-inline-end: 0.95em;
-  }
-
-  .secondLine {
-    padding-inline-start: 0.34em;
-  }
-
-  .collectionLink {
-    margin-block-start: clamp(0.6rem, 3vw, 1.15rem);
-  }
+@container (aspect-ratio < 0.9) {
+  .artwork, .modern, .heirlooms, .note { --center: 48%; }
+  .wordmark { top: 3%; height: 35%; }
+  .artwork { top: var(--center); width: min(104cqw, 91cqh); }
+  .shadow { filter: blur(2.2cqw); }
+  .modern { top: calc(var(--center) - 20cqw); font-size: 9.2cqw; }
+  .note { top: calc(var(--center) - 10cqw); font-size: 4.4cqw; }
+  .heirlooms { top: calc(var(--center) + 14cqw); font-size: 7.45cqw; }
+  .controls { bottom: 16%; }
+  .controls button { width: 2rem; height: 2.5rem; }
+  .drop { bottom: 4%; }
+  .collectionLink { bottom: 4%; right: 4%; }
+  .drop h2, .collectionLink { font-size: clamp(1.25rem, 5cqw, 2.1rem); }
 }
 
-@media (max-width: 1024px) and (max-aspect-ratio: 1/1) {
-  .hero {
-    --side-feather: 0px;
-  }
-
-  .stage {
-    inline-size: 100%;
-    aspect-ratio: auto;
-    min-block-size: min(calc(100svh - var(--artwork-top)), calc(100vw * 1672 / 941));
-  }
-
-  .photograph {
-    position: absolute;
-    inset: 0;
-  }
-
-  .image {
-    object-fit: cover;
-    object-position: center top;
-  }
-
-  .editorial {
-    position: relative;
-    inset-block-start: auto;
-    margin-block-start: calc(106cqi + 0.5rem);
-    padding-block-end: 0.75rem;
-  }
+@container (width < 32rem) and (aspect-ratio < 0.9) {
+  .drop { font-size: clamp(0.75rem, 3.55cqw, 0.95rem); }
+  .controls { bottom: max(17%, 6.25rem); }
+  .drop h2, .collectionLink { font-size: 5cqw; }
+  .collectionLink { border-radius: var(--radius-md); }
 }
 
-@media (max-width: 1024px) and (max-aspect-ratio: 1/1) and (max-height: 650px) {
-  .editorial {
-    margin-block-start: calc(105cqi + 0.25rem);
-  }
+@container (aspect-ratio < 0.6) {
+  .wordmark { height: 38%; }
+  .artwork, .modern, .heirlooms, .note { --center: 51%; }
+}
 
-  .title {
-    font-size: clamp(0.95rem, min(8cqi, 5svh), 4.25rem);
-  }
-
-  .collectionLink {
-    margin-block-start: 0.45rem;
-  }
+@container (height < 30rem) and (aspect-ratio > 1.25) {
+  .modern { left: 7%; font-size: min(6.5cqw, 17cqh); top: 45%; }
+  .heirlooms { right: 7%; font-size: min(5.6cqw, 14cqh); top: 45%; }
+  .note { top: 63%; left: 9%; font-size: 5cqh; }
+  .drop, .collectionLink { bottom: 3%; }
+  .drop { font-size: 0.75rem; }
+  .drop h2, .collectionLink { font-size: 1.125rem; }
+  .controls { bottom: 0; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .photograph {
-    animation: photograph-in 1.35s var(--campaign-ease) both;
-  }
-
-  .firstLine,
-  .secondLine,
-  .collectionLink {
-    animation: type-in 1.05s var(--campaign-ease) both;
-  }
-
-  .firstLine { animation-delay: 0.34s; }
-  .secondLine { animation-delay: 0.54s; }
-  .collectionLink { animation-delay: 0.76s; }
-  .collectionLink:focus-visible { animation: none; }
-
-  .light {
-    display: block;
-    position: absolute;
-    inset: -8%;
-    pointer-events: none;
-  }
-
-  .light::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background:
-      radial-gradient(ellipse at 41% 36%, rgb(255 247 230 / 0.24), transparent 43%),
-      radial-gradient(ellipse at 71% 62%, rgb(73 38 30 / 0.1), transparent 45%);
-    animation: light-crossing 22s ease-in-out infinite alternate;
-  }
+  .wordmark { animation: rise 850ms var(--ease) both; }
+  .artwork { animation: appear 900ms 120ms var(--ease) both; }
+  .modern, .heirlooms, .note { animation: write 650ms 420ms var(--ease) both; }
+  .heirlooms { animation-delay: 650ms; }
+  .note { animation-delay: 880ms; }
+  .drop, .collectionLink, .controls { animation: rise 700ms 580ms var(--ease) both; }
+  .float { animation: float 5s ease-in-out infinite; }
+  .shadow { animation: soften 5s ease-in-out infinite; }
+  .stage[data-paused] :is(.float, .shadow) { animation-play-state: paused; }
+  .slide { transition: opacity 800ms ease-in-out, scale 800ms ease-in-out; }
+  .collectionLink { transition: background 300ms; }
+  .collectionLink svg { transition: translate 350ms var(--ease); }
 }
 
-@keyframes photograph-in {
-  from { opacity: 0.65; }
-  to { opacity: 1; }
+@keyframes rise {
+  from { opacity: 0; transform: translateY(1.25rem); }
 }
 
-@keyframes type-in {
-  from { opacity: 0; transform: translateY(0.42em); }
-  to { opacity: 1; transform: translateY(0); }
+@keyframes appear {
+  from { opacity: 0; scale: 0.98; }
 }
 
-@keyframes light-crossing {
-  from { opacity: 0.18; transform: translate(-12%, -6%); }
-  to { opacity: 0.48; transform: translate(14%, 7%); }
+@keyframes write {
+  from { clip-path: inset(-25% 110% -40% -10%); }
+  to { clip-path: inset(-25% -10% -40% -10%); }
+}
+
+@keyframes float {
+  50% { transform: translateY(-8px); }
+}
+
+@keyframes soften {
+  50% { opacity: 0.15; scale: 1.05; }
 }

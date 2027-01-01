@@ -7,17 +7,23 @@ import { LoadingOverlayProvider } from "@/components/LoadingOverlay";
 import Footer from "./Footer";
 import ConditionalHeader from "./ConditionalHeader";
 import StorefrontScroll from "@/components/StorefrontScroll";
-import { Cormorant_Garamond, DM_Sans, Jost, Ruda } from "next/font/google";
+import { Anton, Caveat, DM_Sans, Jost, Permanent_Marker, Ruda } from "next/font/google";
 
-const jost = Jost({
+const jost = Jost({ subsets: ["latin"], variable: "--font-jost" });
+const anton = Anton({ subsets: ["latin"], weight: "400", variable: "--font-anton" });
+
+// Only the homepage uses the handwritten accents.
+const marker = Permanent_Marker({
   subsets: ["latin"],
-  variable: "--font-jost",
+  weight: "400",
+  variable: "--font-marker",
+  preload: false,
 });
-
-const cormorant = Cormorant_Garamond({
+const caveat = Caveat({
   subsets: ["latin"],
-  style: ["normal", "italic"],
-  variable: "--font-cormorant",
+  weight: "600",
+  variable: "--font-caveat",
+  preload: false,
 });
 
 // Keep the dashboard's existing typefaces out of the storefront preload list.
@@ -33,7 +39,7 @@ const ruda = Ruda({
   preload: false,
 });
 
-const fonts = [jost, cormorant, dmSans, ruda].map(font => font.variable).join(" ");
+const fonts = [jost, anton, marker, caveat, dmSans, ruda].map(font => font.variable).join(" ");
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.zellm.shop/"),

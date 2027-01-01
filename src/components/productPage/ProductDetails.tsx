@@ -82,7 +82,7 @@ export default function ProductDetails({ productdetails }: ProductDetailsProps) 
                 <p className="text-small text-muted mt-1">Express</p>
                 <p className="text-small text-muted mt-1">1-2 working days</p>
               </div>
-              <p className="text-small text-brand underline">PKR 200.00</p>
+              <p className="text-small text-brand underline font-semibold">PKR 200.00</p>
             </div>
           </div>
         </div>

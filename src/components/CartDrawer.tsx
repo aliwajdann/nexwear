@@ -196,7 +196,7 @@ export default function CartDrawer() {
 
                         {/* Price + quantity controls */}
                         <div className="flex items-center justify-between mt-2">
-                          <p className="text-small text-foreground font-medium">
+                          <p className="text-small text-foreground font-semibold">
                             Rs.{(item.price || 0).toFixed(0)}
                           </p>
 
@@ -247,19 +247,19 @@ export default function CartDrawer() {
             {/* subtotal / delivery / total */}
             <div className="flex items-center justify-between text-small mb-3">
               <span className="text-muted">Subtotal</span>
-              <span className="font-medium">Rs.{subtotal.toFixed(0)}</span>
+              <span className="font-semibold">Rs.{subtotal.toFixed(0)}</span>
             </div>
             {deliveryFee > 0 && (
               <div className="flex items-center justify-between text-small mb-4">
                 <span className="text-muted">Delivery</span>
-                <span className="font-medium">Rs.{deliveryFee.toFixed(0)}</span>
+                <span className="font-semibold">Rs.{deliveryFee.toFixed(0)}</span>
               </div>
             )}
 
             <Link
               href="/checkout"
               onClick={() => dispatch(toggle())}
-              className="block w-full bg-brand text-inverse text-center py-3 rounded text-small font-medium hover:bg-brand-hover transition-colors"
+              className="block w-full bg-brand text-inverse text-center py-3 rounded text-small font-semibold hover:bg-brand-hover transition-colors"
             >
               Rs.{total.toFixed(0)} – Checkout
             </Link>

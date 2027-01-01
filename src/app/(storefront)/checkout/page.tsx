@@ -292,7 +292,7 @@ export default function CheckoutPage() {
                             Qty {it.quantity}
                           </p>
                         </div>
-                        <p className="shrink-0 text-small font-medium text-foreground">
+                        <p className="shrink-0 text-small font-semibold text-foreground">
                           {money(it.price * it.quantity)}
                         </p>
                       </div>
@@ -304,17 +304,17 @@ export default function CheckoutPage() {
               <dl className="space-y-2 pt-4 text-small">
                 <div className="flex justify-between">
                   <dt className="text-muted">Subtotal</dt>
-                  <dd className="text-foreground">{money(totalPrice)}</dd>
+                  <dd className="text-foreground font-semibold">{money(totalPrice)}</dd>
                 </div>
                 <div className="flex justify-between">
                   <dt className="text-muted">Delivery</dt>
-                  <dd className="text-foreground">
+                  <dd className="text-foreground font-semibold">
                     {deliveryFee === 0 ? "Free" : money(deliveryFee)}
                   </dd>
                 </div>
                 <div className="flex justify-between border-t border-border pt-3 font-medium">
                   <dt className="text-foreground">Total</dt>
-                  <dd className="text-foreground">{money(finalTotal)}</dd>
+                  <dd className="text-foreground font-semibold">{money(finalTotal)}</dd>
                 </div>
               </dl>
             </div>
@@ -323,7 +323,7 @@ export default function CheckoutPage() {
               whileTap={{ scale: 0.995 }}
               onClick={handlePlaceOrder}
               disabled={isSubmitting || isEmpty}
-              className="mt-5 w-full rounded bg-brand py-3 text-small font-medium text-inverse transition-colors hover:bg-brand-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-50"
+              className="mt-5 w-full rounded bg-brand py-3 text-small text-inverse transition-colors hover:bg-brand-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-50"
             >
               {isSubmitting ? "Please wait..." : method === "card" ? "Continue to Safepay" : "Place order (COD)"}
             </motion.button>

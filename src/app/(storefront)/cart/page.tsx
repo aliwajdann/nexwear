@@ -131,7 +131,7 @@ export default function CartPage() {
                         </div>
 
                         {/* Subtotal */}
-                        <div className="text-small font-medium">
+                        <div className="text-small font-semibold">
                           Rs. {(price * quantity).toLocaleString()}
                         </div>
 
@@ -161,12 +161,12 @@ export default function CartPage() {
             <div className="space-y-3">
               <div className="flex justify-between">
                 <span className="text-muted">Items total</span>
-                <span className="font-medium">Rs. {subtotal.toLocaleString()}</span>
+                <span className="font-semibold">Rs. {subtotal.toLocaleString()}</span>
               </div>
 
               <div className="flex justify-between">
                 <span className="text-muted">Standard delivery total</span>
-                <span className="font-medium">
+                <span className="font-semibold">
                   {deliveryFee === 0 ? "Free" : `Rs. ${deliveryFee}`}
                 </span>
               </div>
@@ -183,7 +183,7 @@ export default function CartPage() {
 
             <Link
               href="/checkout"
-              className="block w-full mt-4 bg-brand text-inverse text-center py-3 text-small font-medium rounded-sm hover:bg-brand-hover transition-colors"
+              className="block w-full mt-4 bg-brand text-inverse text-center py-3 text-small font-semibold rounded-sm hover:bg-brand-hover transition-colors"
             >
               Proceed to Checkout
             </Link>

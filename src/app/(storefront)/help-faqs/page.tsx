@@ -138,7 +138,7 @@ export default function HelpFaqsPage() {
                         <section key={group.title} aria-labelledby={`faq-${group.title}`}>
                             <h2
                                 id={`faq-${group.title}`}
-                                className="text-h6 uppercase tracking-wide"
+                                className="text-h6"
                             >
                                 {group.title}
                             </h2>
@@ -172,7 +172,7 @@ export default function HelpFaqsPage() {
                     </p>
                     <Link
                         href="/contact"
-                        className={`mt-5 inline-block rounded bg-brand px-8 py-3 text-small font-medium text-inverse transition-colors hover:bg-brand-hover ${focusRing}`}
+                        className={`mt-5 inline-block rounded bg-brand px-8 py-3 text-small font-semibold text-inverse transition-colors hover:bg-brand-hover ${focusRing}`}
                     >
                         Contact us
                     </Link>

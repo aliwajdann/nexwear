@@ -12,8 +12,8 @@ export default async function ThankYou({ params, searchParams }: { params: Promi
   return <main className="mx-auto max-w-lg px-4 text-center">
     <h1 className="text-h4">Thank you for your order</h1>
     <p className="mt-4">Order #{order.orderNumber}</p>
-    <p className="mt-2">Total: PKR {Number(order.total).toLocaleString('en-PK', {maximumFractionDigits: 2})}</p>
+    <p className="mt-2 font-semibold">Total: PKR {Number(order.total).toLocaleString('en-PK', {maximumFractionDigits: 2})}</p>
     <p className="mt-2">{paymentLabel(order)}</p>
-    <Link className="mt-8 block rounded bg-brand py-3 font-medium text-inverse" href={privateOrderPath(id, token!)}>View order &amp; track delivery</Link>
+    <Link className="mt-8 block rounded bg-brand py-3 font-semibold text-inverse" href={privateOrderPath(id, token!)}>View order &amp; track delivery</Link>
   </main>;
 }

@@ -89,13 +89,13 @@ export default function AboutPage() {
           <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <Link
               href="/"
-              className={`w-full rounded bg-brand px-8 py-3 text-small font-medium text-inverse transition-colors hover:bg-brand-hover sm:w-auto ${focusRing}`}
+              className={`w-full rounded bg-brand px-8 py-3 text-small font-semibold text-inverse transition-colors hover:bg-brand-hover sm:w-auto ${focusRing}`}
             >
               Start shopping
             </Link>
             <Link
               href="/contact"
-              className={`w-full rounded border border-border px-8 py-3 text-small font-medium text-foreground transition-colors hover:bg-background sm:w-auto ${focusRing}`}
+              className={`w-full rounded border border-border px-8 py-3 text-small font-semibold text-foreground transition-colors hover:bg-background sm:w-auto ${focusRing}`}
             >
               Contact us
             </Link>

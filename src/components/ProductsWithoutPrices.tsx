@@ -27,10 +27,10 @@ export default function ProductsWithoutPrices({
       {/* Desktop heading */}
       {(title || tagline || linktext) && (
         <div className="hidden md:flex flex-col items-start gap-4 mb-heading">
-          {title && <h2 className="capitalize">{title}</h2>}
+          {title && <h2>{title}</h2>}
           {tagline && <p className="text-body">{tagline}</p>}
           {linktext && (
-            <a href={buttonlink} className="text-small text-foreground underline font-medium">
+            <a href={buttonlink} className="text-small text-foreground underline font-semibold">
               {linktext}
             </a>
           )}

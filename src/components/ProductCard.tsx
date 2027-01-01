@@ -130,8 +130,8 @@ const ProductCard = ({ product, edgeToEdge = false }: ProductCardProps) => {
 
         <p data-product-card="title" className="product-title text-foreground line-clamp-2">{product.title}</p>
 
-        <div data-product-card="prices" className="flex items-center gap-2 pt-1 text-small">
-          <span className="font-medium text-foreground">
+        <div data-product-card="prices" className="flex items-center gap-2 pt-1 text-small font-semibold">
+          <span className="text-foreground">
             Rs.{product.price.toFixed(0)}
           </span>
 

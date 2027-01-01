@@ -161,9 +161,7 @@ export default function ProductsSection() {
                       }}
                       className="w-full flex items-center justify-between px-4 py-2.5 text-small text-left hover:bg-background"
                     >
-                      <span className={sortBy === o.value ? 'font-medium' : ''}>
-                        {o.label}
-                      </span>
+                      <span>{o.label}</span>
                       {sortBy === o.value && <Check className="w-4 h-4" />}
                     </button>
                   ))}

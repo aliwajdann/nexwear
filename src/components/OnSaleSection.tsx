@@ -18,8 +18,8 @@ export default function OnSaleSection({ products, loading, error, title = 'On Sa
   return (
     <section className="on-sale w-full flex flex-col items-center pt-section" aria-labelledby={headingId}>
       <div className="flex items-center flex-col gap-2 md:gap-4 mb-heading">
-        <h2 id={headingId} className="text-h3 capitalize">{title}</h2>
-        <Link href="/products" className="text-small text-foreground underline">
+        <h2 id={headingId} className="text-h3">{title}</h2>
+        <Link href="/products" className="text-small text-foreground underline font-semibold">
           Shop Now
         </Link>
       </div>

@@ -361,7 +361,7 @@ body:has(> [data-admin]) {
 }
 
 .storefront-page .cl-rootBox button {
-  @apply font-semibold;
+  @apply font-normal;
 }
 
 .storefront-page .cl-headerTitle {
@@ -505,6 +505,12 @@ body:has([data-sticky-add-to-bag]) #site-footer {
   }
 
   body:not(:has(> [data-admin])) {
+    /* Storefront utilities use Jost Regular without synthesizing heavier faces. */
+    --font-weight-medium: var(--font-weight-normal);
+    --font-weight-semibold: var(--font-weight-normal);
+    font-synthesis-weight: none;
+    @apply font-normal;
+
     & :is(h1, h2, h3, h4, h5, h6) {
       text-transform: uppercase;
       font-synthesis: none;
@@ -513,11 +519,7 @@ body:has([data-sticky-add-to-bag]) #site-footer {
     }
 
     & button {
-      @apply font-sans font-semibold;
-    }
-
-    & :is(nav, [role="navigation"], [role="navigation"] button) {
-      @apply font-medium;
+      @apply font-sans font-normal;
     }
   }
 
@@ -529,10 +531,12 @@ body:has([data-sticky-add-to-bag]) #site-footer {
 
 
 @layer components {
+
   /* A translated drawer can still paint its shadow and a fractional edge.
      Transition visibility so the drawer stops painting after its exit slide. */
   .storefront-drawer {
-    @apply transition-[translate,visibility];
+    @apply transition;
+    transition-property: translate, visibility;
   }
 
   .storefront-drawer[inert] {

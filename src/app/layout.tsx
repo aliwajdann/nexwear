@@ -9,7 +9,7 @@ import ConditionalHeader from "./ConditionalHeader";
 import StorefrontScroll from "@/components/StorefrontScroll";
 import { Anton, Caveat, DM_Sans, Jost, Permanent_Marker, Ruda } from "next/font/google";
 
-const jost = Jost({ subsets: ["latin"], variable: "--font-jost" });
+const jost = Jost({ subsets: ["latin"], weight: "400", variable: "--font-jost" });
 const anton = Anton({ subsets: ["latin"], weight: "400", variable: "--font-anton" });
 
 // Only the homepage uses the handwritten accents.
